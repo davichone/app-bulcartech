@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulcar Tech - Iniciar Sesión</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .footnote {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            padding: 1rem 0;
+            color: slategray;
+        }
+
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Color de fondo de respaldo */
+        }
+
+        body {
+            /* Tu imagen de fondo original */
+            background: url('/img/fondo_login.png') center/cover no-repeat fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Tarjeta moderna: fondo blanco, sombras suaves y bordes más curvos */
+        .login-card {
+            width: 100%;
+            max-width: 360px; /* Un poco más de respiro */
+            background: snow;
+            border-radius: 16px;
+            padding: 40px 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-title {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.025em;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .brand-subtitle {
+            color: #64748b; /* Gris sutil moderno */
+            font-size: 0.875rem;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        /* Inputs limpios con focus ring estilo Tailwind */
+        .form-control {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            height: 44px;
+            font-size: 0.9rem;
+            color: #0f172a;
+            padding: 0 16px;
+            box-shadow: none;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-control:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Botón con mejor presencia */
+        .btn-primary {
+            background-color: #0f172a; /* Azul muy oscuro/pizarra */
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            height: 44px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 24px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e293b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-check-input {
+            border-color: #cbd5e1;
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            margin-top: 0.15rem;
+        }
+
+        .form-check-input:checked {
+            background-color: #0f172a;
+            border-color: #0f172a;
+        }
+
+        .form-check-label {
+            color: #64748b !important;
+            font-size: 0.85rem !important;
+            cursor: pointer;
+        }
+
+        .link-custom {
+            color: blue; /* Azul más vibrante para enlaces */
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .link-custom:hover {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        /* Alertas rediseñadas para verse más integradas */
+        .alert-minimal {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 12px;
+        }
+
+        .alert-success-minimal {
+            background-color: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body>
+<div>
+    <div class="login-card">
+
+        <div class="mb-3">
+            <h1 class="brand-title">Bulcar Tech</h1>
+            <p class="brand-subtitle">Bienvenido de nuevo, ingresa a tu cuenta</p>
+        </div>
+
+        <!-- Alertas (Descomentadas y listas para Thymeleaf) -->
+        <!--    <div th:if="${param.error}" class="alert-minimal text-center mb-4">-->
+        <!--        Correo o contraseña incorrectos.-->
+        <!--    </div>-->
+        <!--    <div th:if="${param.logout}" class="alert-success-minimal text-center mb-4">-->
+        <!--        Has cerrado sesión exitosamente.-->
+        <!--    </div>-->
+
+        <form th:action="@{/login}" method="POST">
+
+            <div class="mb-3">
+                <label for="username" class="form-label">Usuario</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="..............." required>
+            </div>
+
+            <div class="mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label for="password" class="form-label mb-0">Contraseña</label>
+                    <a href="#" class="link-custom">¿Olvidaste tu clave?</a>
+                </div>
+                <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
+            </div>
+
+            <!--        <div class="form-check mb-1">-->
+            <!--            <input class="form-check-input" type="checkbox" id="rememberMe" name="remember-me">-->
+            <!--            <label class="form-check-label text-secondary" for="rememberMe">-->
+            <!--                Recordarme en este equipo-->
+            <!--            </label>-->
+            <!--        </div>-->
+
+            <button type="submit" class="btn btn-primary w-100">
+                Ingresar al sistema
+            </button>
+        </form>
+
+    </div>
+    <div>
+        <p class="footnote">Bulcar Tech © 2026</p>
+    </div>
+
+</div>
+
+
+</body>
+</html>

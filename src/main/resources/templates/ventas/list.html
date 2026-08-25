@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Ventas</title>
+    <style>.sales-table {
+        font-size: .88rem
+    }
+
+    .sales-table th {
+        font-size: .72rem;
+        text-transform: uppercase;
+        letter-spacing: .035em;
+        color: #6b7785;
+        white-space: nowrap;
+        padding: .8rem
+    }
+
+    .sales-table td {
+        padding: .72rem .8rem
+    }
+
+    .sale-code {
+        display: inline-block;
+        width: 8ch
+    }
+
+    .sales-actions {
+        min-width: 195px
+    }
+
+    .filter-card {
+        border: 0;
+        border-radius: 1rem;
+        box-shadow: 0 .25rem 1rem rgba(31, 45, 61, .07)
+    }</style>
+</head>
+<body>
+<section layout:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div><h3 class="fw-bold mb-1">Ventas</h3>
+            <p class="text-muted small mb-0"
+               th:text="${historial?'Historial general de ventas':'Mostrando las 30 ventas más recientes'}"></p></div>
+        <div><a class="btn btn-outline-dark" th:href="@{/ventas/devoluciones}">Devoluciones</a>
+            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createSaleModal">Nueva venta</button>
+        </div>
+    </div>
+    <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+    <div class="card filter-card mt-3">
+        <div class="card-body">
+            <form method="get" th:action="@{/ventas}" class="row g-2 align-items-end"><input type="hidden"
+                                                                                             name="historial"
+                                                                                             th:value="${historial}">
+                <div class="col-lg-3"><label class="form-label small fw-semibold">Almacén</label><select
+                        name="almacenId" class="form-select form-select-sm">
+                    <option value="">Todos los almacenes</option>
+                    <option th:each="a:${almacenes}" th:value="${a.id}" th:selected="${a.id==almacenId}"
+                            th:text="${a.nombre}"></option>
+                </select></div>
+                <div class="col-lg-2"><label class="form-label small fw-semibold">Tipo de producto</label><select
+                        name="tipoVenta" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="bloques" th:selected="${tipoVenta=='bloques'}">Bloques</option>
+                    <option value="agregados" th:selected="${tipoVenta=='agregados'}">Agregados</option>
+                    <option value="mixto" th:selected="${tipoVenta=='mixto'}">Mixto</option>
+                </select></div>
+                <div class="col-lg-2"><label class="form-label small fw-semibold">Desde</label><input type="date"
+                                                                                                      name="desde"
+                                                                                                      class="form-control form-control-sm"
+                                                                                                      th:value="${desde}">
+                </div>
+                <div class="col-lg-2"><label class="form-label small fw-semibold">Hasta</label><input type="date"
+                                                                                                      name="hasta"
+                                                                                                      class="form-control form-control-sm"
+                                                                                                      th:value="${hasta}">
+                </div>
+                <div class="col-lg-3 d-flex gap-1">
+                    <button class="btn btn-dark btn-sm flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                    <a class="btn btn-outline-secondary btn-sm"
+                       th:href="${historial} ? @{/ventas(historial=true)} : @{/ventas}">Limpiar</a></div>
+            </form>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-2"><small class="text-muted"
+                                                                                    th:text="${ventas.totalElements+' venta(s) encontradas'}"></small><a
+            th:if="${!historial}" class="btn btn-outline-primary btn-sm"
+            th:href="@{/ventas(historial=true,almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}"><i
+            class="bi bi-clock-history me-1"></i>Mostrar historial</a><a th:if="${historial}"
+                                                                         class="btn btn-outline-secondary btn-sm"
+                                                                         th:href="@{/ventas(almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}">Volver
+        a recientes</a></div>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 sales-table">
+                <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Vendedor</th>
+                    <th>Tipo</th>
+                    <th>Pago</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Registrado por</th>
+                    <th class="sales-actions">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v:${ventas.content}">
+                    <td><span class="font-monospace sale-code" th:title="${v.codigo}"
+                              th:text="${#strings.length(v.codigo)>8?#strings.substring(v.codigo,0,8):v.codigo}"></span>
+                    </td>
+                    <td class="text-nowrap" th:text="${v.fecha}"></td>
+                    <td><strong th:text="${v.cliente.persona.nombreCompleto}"></strong></td>
+                    <td th:text="${v.vendedor!=null?v.vendedor.persona.nombreCompleto:'Sin vendedor'}"></td>
+                    <td><span class="text-capitalize" th:text="${v.tipoVenta}"></span></td>
+                    <td class="text-capitalize" th:text="${v.formaPago}"></td>
+                    <td class="text-nowrap fw-semibold" th:text="${'S/ '+v.total}"></td>
+                    <td><span class="badge"
+                              th:classappend="${v.estado=='pendiente'?'text-bg-warning':v.estado=='confirmada'?'text-bg-success':'text-bg-secondary'}"
+                              th:text="${v.estado}"></span></td>
+                    <td th:text="${v.usuario!=null?v.usuario.username:'Histórico'}"></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                    th:data-bs-target="${'#sale-detail-'+v.id}" title="Ver detalle"><i
+                                    class="bi bi-eye me-1"></i>Ver
+                            </button>
+                            <th:block th:if="${v.estado=='pendiente'}">
+                                <button class="btn btn-success btn-sm" data-bs-toggle="modal"
+                                        th:data-bs-target="${'#issue-'+v.id}">E
+                                </button>
+                                <a class="btn btn-outline-dark btn-sm" th:href="@{/ventas/{id}/editar(id=${v.id})}">ED</a>
+                                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                                        th:data-bs-target="${'#cancel-'+v.id}" title="Anular"><i class="bi bi-x-lg"></i>
+                                </button>
+                            </th:block>
+                            <th:block th:if="${v.estado=='confirmada'}"><a class="btn btn-outline-danger btn-sm"
+                                                                           th:href="@{/ventas/devoluciones/nueva(ventaId=${v.id})}">D</a>
+                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                                        th:data-bs-target="${'#cancel-confirmed-'+v.id}" title="Anular"><i
+                                        class="bi bi-x-lg"></i></button>
+                            </th:block>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${ventas.empty}">
+                    <td colspan="10" class="text-center text-muted py-5">No se encontraron ventas con los filtros
+                        seleccionados.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <nav class="mt-3" th:if="${historial and ventas.totalPages>1}">
+        <ul class="pagination pagination-sm">
+            <li class="page-item" th:classappend="${ventas.first?'disabled':''}"><a class="page-link"
+                                                                                    th:href="@{/ventas(page=${ventas.number-1},historial=true,almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}">Anterior</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link"
+                                                 th:text="${(ventas.number+1)+' / '+ventas.totalPages}"></span></li>
+            <li class="page-item" th:classappend="${ventas.last?'disabled':''}"><a class="page-link"
+                                                                                   th:href="@{/ventas(page=${ventas.number+1},historial=true,almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+
+    <div th:each="v:${ventas.content}" class="modal fade" th:id="${'sale-detail-'+v.id}">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div><h5 class="mb-0">Detalle de venta</h5><small class="font-monospace text-muted"
+                                                                      th:text="${v.codigo}"></small></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="small text-muted">Cliente</div>
+                            <strong th:text="${v.cliente.persona.nombreCompleto}"></strong></div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Fecha</div>
+                            <strong th:text="${v.fecha}"></strong></div>
+                        <div class="col-md-3">
+                            <div class="small text-muted">Estado</div>
+                            <span class="badge"
+                                  th:classappend="${v.estado=='pendiente'?'text-bg-warning':v.estado=='confirmada'?'text-bg-success':'text-bg-secondary'}"
+                                  th:text="${v.estado}"></span></div>
+                        <div class="col-md-4">
+                            <div class="small text-muted">Almacén</div>
+                            <strong th:text="${v.almacen.nombre}"></strong></div>
+                        <div class="col-md-4">
+                            <div class="small text-muted">Vendedor</div>
+                            <strong th:text="${v.vendedor!=null?v.vendedor.persona.nombreCompleto:'Sin vendedor'}"></strong>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="small text-muted">Registrado por</div>
+                            <strong th:text="${v.usuario!=null?v.usuario.username:'Histórico'}"></strong></div>
+                        <div class="col-md-4">
+                            <div class="small text-muted">Forma de pago</div>
+                            <strong class="text-capitalize" th:text="${v.formaPago}"></strong></div>
+                        <div class="col-md-8">
+                            <div class="small text-muted">Comprobante</div>
+                            <strong th:text="${(v.tipoDocumento!=null?v.tipoDocumento:'Sin tipo')+' · '+(v.serieDocumento!=null?v.serieDocumento:'-')+'-'+(v.numeroDocumento!=null?v.numeroDocumento:'-')}"></strong>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-end">Cantidad</th>
+                                <th class="text-end">Precio final</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="d:${detalles[v.id]}">
+                                <td><strong th:text="${d.producto.nombre}"></strong>
+                                    <div class="small text-muted" th:text="${d.producto.codigo}"></div>
+                                </td>
+                                <td class="text-end" th:text="${d.cantidad+' '+d.producto.unidadMedida.codigo}"></td>
+                                <td class="text-end" th:text="${'S/ '+d.precioUnitario}"></td>
+                                <td class="text-end fw-semibold" th:text="${'S/ '+d.subtotal}"></td>
+                            </tr>
+                            </tbody>
+                            <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end">Subtotal sin IGV</td>
+                                <td class="text-end" th:text="${'S/ '+v.subtotal}"></td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="text-end">IGV</td>
+                                <td class="text-end" th:text="${'S/ '+v.igv}"></td>
+                            </tr>
+                            <tr class="fs-5">
+                                <th colspan="3" class="text-end">Total</th>
+                                <th class="text-end" th:text="${'S/ '+v.total}"></th>
+                            </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div th:if="${v.observaciones!=null}" class="alert alert-light border mb-0">
+                        <div class="small text-muted">Observaciones</div>
+                        <span th:text="${v.observaciones}"></span></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente'}" class="modal fade" th:id="${'issue-'+v.id}">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/ventas/{id}/emitir(id=${v.id})}" method="post">
+                    <div class="modal-header"><h5 th:text="${'Emitir venta '+v.codigo}"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-warning">Después de emitirla ya no podrá editarse. Se descontará el
+                            stock de todos los productos.
+                        </div>
+                        <p>Total: <strong th:text="${'S/ '+v.total}"></strong></p>
+                        <div th:if="${v.formaPago=='contado'}"><label class="form-label">Cuenta donde ingresará el
+                            dinero</label><select name="cuentaFinancieraId" class="form-select" required>
+                            <option value="">Seleccione</option>
+                            <option th:each="c:${cuentasFinancieras}" th:value="${c.id}"
+                                    th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"
+                                    th:disabled="${c.moneda!='PEN'}"></option>
+                        </select></div>
+                        <div th:if="${v.formaPago=='credito'}"><label class="form-label">Fecha de
+                            vencimiento</label><input name="fechaVencimiento" type="date" class="form-control"
+                                                      th:min="${v.fecha}" required></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-success">Emitir venta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente'}" class="modal fade" th:id="${'cancel-'+v.id}">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/ventas/{id}/anular(id=${v.id})}" method="post">
+                    <div class="modal-header"><h5>Anular venta</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body"><p th:text="${'¿Deseas anular la venta '+v.codigo+'?'}"></p>
+                        <div class="alert alert-warning mb-0">La venta todavía no afectó stock ni finanzas.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-danger">Anular venta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='confirmada'}" class="modal fade"
+         th:id="${'cancel-confirmed-'+v.id}">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/ventas/{id}/anular-confirmada(id=${v.id})}" method="post">
+                    <div class="modal-header"><h5 th:text="${'Anular venta '+v.codigo}"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="alert alert-danger">La anulación devolverá todos los productos al inventario y
+                            revertirá el cobro o la cuenta por cobrar. Esta acción no podrá deshacerse.
+                        </div>
+                        <label class="form-label">Fecha de anulación</label><input type="date" name="fecha"
+                                                                                   class="form-control"
+                                                                                   th:min="${v.fecha}" required><label
+                            class="form-label mt-2">Motivo</label><input name="motivo" class="form-control"
+                                                                         maxlength="200" required><label
+                            class="form-label mt-2">Cuenta para el reembolso</label><select name="cuentaFinancieraId"
+                                                                                            class="form-select"
+                                                                                            th:required="${v.formaPago=='contado'}">
+                        <option value="">Sin reembolso</option>
+                        <option th:each="c:${cuentasFinancieras}" th:value="${c.id}"
+                                th:text="${c.nombre+' · S/ '+c.saldoActual}" th:disabled="${c.moneda!='PEN'}"></option>
+                    </select>
+                        <div class="form-text">En ventas a crédito solo será necesaria si ya existe dinero cobrado.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-danger">Confirmar anulación total</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="createSaleModal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <form th:action="@{/ventas/guardar}" th:object="${form}" method="post">
+                    <div class="modal-header"><h5>Nueva venta pendiente</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                            <div th:each="e:${#fields.allErrors()}" th:text="${e}"></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col"><label class="form-label">Cliente</label><select class="form-select"
+                                                                                              th:field="*{clienteId}"
+                                                                                              required>
+                                <option value="">Seleccione</option>
+                                <option th:each="c:${clientes}" th:value="${c.id}"
+                                        th:text="${c.persona.nombreCompleto}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Almacén</label><select class="form-select"
+                                                                                              th:field="*{almacenId}"
+                                                                                              required>
+                                <option value="">Seleccione</option>
+                                <option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Vendedor (opcional)</label><select
+                                    class="form-select" th:field="*{vendedorId}">
+                                <option value="">Sin vendedor</option>
+                                <option th:each="e:${vendedores}" th:value="${e.id}"
+                                        th:text="${e.persona.nombreCompleto}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Fecha</label><input type="date"
+                                                                                           class="form-control"
+                                                                                           th:field="*{fecha}" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-1">
+                            <div class="col"><label class="form-label">Tipo documento</label><input class="form-control"
+                                                                                                    th:field="*{tipoDocumento}"
+                                                                                                    maxlength="20">
+                            </div>
+                            <div class="col"><label class="form-label">Serie</label><input class="form-control"
+                                                                                           th:field="*{serieDocumento}"
+                                                                                           maxlength="10"></div>
+                            <div class="col"><label class="form-label">Número</label><input class="form-control"
+                                                                                            th:field="*{numeroDocumento}"
+                                                                                            maxlength="20"></div>
+                            <div class="col"><label class="form-label">Forma de pago</label><select
+                                    id="createPaymentType" class="form-select" th:field="*{formaPago}">
+                                <option value="contado">Contado</option>
+                                <option value="credito">Crédito</option>
+                            </select></div>
+                        </div>
+                        <div class="form-check form-switch mt-3"><input id="savePending" class="form-check-input"
+                                                                        type="checkbox"
+                                                                        th:field="*{guardarPendiente}"><label
+                                class="form-check-label" for="savePending">Guardar como venta pendiente</label></div>
+                        <div id="createIssueFields" class="row g-2 mt-1">
+                            <div id="cashAccountField" class="col"><label class="form-label">Cuenta donde ingresará el
+                                pago</label><select th:field="*{cuentaFinancieraId}" class="form-select">
+                                <option value="">Seleccione</option>
+                                <option th:each="c:${cuentasFinancieras}" th:value="${c.id}"
+                                        th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"
+                                        th:disabled="${c.moneda!='PEN'}"></option>
+                            </select></div>
+                            <div id="creditDueField" class="col"><label class="form-label">Fecha de
+                                vencimiento</label><input th:field="*{fechaVencimiento}" type="date"
+                                                          class="form-control" th:min="*{fecha}"></div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" id="addCreateItem" class="btn btn-outline-dark btn-sm">+ Producto
+                            </button>
+                            <strong id="createTotal">Total: S/ 0.00</strong></div>
+                        <div id="createItems" class="mt-2">
+                            <div class="sale-item row g-2 mb-2" th:each="i,s:*{detalles}">
+                                <div class="col-6"><select class="form-select product"
+                                                           th:field="*{detalles[__${s.index}__].productoId}" required>
+                                    <option value="">Producto</option>
+                                    <option th:each="p:${productos}" th:value="${p.id}"
+                                            th:text="${p.nombre+' · '+p.categoria.nombre}"></option>
+                                </select></div>
+                                <div class="col"><input type="number" step=".001" min=".001" class="form-control qty"
+                                                        th:field="*{detalles[__${s.index}__].cantidad}"
+                                                        placeholder="Cantidad" required></div>
+                                <div class="col"><input type="number" step=".01" min=".01" class="form-control price"
+                                                        th:field="*{detalles[__${s.index}__].precioFinalUnitario}"
+                                                        placeholder="Precio final con IGV" required></div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-outline-danger remove">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="form-label">Observaciones</label><textarea class="form-control"
+                                                                                 th:field="*{observaciones}"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button id="createSaleSubmit" class="btn btn-dark">Emitir venta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${editForm!=null}" class="modal fade" id="editSaleModal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <form th:action="@{/ventas/{id}/actualizar(id=${editId})}" th:object="${editForm}" method="post">
+                    <div class="modal-header"><h5>Editar venta pendiente</h5><a class="btn-close"
+                                                                                th:href="@{/ventas}"></a></div>
+                    <div class="modal-body">
+                        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                            <div th:each="e:${#fields.allErrors()}" th:text="${e}"></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col"><label class="form-label">Cliente</label><select class="form-select"
+                                                                                              th:field="*{clienteId}"
+                                                                                              required>
+                                <option value="">Seleccione</option>
+                                <option th:each="c:${clientes}" th:value="${c.id}"
+                                        th:text="${c.persona.nombreCompleto}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Almacén</label><select class="form-select"
+                                                                                              th:field="*{almacenId}"
+                                                                                              required>
+                                <option value="">Seleccione</option>
+                                <option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Vendedor (opcional)</label><select
+                                    class="form-select" th:field="*{vendedorId}">
+                                <option value="">Sin vendedor</option>
+                                <option th:each="e:${vendedores}" th:value="${e.id}"
+                                        th:text="${e.persona.nombreCompleto}"></option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Fecha</label><input type="date"
+                                                                                           class="form-control"
+                                                                                           th:field="*{fecha}" required>
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-1">
+                            <div class="col"><label class="form-label">Tipo documento</label><input class="form-control"
+                                                                                                    th:field="*{tipoDocumento}"
+                                                                                                    maxlength="20">
+                            </div>
+                            <div class="col"><label class="form-label">Serie</label><input class="form-control"
+                                                                                           th:field="*{serieDocumento}"
+                                                                                           maxlength="10"></div>
+                            <div class="col"><label class="form-label">Número</label><input class="form-control"
+                                                                                            th:field="*{numeroDocumento}"
+                                                                                            maxlength="20"></div>
+                            <div class="col"><label class="form-label">Forma de pago</label><select class="form-select"
+                                                                                                    th:field="*{formaPago}">
+                                <option value="contado">Contado</option>
+                                <option value="credito">Crédito</option>
+                            </select></div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <button type="button" id="addEditItem" class="btn btn-outline-dark btn-sm">+ Producto
+                            </button>
+                            <strong id="editTotal">Total: S/ 0.00</strong></div>
+                        <div id="editItems" class="mt-2">
+                            <div class="sale-item row g-2 mb-2" th:each="i,s:*{detalles}">
+                                <div class="col-6"><select class="form-select product"
+                                                           th:field="*{detalles[__${s.index}__].productoId}" required>
+                                    <option value="">Producto</option>
+                                    <option th:each="p:${productos}" th:value="${p.id}"
+                                            th:text="${p.nombre+' · '+p.categoria.nombre}"></option>
+                                </select></div>
+                                <div class="col"><input type="number" step=".001" min=".001" class="form-control qty"
+                                                        th:field="*{detalles[__${s.index}__].cantidad}" required></div>
+                                <div class="col"><input type="number" step=".01" min=".01" class="form-control price"
+                                                        th:field="*{detalles[__${s.index}__].precioFinalUnitario}"
+                                                        required></div>
+                                <div class="col-auto">
+                                    <button type="button" class="btn btn-outline-danger remove">×</button>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="form-label">Observaciones</label><textarea class="form-control"
+                                                                                 th:field="*{observaciones}"></textarea>
+                    </div>
+                    <div class="modal-footer"><a class="btn btn-secondary" th:href="@{/ventas}">Cancelar</a>
+                        <button class="btn btn-dark">Guardar cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<script layout:fragment="script" th:inline="javascript">
+    function setupItems(containerId, addId, totalId) {
+        let box = document.getElementById(containerId), add = document.getElementById(addId),
+            total = document.getElementById(totalId);
+        if (!box) return;
+
+        function refresh() {
+            let sum = 0;
+            box.querySelectorAll('.sale-item').forEach((row, i) => {
+                row.querySelector('.product').name = `detalles[${i}].productoId`;
+                row.querySelector('.qty').name = `detalles[${i}].cantidad`;
+                row.querySelector('.price').name = `detalles[${i}].precioFinalUnitario`;
+                sum += (parseFloat(row.querySelector('.qty').value) || 0) * (parseFloat(row.querySelector('.price').value) || 0);
+            });
+            total.textContent = `Total: S/ ${sum.toFixed(2)}`;
+        }
+
+        add.onclick = () => {
+            let row = box.firstElementChild.cloneNode(true);
+            row.querySelectorAll('input,select').forEach(x => x.value = '');
+            box.append(row);
+            refresh();
+        };
+        box.addEventListener('click', e => {
+            let button = e.target.closest('.remove');
+            if (button && box.children.length > 1) {
+                button.closest('.sale-item').remove();
+                refresh();
+            }
+        });
+        box.addEventListener('input', refresh);
+        refresh();
+    }
+
+    setupItems('createItems', 'addCreateItem', 'createTotal');
+    setupItems('editItems', 'addEditItem', 'editTotal');
+
+    function setupCreationMode() {
+        let pending = document.getElementById('savePending'), payment = document.getElementById('createPaymentType'),
+            cash = document.getElementById('cashAccountField'), credit = document.getElementById('creditDueField'),
+            submit = document.getElementById('createSaleSubmit');
+        if (!pending) return;
+
+        function refresh() {
+            let draft = pending.checked, isCredit = payment.value === 'credito';
+            cash.hidden = draft || isCredit;
+            credit.hidden = draft || !isCredit;
+            cash.querySelector('select').required = !draft && !isCredit;
+            credit.querySelector('input').required = !draft && isCredit;
+            submit.textContent = draft ? 'Guardar pendiente' : 'Emitir venta';
+        }
+
+        pending.addEventListener('change', refresh);
+        payment.addEventListener('change', refresh);
+        refresh();
+    }
+
+    setupCreationMode();
+    if (/*[[${openCreateModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('createSaleModal')).show();
+    if (/*[[${openEditModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('editSaleModal')).show();
+</script>
+</body>
+</html>

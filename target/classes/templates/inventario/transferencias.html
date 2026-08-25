@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Transferencias - Bulcar Tech</title></head>
+<body>
+<section layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div><h3 class="fw-bold mb-1">Transferencias entre almacenes</h3><p class="text-secondary small mb-0">Movimientos internos de productos</p></div>
+        <button class="btn btn-dark btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#transferModal"><i class="bi bi-arrow-left-right me-1"></i> Nueva transferencia</button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show py-2 small"><span th:text="${success}"></span><button class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show py-2 small"><span th:text="${error}"></span><button class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="card-body bg-light border-bottom p-3">
+            <form method="get" class="row g-2">
+                <div class="col-md-3"><select class="form-select form-select-sm" name="estado"><option value="">Todos los estados</option><option value="pendiente" th:selected="${estado == 'pendiente'}">Pendiente</option><option value="completada" th:selected="${estado == 'completada'}">Completada</option><option value="anulada" th:selected="${estado == 'anulada'}">Anulada</option></select></div>
+                <div class="col-md-3"><select class="form-select form-select-sm" name="almacenId"><option value="">Todos los almacenes</option><option th:each="almacen : ${almacenes}" th:value="${almacen.id}" th:text="${almacen.nombre}" th:selected="${almacen.id == almacenId}"></option></select></div>
+                <div class="col-auto"><button class="btn btn-outline-dark btn-sm">Filtrar</button></div><div class="col-auto"><a class="btn btn-link btn-sm" th:href="@{/inventario/transferencias}">Limpiar</a></div>
+            </form>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th class="ps-4">N.º</th><th>Fecha</th><th>Ruta</th><th>Productos</th><th>Usuario</th><th>Estado</th><th class="text-end pe-4">Acciones</th></tr></thead>
+                <tbody>
+                <tr th:each="transferencia : ${transferencias.content}">
+                    <td class="ps-4 font-monospace" th:text="${'TRF-' + #numbers.formatInteger(transferencia.id, 6)}"></td>
+                    <td th:text="${#temporals.format(transferencia.fecha, 'dd/MM/yyyy')}"></td>
+                    <td><div><strong th:text="${transferencia.almacenOrigen.nombre}"></strong> <i class="bi bi-arrow-right mx-1 text-secondary"></i> <strong th:text="${transferencia.almacenDestino.nombre}"></strong></div><small class="text-secondary" th:text="${transferencia.observaciones}"></small></td>
+                    <td><div th:each="detalle : ${detalles[transferencia.id]}" class="small"><span th:text="${detalle.producto.nombre}"></span>: <strong th:text="${detalle.cantidad}"></strong> <span th:text="${detalle.producto.unidadMedida.codigo}"></span></div></td>
+                    <td th:text="${transferencia.usuario?.username ?: 'Sistema'}"></td>
+                    <td><span class="badge" th:classappend="${transferencia.estado == 'pendiente'} ? 'text-bg-warning' : (${transferencia.estado == 'completada'} ? 'text-bg-success' : 'text-bg-secondary')" th:text="${transferencia.estado}"></span></td>
+                    <td class="text-end pe-4"><div class="d-flex justify-content-end gap-1" th:if="${transferencia.estado == 'pendiente'}"><form th:action="@{/inventario/transferencias/{id}/completar(id=${transferencia.id})}" method="post"><button class="btn btn-success btn-sm" onclick="return confirm('¿Completar esta transferencia y mover el stock?')"><i class="bi bi-check-lg"></i></button></form><form th:action="@{/inventario/transferencias/{id}/anular(id=${transferencia.id})}" method="post"><button class="btn btn-outline-danger btn-sm" onclick="return confirm('¿Anular esta transferencia?')"><i class="bi bi-x-lg"></i></button></form></div></td>
+                </tr>
+                <tr th:if="${transferencias.empty}"><td colspan="7" class="text-center text-secondary py-5">No existen transferencias para los filtros seleccionados.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white d-flex justify-content-between" th:if="${transferencias.totalPages > 1}"><small th:text="${'Página ' + (transferencias.number + 1) + ' de ' + transferencias.totalPages}"></small><div><a class="btn btn-outline-secondary btn-sm me-1" th:classappend="${transferencias.first} ? 'disabled'" th:href="@{/inventario/transferencias(estado=${estado},almacenId=${almacenId},page=${transferencias.number - 1})}">Anterior</a><a class="btn btn-outline-secondary btn-sm" th:classappend="${transferencias.last} ? 'disabled'" th:href="@{/inventario/transferencias(estado=${estado},almacenId=${almacenId},page=${transferencias.number + 1})}">Siguiente</a></div></div>
+    </div>
+
+    <div class="modal fade" id="transferModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content border-0 shadow"><form th:action="@{/inventario/transferencias/guardar}" th:object="${form}" method="post">
+            <div class="modal-header bg-light"><div><h5 class="modal-title fw-bold">Nueva transferencia</h5><small class="text-secondary">Se guardará como pendiente hasta su confirmación</small></div><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body p-4">
+                <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                <div class="row g-3 mb-4"><div class="col-md-6"><label class="form-label">Almacén de origen</label><select class="form-select" th:field="*{almacenOrigenId}"><option value="">Seleccione...</option><option th:each="almacen : ${almacenes}" th:value="${almacen.id}" th:text="${almacen.nombre}"></option></select><div class="text-danger small" th:errors="*{almacenOrigenId}"></div></div><div class="col-md-6"><label class="form-label">Almacén de destino</label><select class="form-select" th:field="*{almacenDestinoId}"><option value="">Seleccione...</option><option th:each="almacen : ${almacenes}" th:value="${almacen.id}" th:text="${almacen.nombre}"></option></select><div class="text-danger small" th:errors="*{almacenDestinoId}"></div></div></div>
+                <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="fw-bold mb-0">Productos</h6><button type="button" class="btn btn-outline-dark btn-sm" id="addTransferItem"><i class="bi bi-plus-lg"></i> Agregar producto</button></div>
+                <div id="transferItems">
+                    <div class="transfer-item row g-2 align-items-start mb-2" th:each="item, stat : *{detalles}">
+                        <div class="col-md-7"><select class="form-select product-select" th:field="*{detalles[__${stat.index}__].productoId}"><option value="">Seleccione un producto...</option><option th:each="producto : ${productos}" th:value="${producto.id}" th:text="${producto.codigo + ' · ' + producto.nombre + ' (' + producto.unidadMedida.codigo + ')'}"></option></select><div class="text-danger small" th:errors="*{detalles[__${stat.index}__].productoId}"></div></div>
+                        <div class="col-md-3"><input type="number" min="0.001" step="0.001" class="form-control quantity-input" th:field="*{detalles[__${stat.index}__].cantidad}" placeholder="Cantidad"><div class="text-danger small" th:errors="*{detalles[__${stat.index}__].cantidad}"></div></div>
+                        <div class="col-md-2"><button type="button" class="btn btn-outline-danger remove-transfer-item"><i class="bi bi-trash"></i></button></div>
+                    </div>
+                </div>
+                <div class="text-danger small mb-3" th:errors="*{detalles}"></div>
+                <div><label class="form-label">Observaciones</label><textarea class="form-control" rows="2" th:field="*{observaciones}" maxlength="1000"></textarea></div>
+            </div>
+            <div class="modal-footer bg-light"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-dark" type="submit">Crear transferencia</button></div>
+        </form></div></div>
+    </div>
+</section>
+<script layout:fragment="script" th:inline="javascript">
+    const items = document.getElementById('transferItems');
+    function reindexItems() {
+        items.querySelectorAll('.transfer-item').forEach((row, index) => {
+            row.querySelector('.product-select').name = `detalles[${index}].productoId`;
+            row.querySelector('.quantity-input').name = `detalles[${index}].cantidad`;
+        });
+    }
+    document.getElementById('addTransferItem').addEventListener('click', () => {
+        const source = items.querySelector('.transfer-item');
+        const row = source.cloneNode(true);
+        row.querySelector('.product-select').value = '';
+        row.querySelector('.quantity-input').value = '';
+        row.querySelectorAll('.text-danger').forEach(error => error.remove());
+        items.appendChild(row); reindexItems();
+    });
+    items.addEventListener('click', event => {
+        const button = event.target.closest('.remove-transfer-item');
+        if (!button) return;
+        if (items.querySelectorAll('.transfer-item').length > 1) button.closest('.transfer-item').remove();
+        reindexItems();
+    });
+    if (/*[[${openTransferModal == true}]]*/ false) bootstrap.Modal.getOrCreateInstance(document.getElementById('transferModal')).show();
+</script>
+</body>
+</html>

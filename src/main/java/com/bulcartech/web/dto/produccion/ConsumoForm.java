@@ -1,0 +1,2 @@
+package com.bulcartech.web.dto.produccion; import jakarta.validation.constraints.*; import java.math.BigDecimal;
+public class ConsumoForm{@NotNull private Long productoId;@NotNull @DecimalMin("0.0001") private BigDecimal cantidad;public Long getProductoId(){return productoId;}public void setProductoId(Long v){productoId=v;}public BigDecimal getCantidad(){return cantidad;}public void setCantidad(BigDecimal v){cantidad=v;}}

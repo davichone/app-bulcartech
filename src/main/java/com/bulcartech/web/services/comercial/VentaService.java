@@ -1,0 +1,277 @@
+package com.bulcartech.web.services.comercial;
+
+import com.bulcartech.web.dto.comercial.*;
+import com.bulcartech.web.dto.inventario.StockMovementCommand;
+import com.bulcartech.web.entities.comercial.*;
+import com.bulcartech.web.entities.general.Almacen;
+import com.bulcartech.web.entities.inventario.Producto;
+import com.bulcartech.web.entities.terceros.*;
+import com.bulcartech.web.repositories.*;
+import com.bulcartech.web.security.CurrentUserService;
+import com.bulcartech.web.services.finanzas.FinanzasService;
+import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import com.bulcartech.web.services.inventario.StockMovementService;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class VentaService {
+    public record Data(Page<Venta> ventas, Map<Long, List<VentaDetalle>> detalles) {}
+
+    private final VentaRepository ventas;
+    private final VentaDetalleRepository detalles;
+    private final ClienteRepository clientes;
+    private final AlmacenRepository almacenes;
+    private final EmpleadoRepository empleados;
+    private final ProductoRepository productos;
+    private final CurrentUserService currentUser;
+    private final StockMovementService stockMovements;
+    private final FinanzasService finanzas;
+
+    public VentaService(VentaRepository ventas, VentaDetalleRepository detalles,
+                        ClienteRepository clientes, AlmacenRepository almacenes,
+                        EmpleadoRepository empleados, ProductoRepository productos,
+                        CurrentUserService currentUser, StockMovementService stockMovements,
+                        FinanzasService finanzas) {
+        this.ventas = ventas;
+        this.detalles = detalles;
+        this.clientes = clientes;
+        this.almacenes = almacenes;
+        this.empleados = empleados;
+        this.productos = productos;
+        this.currentUser = currentUser;
+        this.stockMovements = stockMovements;
+        this.finanzas = finanzas;
+    }
+
+    @Transactional(readOnly = true)
+    public Data list(int page, Long almacenId, String tipoVenta, java.time.LocalDate desde, java.time.LocalDate hasta) {
+        String tipo = clean(tipoVenta);
+        if (tipo != null && !Set.of("bloques", "agregados", "mixto").contains(tipo)) tipo = null;
+        Page<Venta> result = ventas.buscar(almacenId, tipo, desde, hasta, PageRequest.of(Math.max(0, page), 30,
+                Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id"))));
+        List<Long> ids = result.getContent().stream().map(Venta::getId).toList();
+        Map<Long, List<VentaDetalle>> grouped = ids.isEmpty() ? Map.of() :
+                detalles.findAllByVentaIdIn(ids).stream()
+                        .collect(Collectors.groupingBy(x -> x.getVenta().getId()));
+        return new Data(result, grouped);
+    }
+
+    @Transactional(readOnly = true)
+    public Data list(int page) { return list(page, null, null, null, null); }
+
+    @Transactional(readOnly = true)
+    public VentaForm formForEdit(Long id) {
+        Venta venta = ventas.findWithRelationsById(id)
+                .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
+        pending(venta, "editar");
+        VentaForm form = new VentaForm();
+        form.setClienteId(venta.getCliente().getId());
+        form.setAlmacenId(venta.getAlmacen().getId());
+        form.setVendedorId(venta.getVendedor() == null ? null : venta.getVendedor().getId());
+        form.setFecha(venta.getFecha());
+        form.setTipoDocumento(venta.getTipoDocumento());
+        form.setSerieDocumento(venta.getSerieDocumento());
+        form.setNumeroDocumento(venta.getNumeroDocumento());
+        form.setFormaPago(venta.getFormaPago());
+        form.setObservaciones(venta.getObservaciones());
+        form.setDetalles(detalles.findAllByVentaIdOrderByProductoNombreAsc(id).stream().map(d -> {
+            VentaItemForm item = new VentaItemForm();
+            item.setProductoId(d.getProducto().getId());
+            item.setCantidad(d.getCantidad());
+            item.setPrecioFinalUnitario(d.getPrecioUnitario());
+            return item;
+        }).toList());
+        return form;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Cliente> clientes() { return clientes.search(""); }
+
+    @Transactional(readOnly = true)
+    public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
+
+    @Transactional(readOnly = true)
+    public List<Empleado> vendedores() { return empleados.findAllByActivoTrueOrderByPersonaNombreCompletoAsc(); }
+
+    @Transactional(readOnly = true)
+    public List<Producto> productosVendibles() {
+        return productos.findAllByActivoTrueOrderByNombreAsc().stream()
+                .filter(this::isSellable).toList();
+    }
+
+    @Transactional
+    public Long create(VentaForm form) {
+        validate(form, null);
+        Venta venta = new Venta();
+        venta.setCodigo(generateCode());
+        venta.setEstado("pendiente");
+        venta.setUsuario(currentUser.requireCurrentUser());
+        apply(venta, form);
+        venta = ventas.save(venta);
+        saveDetails(venta, form);
+        if (!form.isGuardarPendiente()) {
+            detalles.flush();
+            EmisionVentaForm emision = new EmisionVentaForm();
+            emision.setCuentaFinancieraId(form.getCuentaFinancieraId());
+            emision.setFechaVencimiento(form.getFechaVencimiento());
+            issueInternal(venta, emision);
+        }
+        return venta.getId();
+    }
+
+    @Transactional
+    public void update(Long id, VentaForm form) {
+        Venta venta = ventas.findByIdForUpdate(id)
+                .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
+        pending(venta, "editar");
+        validate(form, id);
+        apply(venta, form);
+        ventas.save(venta);
+        detalles.deleteAllByVentaId(id);
+        detalles.flush();
+        saveDetails(venta, form);
+    }
+
+    @Transactional
+    public void cancel(Long id) {
+        Venta venta = ventas.findByIdForUpdate(id)
+                .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
+        pending(venta, "anular");
+        venta.setEstado("anulada");
+        ventas.save(venta);
+    }
+
+    @Transactional
+    public void issue(Long id, EmisionVentaForm form) {
+        Venta venta = ventas.findByIdForUpdate(id)
+                .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
+        pending(venta, "emitir");
+        issueInternal(venta, form);
+    }
+
+    private void issueInternal(Venta venta, EmisionVentaForm form) {
+        if (form == null) throw new InventoryBusinessException("Complete los datos de emisión");
+        if ("contado".equals(venta.getFormaPago()) && form.getCuentaFinancieraId() == null)
+            throw new InventoryBusinessException("Seleccione la cuenta donde ingresará el pago");
+        if ("credito".equals(venta.getFormaPago()) && form.getFechaVencimiento() == null)
+            throw new InventoryBusinessException("Indique la fecha de vencimiento del crédito");
+        List<VentaDetalle> items = detalles.findAllByVentaIdOrderByProductoNombreAsc(venta.getId());
+        if (items.isEmpty()) throw new InventoryBusinessException("La venta no tiene productos");
+
+        // La salida valida y bloquea cada existencia. Cualquier fallo revierte toda la emisión.
+        for (VentaDetalle item : items) {
+            if (item.getProducto() == null)
+                throw new InventoryBusinessException("La venta contiene un detalle sin producto");
+            stockMovements.register(new StockMovementCommand(
+                    venta.getAlmacen().getId(), item.getProducto().getId(), "VENTA_SALIDA",
+                    item.getCantidad(), venta.getCodigo(), "comercial.ventas", venta.getId(),
+                    venta.getObservaciones()));
+        }
+
+        if ("contado".equals(venta.getFormaPago()))
+            finanzas.registrarVentaContado(venta, form.getCuentaFinancieraId());
+        else
+            finanzas.crearCuentaPorCobrar(venta, form.getFechaVencimiento());
+
+        venta.setEstado("confirmada");
+        ventas.save(venta);
+    }
+
+    private void apply(Venta venta, VentaForm form) {
+        Cliente cliente = clientes.findById(form.getClienteId())
+                .orElseThrow(() -> new InventoryBusinessException("Cliente inexistente"));
+        Almacen almacen = almacenes.findById(form.getAlmacenId())
+                .orElseThrow(() -> new InventoryBusinessException("Almacén inexistente"));
+        Empleado vendedor = form.getVendedorId() == null ? null : empleados.findById(form.getVendedorId())
+                .orElseThrow(() -> new InventoryBusinessException("Vendedor inexistente"));
+        List<Producto> selected = loadProducts(form);
+        BigDecimal total = form.getDetalles().stream()
+                .map(i -> i.getCantidad().multiply(i.getPrecioFinalUnitario()).setScale(2, RoundingMode.HALF_UP))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal net = total.divide(new BigDecimal("1.18"), 2, RoundingMode.HALF_UP);
+
+        venta.setCliente(cliente); venta.setAlmacen(almacen); venta.setVendedor(vendedor);
+        venta.setFecha(form.getFecha()); venta.setTipoVenta(saleType(selected));
+        venta.setTipoDocumento(clean(form.getTipoDocumento()));
+        venta.setSerieDocumento(clean(form.getSerieDocumento()));
+        venta.setNumeroDocumento(clean(form.getNumeroDocumento()));
+        venta.setFormaPago(form.getFormaPago()); venta.setMoneda("PEN");
+        venta.setSubtotal(net); venta.setIgv(total.subtract(net)); venta.setTotal(total);
+        venta.setObservaciones(clean(form.getObservaciones()));
+    }
+
+    private void saveDetails(Venta venta, VentaForm form) {
+        Map<Long, Producto> selected = loadProducts(form).stream()
+                .collect(Collectors.toMap(Producto::getId, x -> x));
+        for (VentaItemForm item : form.getDetalles()) {
+            Producto producto = selected.get(item.getProductoId());
+            VentaDetalle detalle = new VentaDetalle();
+            detalle.setVenta(venta); detalle.setProducto(producto);
+            detalle.setDescripcion(producto.getNombre()); detalle.setCantidad(item.getCantidad());
+            detalle.setPrecioUnitario(item.getPrecioFinalUnitario());
+            detalle.setSubtotal(item.getCantidad().multiply(item.getPrecioFinalUnitario())
+                    .setScale(2, RoundingMode.HALF_UP));
+            detalles.save(detalle);
+        }
+    }
+
+    private void validate(VentaForm form, Long excludeId) {
+        if (!Set.of("contado", "credito").contains(form.getFormaPago()))
+            throw new InventoryBusinessException("Forma de pago inválida");
+        if (form.getDetalles() == null || form.getDetalles().isEmpty())
+            throw new InventoryBusinessException("Agregue al menos un producto");
+        Set<Long> unique = new HashSet<>();
+        for (VentaItemForm item : form.getDetalles()) {
+            if (item.getProductoId() == null || item.getCantidad() == null || item.getPrecioFinalUnitario() == null
+                    || item.getCantidad().signum() <= 0 || item.getPrecioFinalUnitario().signum() <= 0)
+                throw new InventoryBusinessException("Complete correctamente todos los productos");
+            if (!unique.add(item.getProductoId())) throw new InventoryBusinessException("No repita productos");
+        }
+        String numero = clean(form.getNumeroDocumento());
+        if (numero != null && ventas.existsDocumento(value(form.getTipoDocumento()), value(form.getSerieDocumento()),
+                numero, excludeId == null ? -1L : excludeId))
+            throw new InventoryBusinessException("El comprobante ya está registrado");
+        loadProducts(form);
+    }
+
+    private List<Producto> loadProducts(VentaForm form) {
+        return form.getDetalles().stream().map(item -> {
+            Producto producto = productos.findById(item.getProductoId())
+                    .orElseThrow(() -> new InventoryBusinessException("Producto inexistente"));
+            if (!Boolean.TRUE.equals(producto.getActivo()))
+                throw new InventoryBusinessException("El producto " + producto.getNombre() + " está inactivo");
+            if (!isSellable(producto))
+                throw new InventoryBusinessException(producto.getNombre() + " no es un bloque ni agregado vendible");
+            return producto;
+        }).toList();
+    }
+
+    private boolean isSellable(Producto product) {
+        return product.getCategoria() != null && Set.of("producto_terminado", "agregado")
+                .contains(product.getCategoria().getTipo());
+    }
+
+    private String saleType(List<Producto> products) {
+        boolean aggregates = products.stream().anyMatch(p -> "agregado".equals(p.getCategoria().getTipo()));
+        boolean blocks = products.stream().anyMatch(p -> "producto_terminado".equals(p.getCategoria().getTipo()));
+        return aggregates && blocks ? "mixto" : aggregates ? "agregados" : "bloques";
+    }
+
+    private void pending(Venta venta, String action) {
+        if (!"pendiente".equals(venta.getEstado()))
+            throw new InventoryBusinessException("Solo puede " + action + " ventas pendientes");
+    }
+    private String generateCode() {
+        return "VTA-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                + UUID.randomUUID().toString().substring(0, 4);
+    }
+    private String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+    private String value(String value) { String cleaned = clean(value); return cleaned == null ? "" : cleaned; }
+}

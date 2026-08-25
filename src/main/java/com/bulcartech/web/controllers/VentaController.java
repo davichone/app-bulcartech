@@ -1,0 +1,158 @@
+package com.bulcartech.web.controllers;
+
+import com.bulcartech.web.dto.comercial.*;
+import com.bulcartech.web.services.comercial.VentaService;
+import com.bulcartech.web.services.comercial.DevolucionVentaService;
+import com.bulcartech.web.services.finanzas.FinanzasService;
+import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import jakarta.validation.Valid;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.util.*;
+import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
+
+@Controller
+@RequestMapping("/ventas")
+public class VentaController {
+    private final VentaService service;
+    private final FinanzasService finanzas;
+    private final DevolucionVentaService devoluciones;
+
+    public VentaController(VentaService service, FinanzasService finanzas, DevolucionVentaService devoluciones) {
+        this.service = service;
+        this.finanzas = finanzas;
+        this.devoluciones = devoluciones;
+    }
+
+    @GetMapping
+    public String list(@RequestParam(defaultValue = "0") int page,
+                       @RequestParam(required = false) Long almacenId,
+                       @RequestParam(required = false) String tipoVenta,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                       @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+                       @RequestParam(defaultValue = "false") boolean historial, Model model) {
+        prepare(model, historial ? page : 0, almacenId, tipoVenta, desde, hasta, historial);
+        return "ventas/list";
+    }
+
+    @PostMapping("/guardar")
+    public String create(@Valid @ModelAttribute("form") VentaForm form, BindingResult errors,
+                         Model model, RedirectAttributes redirect) {
+        if (!errors.hasErrors()) {
+            try {
+                service.create(form);
+                redirect.addFlashAttribute("success", form.isGuardarPendiente()
+                        ? "Venta guardada como pendiente"
+                        : "Venta emitida; stock y finanzas actualizados");
+                return "redirect:/ventas";
+            } catch (InventoryBusinessException ex) {
+                errors.reject("business", ex.getMessage());
+            }
+        }
+        ensureItem(form);
+        prepare(model, 0);
+        model.addAttribute("openCreateModal", true);
+        return "ventas/list";
+    }
+
+    @GetMapping("/{id}/editar")
+    public String edit(@PathVariable Long id, Model model, RedirectAttributes redirect) {
+        try {
+            prepare(model, 0);
+            model.addAttribute("editForm", service.formForEdit(id));
+            model.addAttribute("editId", id);
+            model.addAttribute("openEditModal", true);
+            return "ventas/list";
+        } catch (InventoryBusinessException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/ventas";
+        }
+    }
+
+    @PostMapping("/{id}/actualizar")
+    public String update(@PathVariable Long id,
+                         @Valid @ModelAttribute("editForm") VentaForm form, BindingResult errors,
+                         Model model, RedirectAttributes redirect) {
+        if (!errors.hasErrors()) {
+            try {
+                service.update(id, form);
+                redirect.addFlashAttribute("success", "Venta pendiente actualizada");
+                return "redirect:/ventas";
+            } catch (InventoryBusinessException ex) {
+                errors.reject("business", ex.getMessage());
+            }
+        }
+        ensureItem(form);
+        prepare(model, 0);
+        model.addAttribute("editId", id);
+        model.addAttribute("openEditModal", true);
+        return "ventas/list";
+    }
+
+    @PostMapping("/{id}/anular")
+    public String cancel(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            service.cancel(id);
+            redirect.addFlashAttribute("success", "Venta anulada");
+        } catch (InventoryBusinessException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ventas";
+    }
+
+    @PostMapping("/{id}/anular-confirmada")
+    public String cancelConfirmed(@PathVariable Long id, @ModelAttribute AnulacionConfirmadaForm form,
+                                  RedirectAttributes redirect) {
+        try {
+            devoluciones.cancelConfirmed(id, form);
+            redirect.addFlashAttribute("success", "Venta anulada; inventario y finanzas fueron revertidos");
+        } catch (InventoryBusinessException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ventas";
+    }
+
+    @PostMapping("/{id}/emitir")
+    public String issue(@PathVariable Long id, @ModelAttribute EmisionVentaForm form,
+                        RedirectAttributes redirect) {
+        try {
+            service.issue(id, form);
+            redirect.addFlashAttribute("success", "Venta emitida; stock y finanzas actualizados");
+        } catch (InventoryBusinessException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ventas";
+    }
+
+    private void prepare(Model model, int page) {
+        prepare(model, page, null, null, null, null, false);
+    }
+
+    private void prepare(Model model, int page, Long almacenId, String tipoVenta,
+                         LocalDate desde, LocalDate hasta, boolean historial) {
+        var data = service.list(page, almacenId, tipoVenta, desde, hasta);
+        model.addAttribute("ventas", data.ventas());
+        model.addAttribute("detalles", data.detalles());
+        model.addAttribute("clientes", service.clientes());
+        model.addAttribute("almacenes", service.almacenes());
+        model.addAttribute("vendedores", service.vendedores());
+        model.addAttribute("productos", service.productosVendibles());
+        model.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
+        model.addAttribute("activeModule", "sales");
+        model.addAttribute("almacenId", almacenId);
+        model.addAttribute("tipoVenta", tipoVenta);
+        model.addAttribute("desde", desde);
+        model.addAttribute("hasta", hasta);
+        model.addAttribute("historial", historial);
+        if (!model.containsAttribute("form")) model.addAttribute("form", new VentaForm());
+    }
+
+    private void ensureItem(VentaForm form) {
+        if (form.getDetalles() == null || form.getDetalles().isEmpty())
+            form.setDetalles(new ArrayList<>(List.of(new VentaItemForm())));
+    }
+}
