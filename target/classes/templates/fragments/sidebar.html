@@ -1,158 +1,585 @@
-<div th:fragment="sidebar(activeModule)" class="d-flex flex-column p-3 sidebar-modern">
+<div th:fragment="sidebar(activeModule)"
+     class="sidebar-modern d-flex flex-column">
+
     <style>
+        /* =====================================================
+           SIDEBAR
+        ===================================================== */
         .sidebar-modern {
-            background-color: black;
-            color: #e2e8f0;
-            width: 280px;
-            min-height: 100vh;
-            box-shadow: 4px 0 15px rgba(0, 0, 0, .1);
+            --sidebar-bg: #111827;
+            --sidebar-bg-secondary: #172033;
+            --sidebar-text: #94a3b8;
+            --sidebar-text-hover: #f8fafc;
+            --sidebar-accent: #3b82f6;
+            --sidebar-border: rgba(148, 163, 184, 0.12);
+
+            width: 260px;
+            min-width: 260px;
+            height: 100vh;
+            padding: 18px 14px;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+
+            color: var(--sidebar-text);
+            background:
+                    radial-gradient(
+                            circle at top left,
+                            rgba(59, 130, 246, 0.11),
+                            transparent 28%
+                    ),
+                    var(--sidebar-bg);
+
+            border-right: 1px solid var(--sidebar-border);
+            box-shadow: 8px 0 24px rgba(15, 23, 42, 0.08);
             z-index: 1000;
+
+            scrollbar-width: thin;
+            scrollbar-color: #334155 transparent;
         }
-        .sidebar-modern .nav-link {
-            color: #a0aec0;
-            border-radius: 8px;
-            padding: .75rem 1rem;
-            transition: all .2s ease-in-out;
+
+        .sidebar-modern::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-modern::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-modern::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 10px;
+        }
+
+        /* =====================================================
+           MARCA
+        ===================================================== */
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 52px;
+            margin-bottom: 18px;
+            padding: 6px 8px;
+            text-decoration: none;
+        }
+
+        .sidebar-brand-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: #ffffff;
+            font-size: 1.1rem;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #60a5fa, #2563eb);
+            box-shadow: 0 7px 18px rgba(37, 99, 235, 0.28);
+        }
+
+        .sidebar-brand-name {
+            display: block;
+            margin: 0;
+            color: #f8fafc;
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
+        }
+
+        .sidebar-brand-description {
+            display: block;
+            margin-top: 3px;
+            color: #64748b;
+            font-size: 0.68rem;
             font-weight: 500;
+        }
+
+        /* =====================================================
+           SECCIONES
+        ===================================================== */
+        .sidebar-section-title {
+            margin: 7px 10px 6px;
+            color: #526179;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-modern .nav {
+            gap: 3px;
+        }
+
+        .sidebar-modern .nav-item {
+            width: 100%;
+        }
+
+        /* =====================================================
+           ENLACES PRINCIPALES
+        ===================================================== */
+        .sidebar-modern .nav-link {
+            position: relative;
+            width: 100%;
+            min-height: 43px;
+            padding: 9px 11px;
+
             display: flex;
             align-items: center;
             justify-content: space-between;
-        }
-        .sidebar-modern .nav-link:hover {
-            background-color: rgba(255, 255, 255, .08);
-            color: white;
-        }
-        .sidebar-modern .active-item {
-            background-color: gray;
-            color: white;
-            border-left: 4px solid white;
-        }
-        .sidebar-modern .chevron-icon {
-            font-size: .75rem;
-            transition: transform .3s ease;
-        }
-        .sidebar-modern .nav-link[aria-expanded="true"] .chevron-icon { transform: rotate(180deg); }
-        .sidebar-modern .sub-menu {
-            border-left: 1px solid rgba(255, 255, 255, .1);
-            margin-left: 1.5rem;
-            padding-left: .5rem;
-        }
-        .sidebar-modern .sub-link {
-            font-size: .85rem;
-            padding: .4rem 1rem;
-            color: #8a9bb2;
+            gap: 8px;
+
+            color: var(--sidebar-text);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+
+            font-size: 0.86rem;
+            font-weight: 500;
             text-decoration: none;
-            display: block;
-            border-radius: 6px;
-            transition: all .2s;
+
+            transition:
+                    color 0.18s ease,
+                    background-color 0.18s ease,
+                    border-color 0.18s ease,
+                    transform 0.18s ease;
         }
-        .sidebar-modern .sub-link:hover,
-        .sidebar-modern .active-sub {
-            color: white;
-            background-color: rgba(255, 255, 255, .05);
+
+        .sidebar-modern .nav-link:hover {
+            color: var(--sidebar-text-hover);
+            background-color: rgba(255, 255, 255, 0.055);
+            border-color: rgba(255, 255, 255, 0.035);
+        }
+
+        .sidebar-modern .nav-link:focus-visible {
+            outline: 2px solid rgba(96, 165, 250, 0.8);
+            outline-offset: 2px;
+        }
+
+        .sidebar-modern .nav-link-content {
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .sidebar-modern .menu-icon {
+            width: 21px;
+            min-width: 21px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-size: 1rem;
+            transition: color 0.18s ease;
+        }
+
+        .sidebar-modern .nav-link:hover .menu-icon {
+            color: #cbd5e1;
+        }
+
+        /* =====================================================
+           OPCIÓN ACTIVA
+        ===================================================== */
+        .sidebar-modern .nav-link.active-item {
+            color: #ffffff;
+            background: linear-gradient(
+                    90deg,
+                    rgba(59, 130, 246, 0.22),
+                    rgba(59, 130, 246, 0.10)
+            );
+            border-color: rgba(96, 165, 250, 0.17);
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.03);
+        }
+
+        .sidebar-modern .nav-link.active-item::before {
+            content: "";
+            position: absolute;
+            left: -1px;
+            top: 10px;
+            bottom: 10px;
+            width: 3px;
+            border-radius: 0 4px 4px 0;
+            background-color: #60a5fa;
+            box-shadow: 0 0 10px rgba(96, 165, 250, 0.65);
+        }
+
+        .sidebar-modern .nav-link.active-item .menu-icon {
+            color: #60a5fa;
+        }
+
+        /* =====================================================
+           FLECHA Y SUBMENÚS
+        ===================================================== */
+        .sidebar-modern .chevron-icon {
+            color: #64748b;
+            font-size: 0.67rem;
+            transition: transform 0.22s ease, color 0.18s ease;
+        }
+
+        .sidebar-modern .nav-link:hover .chevron-icon,
+        .sidebar-modern .active-item .chevron-icon {
+            color: #cbd5e1;
+        }
+
+        .sidebar-modern .nav-link[aria-expanded="true"] .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        .sidebar-modern .sub-menu {
+            position: relative;
+            margin: 4px 0 7px 21px;
+            padding: 2px 0 2px 17px;
+        }
+
+        .sidebar-modern .sub-menu::before {
+            content: "";
+            position: absolute;
+            top: 3px;
+            bottom: 3px;
+            left: 0;
+            width: 1px;
+            background-color: rgba(148, 163, 184, 0.17);
+        }
+
+        .sidebar-modern .sub-link {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-height: 34px;
+            margin: 1px 0;
+            padding: 7px 10px;
+
+            color: #7f8ea3;
+            border-radius: 7px;
+
+            font-size: 0.78rem;
+            font-weight: 500;
+            line-height: 1.25;
+            text-decoration: none;
+
+            transition:
+                    color 0.18s ease,
+                    background-color 0.18s ease;
+        }
+
+        .sidebar-modern .sub-link:hover {
+            color: #e2e8f0;
+            background-color: rgba(255, 255, 255, 0.045);
+        }
+
+        .sidebar-modern .sub-link.active-sub {
+            color: #93c5fd;
+            background-color: rgba(59, 130, 246, 0.10);
             font-weight: 600;
         }
-        .sidebar-modern hr { border-color: rgba(255, 255, 255, .1); }
+
+        .sidebar-modern .sub-link.active-sub::before {
+            content: "";
+            position: absolute;
+            left: -20px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #60a5fa;
+            box-shadow: 0 0 7px rgba(96, 165, 250, 0.65);
+        }
+
+        /* =====================================================
+           PIE Y CERRAR SESIÓN
+        ===================================================== */
+        .sidebar-footer {
+            margin-top: 16px;
+            padding-top: 13px;
+            border-top: 1px solid var(--sidebar-border);
+        }
+
+        .sidebar-modern .logout-button {
+            color: #f87171;
+            background-color: transparent;
+            border: 1px solid transparent;
+        }
+
+        .sidebar-modern .logout-button .menu-icon {
+            color: #f87171;
+        }
+
+        .sidebar-modern .logout-button:hover {
+            color: #fecaca;
+            background-color: rgba(239, 68, 68, 0.09);
+            border-color: rgba(239, 68, 68, 0.10);
+        }
+
+        .sidebar-modern .logout-button:hover .menu-icon {
+            color: #fca5a5;
+        }
+
+        /* Más compacto en laptops pequeñas */
+        @media (max-width: 1366px) {
+            .sidebar-modern {
+                width: 240px;
+                min-width: 240px;
+                padding: 15px 12px;
+            }
+
+            .sidebar-modern .nav-link {
+                min-height: 40px;
+                padding: 8px 10px;
+                font-size: 0.82rem;
+            }
+
+            .sidebar-modern .sub-link {
+                min-height: 32px;
+                font-size: 0.76rem;
+            }
+
+            .sidebar-brand {
+                margin-bottom: 14px;
+            }
+        }
     </style>
 
-    <a th:href="@{/dashboard}" class="d-flex align-items-center mb-4 text-decoration-none mt-2 ps-2">
-        <div class="d-flex justify-content-center align-items-center text-white rounded me-3 shadow-sm"
-             style="width:42px;height:42px;background:linear-gradient(135deg,#3b82f6,#1d4ed8)">
-            <i class="bi bi-boxes fs-5"></i>
-        </div>
-        <span class="fs-5 fw-bold text-white">Bulcar Tech</span>
+    <!-- Marca -->
+    <a th:href="@{/dashboard}" class="sidebar-brand">
+        <span class="sidebar-brand-icon">
+            <i class="bi bi-boxes"></i>
+        </span>
+
+        <span>
+            <span class="sidebar-brand-name">Bulcar Tech</span>
+            <span class="sidebar-brand-description">Gestión empresarial</span>
+        </span>
     </a>
 
-    <ul class="nav flex-column mb-auto gap-1">
+    <!-- Navegación -->
+    <ul class="nav flex-column mb-auto">
+
+        <li class="sidebar-section-title">General</li>
+
+        <!-- Dashboard -->
         <li class="nav-item">
-            <a th:href="@{/dashboard}" class="nav-link" th:classappend="${activeModule == 'dashboard'} ? 'active-item' : ''">
-                <div><i class="bi bi-grid-1x2 me-3 fs-5"></i>Panel principal</div>
+            <a th:href="@{/dashboard}"
+               class="nav-link"
+               th:classappend="${activeModule == 'dashboard'} ? 'active-item' : ''">
+
+                <span class="nav-link-content">
+                    <i class="bi bi-grid-1x2 menu-icon"></i>
+                    <span>Panel principal</span>
+                </span>
             </a>
         </li>
 
+        <li class="sidebar-section-title mt-3">Operaciones</li>
+
+        <!-- Inventario -->
         <li class="nav-item">
-            <a class="nav-link" data-bs-toggle="collapse" href="#inventoryCollapse" role="button"
+            <a class="nav-link"
+               data-bs-toggle="collapse"
+               href="#inventoryCollapse"
+               role="button"
                th:aria-expanded="${#strings.startsWith(activeModule, 'inventory')} ? 'true' : 'false'"
                th:classappend="${#strings.startsWith(activeModule, 'inventory')} ? 'active-item' : ''">
-                <div><i class="bi bi-box-seam me-3 fs-5"></i>Inventario</div>
+
+                <span class="nav-link-content">
+                    <i class="bi bi-box-seam menu-icon"></i>
+                    <span>Inventario</span>
+                </span>
+
                 <i class="bi bi-chevron-down chevron-icon"></i>
             </a>
-            <div class="collapse" id="inventoryCollapse" th:classappend="${#strings.startsWith(activeModule, 'inventory')} ? 'show' : ''">
-                <div class="sub-menu mt-1 mb-2">
-                    <a th:href="@{/inventario/stock}" class="sub-link" th:classappend="${activeModule == 'inventory_stock'} ? 'active-sub' : ''">Stock consolidado</a>
-                    <a th:href="@{/inventario/productos}" class="sub-link" th:classappend="${activeModule == 'inventory_products'} ? 'active-sub' : ''">Productos</a>
-                    <a th:href="@{/inventario/transferencias}" class="sub-link" th:classappend="${activeModule == 'inventory_transfers'} ? 'active-sub' : ''">Transferencias</a>
-                    <a th:href="@{/inventario/ajustes}" class="sub-link" th:classappend="${activeModule == 'inventory_adjustments'} ? 'active-sub' : ''">Ajustes de inventario</a>
-                    <a th:href="@{/inventario/kardex}" class="sub-link" th:classappend="${activeModule == 'inventory_kardex'} ? 'active-sub' : ''">Kardex</a>
+
+            <div class="collapse"
+                 id="inventoryCollapse"
+                 th:classappend="${#strings.startsWith(activeModule, 'inventory')} ? 'show' : ''">
+
+                <div class="sub-menu">
+                    <a th:href="@{/inventario/stock}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'inventory_stock'} ? 'active-sub' : ''">
+                        Stock consolidado
+                    </a>
+
+                    <a th:href="@{/inventario/productos}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'inventory_products'} ? 'active-sub' : ''">
+                        Productos
+                    </a>
+
+                    <a th:href="@{/inventario/transferencias}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'inventory_transfers'} ? 'active-sub' : ''">
+                        Transferencias
+                    </a>
+
+                    <a th:href="@{/inventario/ajustes}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'inventory_adjustments'} ? 'active-sub' : ''">
+                        Ajustes de inventario
+                    </a>
+
+                    <a th:href="@{/inventario/kardex}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'inventory_kardex'} ? 'active-sub' : ''">
+                        Kardex
+                    </a>
                 </div>
             </div>
         </li>
 
+        <!-- Extracción -->
         <li class="nav-item">
-            <a th:href="@{/extraccion/registros}" class="nav-link" th:classappend="${activeModule == 'extraction_records'} ? 'active-item' : ''">
-                <div><i class="bi bi-truck-front me-3 fs-5"></i>Extracción</div>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a th:href="@{/produccion/registros}" class="nav-link" th:classappend="${activeModule == 'production_records'} ? 'active-item' : ''">
-                <div><i class="bi bi-bricks me-3 fs-5"></i>Producción</div>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a th:href="@{/compras}" class="nav-link" th:classappend="${activeModule == 'purchases'} ? 'active-item' : ''">
-                <div><i class="bi bi-cart me-3 fs-5"></i>Compras</div>
-            </a>
-        </li>
-        <li class="nav-item">
-            <a th:href="@{/ventas}" class="nav-link" th:classappend="${activeModule == 'sales'} ? 'active-item' : ''">
-                <div><i class="bi bi-receipt me-3 fs-5"></i>Ventas</div>
+            <a th:href="@{/extraccion/registros}"
+               class="nav-link"
+               th:classappend="${activeModule == 'extraction_records'} ? 'active-item' : ''">
+
+                <span class="nav-link-content">
+                    <i class="bi bi-truck-front menu-icon"></i>
+                    <span>Extracción</span>
+                </span>
             </a>
         </li>
 
+        <!-- Producción -->
         <li class="nav-item">
-            <a class="nav-link" data-bs-toggle="collapse" href="#thirdPartiesCollapse" role="button"
+            <a th:href="@{/produccion/registros}"
+               class="nav-link"
+               th:classappend="${activeModule == 'production_records'} ? 'active-item' : ''">
+
+                <span class="nav-link-content">
+                    <i class="bi bi-bricks menu-icon"></i>
+                    <span>Producción</span>
+                </span>
+            </a>
+        </li>
+
+        <!-- Compras -->
+        <li class="nav-item">
+            <a th:href="@{/compras}"
+               class="nav-link"
+               th:classappend="${activeModule == 'purchases'} ? 'active-item' : ''">
+
+                <span class="nav-link-content">
+                    <i class="bi bi-cart3 menu-icon"></i>
+                    <span>Compras</span>
+                </span>
+            </a>
+        </li>
+
+        <!-- Ventas -->
+        <li class="nav-item">
+            <a th:href="@{/ventas}"
+               class="nav-link"
+               th:classappend="${activeModule == 'sales'} ? 'active-item' : ''">
+
+                <span class="nav-link-content">
+                    <i class="bi bi-receipt menu-icon"></i>
+                    <span>Ventas</span>
+                </span>
+            </a>
+        </li>
+
+        <li class="sidebar-section-title mt-3">Administración</li>
+
+        <!-- Terceros -->
+        <li class="nav-item">
+            <a class="nav-link"
+               data-bs-toggle="collapse"
+               href="#thirdPartiesCollapse"
+               role="button"
                th:aria-expanded="${#strings.startsWith(activeModule, 'terceros')} ? 'true' : 'false'"
                th:classappend="${#strings.startsWith(activeModule, 'terceros')} ? 'active-item' : ''">
-                <div><i class="bi bi-person-lines-fill me-3 fs-5"></i>Terceros</div>
+
+                <span class="nav-link-content">
+                    <i class="bi bi-people menu-icon"></i>
+                    <span>Terceros</span>
+                </span>
+
                 <i class="bi bi-chevron-down chevron-icon"></i>
             </a>
-            <div class="collapse" id="thirdPartiesCollapse" th:classappend="${#strings.startsWith(activeModule, 'terceros')} ? 'show' : ''">
-                <div class="sub-menu mt-1 mb-2">
-                    <a th:href="@{/clientes}" class="sub-link" th:classappend="${activeModule == 'terceros_clientes'} ? 'active-sub' : ''">Clientes</a>
-                    <a th:href="@{/proveedores}" class="sub-link" th:classappend="${activeModule == 'terceros_proveedores'} ? 'active-sub' : ''">Proveedores</a>
+
+            <div class="collapse"
+                 id="thirdPartiesCollapse"
+                 th:classappend="${#strings.startsWith(activeModule, 'terceros')} ? 'show' : ''">
+
+                <div class="sub-menu">
+                    <a th:href="@{/clientes}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'terceros_clientes'} ? 'active-sub' : ''">
+                        Clientes
+                    </a>
+
+                    <a th:href="@{/proveedores}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'terceros_proveedores'} ? 'active-sub' : ''">
+                        Proveedores
+                    </a>
                 </div>
             </div>
         </li>
 
+        <!-- Finanzas -->
         <li class="nav-item">
-            <a class="nav-link" data-bs-toggle="collapse" href="#financeCollapse" role="button"
+            <a class="nav-link"
+               data-bs-toggle="collapse"
+               href="#financeCollapse"
+               role="button"
                th:aria-expanded="${#strings.startsWith(activeModule, 'finanzas')} ? 'true' : 'false'"
                th:classappend="${#strings.startsWith(activeModule, 'finanzas')} ? 'active-item' : ''">
-                <div><i class="bi bi-cash-coin me-3 fs-5"></i>Finanzas</div>
+
+                <span class="nav-link-content">
+                    <i class="bi bi-wallet2 menu-icon"></i>
+                    <span>Finanzas</span>
+                </span>
+
                 <i class="bi bi-chevron-down chevron-icon"></i>
             </a>
-            <div class="collapse" id="financeCollapse" th:classappend="${#strings.startsWith(activeModule, 'finanzas')} ? 'show' : ''">
-                <div class="sub-menu mt-1 mb-2">
-                    <a th:href="@{/finanzas/caja-bancos}" class="sub-link" th:classappend="${activeModule == 'finanzas_cash'} ? 'active-sub' : ''">Caja y bancos</a>
-                    <a th:href="@{/finanzas/gastos}" class="sub-link" th:classappend="${activeModule == 'finanzas_expenses'} ? 'active-sub' : ''">Gastos</a>
-                    <a th:href="@{/finanzas/cuentas-por-cobrar}" class="sub-link" th:classappend="${activeModule == 'finanzas_receivables'} ? 'active-sub' : ''">Cuentas por cobrar</a>
-                    <a th:href="@{/finanzas/cuentas-por-pagar}" class="sub-link" th:classappend="${activeModule == 'finanzas_payables'} ? 'active-sub' : ''">Cuentas por pagar</a>
+
+            <div class="collapse"
+                 id="financeCollapse"
+                 th:classappend="${#strings.startsWith(activeModule, 'finanzas')} ? 'show' : ''">
+
+                <div class="sub-menu">
+                    <a th:href="@{/finanzas/caja-bancos}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'finanzas_cash'} ? 'active-sub' : ''">
+                        Caja y bancos
+                    </a>
+
+                    <a th:href="@{/finanzas/gastos}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'finanzas_expenses'} ? 'active-sub' : ''">
+                        Gastos
+                    </a>
+
+                    <a th:href="@{/finanzas/cuentas-por-cobrar}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'finanzas_receivables'} ? 'active-sub' : ''">
+                        Cuentas por cobrar
+                    </a>
+
+                    <a th:href="@{/finanzas/cuentas-por-pagar}"
+                       class="sub-link"
+                       th:classappend="${activeModule == 'finanzas_payables'} ? 'active-sub' : ''">
+                        Cuentas por pagar
+                    </a>
                 </div>
             </div>
         </li>
     </ul>
 
-    <hr>
-    <ul class="nav flex-column mb-2 gap-1">
-        <li class="nav-item">
-            <form th:action="@{/logout}" method="post" class="m-0 p-0">
-                <button type="submit" class="nav-link w-100 text-start"
-                        style="color:#ef4444;background:transparent;border:none"
-                        onmouseover="this.style.backgroundColor='rgba(239,68,68,.1)'"
-                        onmouseout="this.style.backgroundColor='transparent'">
-                    <div><i class="bi bi-box-arrow-left me-3 fs-5"></i>Cerrar sesión</div>
-                </button>
-            </form>
-        </li>
-    </ul>
+    <!-- Pie -->
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="nav-link logout-button">
+                <span class="nav-link-content">
+                    <i class="bi bi-box-arrow-left menu-icon"></i>
+                    <span>Cerrar sesión</span>
+                </span>
+            </button>
+        </form>
+    </div>
 </div>
