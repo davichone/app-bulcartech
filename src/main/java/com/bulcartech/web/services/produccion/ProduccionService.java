@@ -83,7 +83,7 @@ public class ProduccionService {
     }
 
     public List<Empleado> responsables() {
-        return empleados.findAllByActivoTrueOrderByPersonaNombreCompletoAsc();
+        return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc();
     }
 
     public List<Producto> terminados() {

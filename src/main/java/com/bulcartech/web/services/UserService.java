@@ -1,6 +1,6 @@
 package com.bulcartech.web.services;
 
-import com.bulcartech.web.entities.User;
+import com.bulcartech.web.entities.seguridad.User;
 import com.bulcartech.web.repositories.UserRepository;
 import com.bulcartech.web.security.AuthenticatedUser;
 import org.springframework.security.core.userdetails.UserDetails;

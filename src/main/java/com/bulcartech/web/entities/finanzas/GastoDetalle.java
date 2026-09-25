@@ -31,6 +31,5 @@ public class GastoDetalle {
     private BigDecimal cantidad;
 
     @Column(name = "monto", nullable = false, precision = 12, scale = 2)
-    private BigDecimal monto;
+    private BigDecimal importeTotalLinea;
 }
-

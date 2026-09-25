@@ -21,11 +21,11 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     @Query("""
             select c from Cliente c join c.persona p
             where :search = ''
-               or lower(p.nombreCompleto) like lower(concat('%', :search, '%'))
+               or lower(p.nombreMostrado) like lower(concat('%', :search, '%'))
                or lower(coalesce(p.razonSocial, '')) like lower(concat('%', :search, '%'))
                or lower(coalesce(p.numeroDocumento, '')) like lower(concat('%', :search, '%'))
                or lower(coalesce(c.codigoCliente, '')) like lower(concat('%', :search, '%'))
-            order by p.nombreCompleto
+            order by p.nombreMostrado
             """)
     List<Cliente> search(@Param("search") String search);
 }

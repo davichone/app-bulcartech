@@ -37,7 +37,7 @@ public class ClienteController {
         model.addAttribute("openCreateModal", true);
         return "clientes/list";
     }
-
+    //      /clientes/guardar
     @PostMapping("/guardar")
     public String save(@Valid @ModelAttribute("form") ClienteForm form,
                        BindingResult result, Model model, RedirectAttributes redirect) {

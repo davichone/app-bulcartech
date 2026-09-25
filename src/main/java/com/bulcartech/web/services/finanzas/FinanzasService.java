@@ -174,7 +174,7 @@ public class FinanzasService {
         if (form.getMonto().compareTo(pendiente) > 0)
             throw new InventoryBusinessException("El abono supera el saldo pendiente de S/ " + pendiente);
         registrar(form.getCuentaFinancieraId(), almacen, "egreso", form.getMonto(),
-                form.getFecha(), "Pago a " + deuda.getProveedor().getPersona().getNombreCompleto(),
+                form.getFecha(), "Pago a " + deuda.getProveedor().getPersona().getNombreMostrado(),
                 "finanzas.cuentas_por_pagar", deuda.getId(), null, null, null, "PEN");
         deuda.setMontoPagado(deuda.getMontoPagado().add(form.getMonto()));
         deuda.setEstado(deuda.getMontoPagado().compareTo(deuda.getMontoTotal()) >= 0 ? "pagado" : "parcial");
@@ -193,7 +193,7 @@ public class FinanzasService {
             throw new InventoryBusinessException("El abono supera el saldo pendiente de S/ " + pendiente);
         LocalDate fecha = form.getFecha() == null ? LocalDate.now() : form.getFecha();
         registrar(form.getCuentaFinancieraId(), deuda.getVenta().getAlmacen(), "ingreso", form.getMonto(), fecha,
-                "Cobro de " + deuda.getVenta().getCliente().getPersona().getNombreCompleto(),
+                "Cobro de " + deuda.getVenta().getCliente().getPersona().getNombreMostrado(),
                 "finanzas.cuentas_por_cobrar", deuda.getId(), null, null, null, "PEN");
         deuda.setMontoPagado(deuda.getMontoPagado().add(form.getMonto()));
         deuda.setEstado(deuda.getMontoPagado().compareTo(deuda.getMontoTotal()) >= 0 ? "pagado" : "parcial");

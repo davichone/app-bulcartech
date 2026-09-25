@@ -51,7 +51,12 @@ public class DashboardService {
                 cuentasCobrar, cuentasCobrarVencidas, cuentasPagar, cuentasPagarVencidas,
                 monto("select coalesce(sum(d.cantidad_buena),0) from produccion.produccion_detalle d join produccion.registros_produccion r on r.id=d.registro_id where r.fecha>=? and r.fecha<?", desde, hasta),
                 monto("select coalesce(sum(d.cantidad_rechazada),0) from produccion.produccion_detalle d join produccion.registros_produccion r on r.id=d.registro_id where r.fecha>=? and r.fecha<?", desde, hasta),
-                monto("select coalesce(sum(cantidad_extraida),0) from extraccion.registros_extraccion where fecha>=? and fecha<?", desde, hasta),
+                monto("select coalesce(sum(d.cantidad_extraida),0) "
+                        + "from extraccion.extraccion_detalle d "
+                        + "join extraccion.registros_extraccion r on r.id=d.registro_id "
+                        + "join inventario.productos p on p.id=d.producto_id "
+                        + "join general.unidades_medida u on u.id=p.unidad_medida_id "
+                        + "where upper(u.codigo)='M3' and r.fecha>=? and r.fecha<?", desde, hasta),
                 cantidad("select count(*) from comercial.ventas where estado='confirmada' and fecha>=? and fecha<?", desde, hasta),
                 cantidad("select count(*) from comercial.ventas where estado='pendiente' and fecha>=? and fecha<?", desde, hasta),
                 cantidad("select count(*) from comercial.compras where estado='recibida' and fecha>=? and fecha<?", desde, hasta),

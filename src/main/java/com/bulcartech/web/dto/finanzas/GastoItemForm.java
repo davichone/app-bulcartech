@@ -15,8 +15,7 @@ public class GastoItemForm {
     @DecimalMin("0.01")
     private BigDecimal cantidad = BigDecimal.ONE;
 
-    // Monto final de la línea, no precio unitario.
     @NotNull
     @DecimalMin("0.01")
-    private BigDecimal monto;
+    private BigDecimal importeTotalLinea;
 }

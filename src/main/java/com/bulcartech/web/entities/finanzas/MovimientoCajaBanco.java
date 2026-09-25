@@ -1,5 +1,6 @@
 package com.bulcartech.web.entities.finanzas;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -49,7 +50,7 @@ public class MovimientoCajaBanco {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "registrado_por_id", nullable = true)
-    private com.bulcartech.web.entities.User registradoPor;
+    private User registradoPor;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

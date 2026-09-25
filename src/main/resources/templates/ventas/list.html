@@ -112,8 +112,8 @@
                               th:text="${#strings.length(v.codigo)>8?#strings.substring(v.codigo,0,8):v.codigo}"></span>
                     </td>
                     <td class="text-nowrap" th:text="${v.fecha}"></td>
-                    <td><strong th:text="${v.cliente.persona.nombreCompleto}"></strong></td>
-                    <td th:text="${v.vendedor!=null?v.vendedor.persona.nombreCompleto:'Sin vendedor'}"></td>
+                    <td><strong th:text="${v.cliente.persona.nombreMostrado}"></strong></td>
+                    <td th:text="${v.vendedor!=null?v.vendedor.persona.nombreMostrado:'Sin vendedor'}"></td>
                     <td><span class="text-capitalize" th:text="${v.tipoVenta}"></span></td>
                     <td class="text-capitalize" th:text="${v.formaPago}"></td>
                     <td class="text-nowrap fw-semibold" th:text="${'S/ '+v.total}"></td>
@@ -179,7 +179,7 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <div class="small text-muted">Cliente</div>
-                            <strong th:text="${v.cliente.persona.nombreCompleto}"></strong></div>
+                            <strong th:text="${v.cliente.persona.nombreMostrado}"></strong></div>
                         <div class="col-md-3">
                             <div class="small text-muted">Fecha</div>
                             <strong th:text="${v.fecha}"></strong></div>
@@ -193,7 +193,7 @@
                             <strong th:text="${v.almacen.nombre}"></strong></div>
                         <div class="col-md-4">
                             <div class="small text-muted">Vendedor</div>
-                            <strong th:text="${v.vendedor!=null?v.vendedor.persona.nombreCompleto:'Sin vendedor'}"></strong>
+                            <strong th:text="${v.vendedor!=null?v.vendedor.persona.nombreMostrado:'Sin vendedor'}"></strong>
                         </div>
                         <div class="col-md-4">
                             <div class="small text-muted">Registrado por</div>
@@ -212,8 +212,8 @@
                             <tr>
                                 <th>Producto</th>
                                 <th class="text-end">Cantidad</th>
-                                <th class="text-end">Precio final</th>
-                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">Precio final unitario</th>
+                                <th class="text-end">Importe con IGV</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -222,14 +222,14 @@
                                     <div class="small text-muted" th:text="${d.producto.codigo}"></div>
                                 </td>
                                 <td class="text-end" th:text="${d.cantidad+' '+d.producto.unidadMedida.codigo}"></td>
-                                <td class="text-end" th:text="${'S/ '+d.precioUnitario}"></td>
-                                <td class="text-end fw-semibold" th:text="${'S/ '+d.subtotal}"></td>
+                                <td class="text-end" th:text="${'S/ '+d.precioFinalUnitario}"></td>
+                                <td class="text-end fw-semibold" th:text="${'S/ '+d.importeTotalLinea}"></td>
                             </tr>
                             </tbody>
                             <tfoot>
                             <tr>
                                 <td colspan="3" class="text-end">Subtotal sin IGV</td>
-                                <td class="text-end" th:text="${'S/ '+v.subtotal}"></td>
+                                <td class="text-end" th:text="${'S/ '+v.baseSinIgv}"></td>
                             </tr>
                             <tr>
                                 <td colspan="3" class="text-end">IGV</td>
@@ -357,7 +357,7 @@
                                                                                               required>
                                 <option value="">Seleccione</option>
                                 <option th:each="c:${clientes}" th:value="${c.id}"
-                                        th:text="${c.persona.nombreCompleto}"></option>
+                                        th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Almacén</label><select class="form-select"
                                                                                               th:field="*{almacenId}"
@@ -369,7 +369,7 @@
                                     class="form-select" th:field="*{vendedorId}">
                                 <option value="">Sin vendedor</option>
                                 <option th:each="e:${vendedores}" th:value="${e.id}"
-                                        th:text="${e.persona.nombreCompleto}"></option>
+                                        th:text="${e.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Fecha</label><input type="date"
                                                                                            class="form-control"
@@ -461,7 +461,7 @@
                                                                                               required>
                                 <option value="">Seleccione</option>
                                 <option th:each="c:${clientes}" th:value="${c.id}"
-                                        th:text="${c.persona.nombreCompleto}"></option>
+                                        th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Almacén</label><select class="form-select"
                                                                                               th:field="*{almacenId}"
@@ -473,7 +473,7 @@
                                     class="form-select" th:field="*{vendedorId}">
                                 <option value="">Sin vendedor</option>
                                 <option th:each="e:${vendedores}" th:value="${e.id}"
-                                        th:text="${e.persona.nombreCompleto}"></option>
+                                        th:text="${e.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Fecha</label><input type="date"
                                                                                            class="form-control"

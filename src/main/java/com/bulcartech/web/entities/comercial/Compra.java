@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.comercial;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,6 +16,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Table(name = "compras", schema = "comercial")
 public class Compra {
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -51,7 +54,7 @@ public class Compra {
     private String formaPago;
 
     @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
-    private BigDecimal subtotal;
+    private BigDecimal baseSinIgv;
 
     @Column(name = "igv", nullable = false, precision = 12, scale = 2)
     private BigDecimal igv;
@@ -67,8 +70,24 @@ public class Compra {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="usuario_id") private com.bulcartech.web.entities.User usuario;
-    @Column(columnDefinition="TEXT") private String observaciones;
-    @PrePersist void prePersist(){LocalDateTime n=LocalDateTime.now();fecha=fecha==null?LocalDate.now():fecha;estado=estado==null?"pendiente":estado;createdAt=createdAt==null?n:createdAt;updatedAt=n;}
-    @PreUpdate void preUpdate(){updatedAt=LocalDateTime.now();}
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private User usuario;
+    @Column(columnDefinition = "TEXT")
+    private String observaciones;
+
+    @PrePersist
+    void prePersist() {
+        LocalDateTime n = LocalDateTime.now();
+        fecha = fecha == null ? LocalDate.now() : fecha;
+        estado = estado == null ? "pendiente" : estado;
+        createdAt = createdAt == null ? n : createdAt;
+        updatedAt = n;
+    }
+
+    @PreUpdate
+    void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

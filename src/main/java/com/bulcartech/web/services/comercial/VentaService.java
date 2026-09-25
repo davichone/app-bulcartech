@@ -85,7 +85,7 @@ public class VentaService {
             VentaItemForm item = new VentaItemForm();
             item.setProductoId(d.getProducto().getId());
             item.setCantidad(d.getCantidad());
-            item.setPrecioFinalUnitario(d.getPrecioUnitario());
+            item.setPrecioFinalUnitario(d.getPrecioFinalUnitario());
             return item;
         }).toList());
         return form;
@@ -98,7 +98,7 @@ public class VentaService {
     public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
 
     @Transactional(readOnly = true)
-    public List<Empleado> vendedores() { return empleados.findAllByActivoTrueOrderByPersonaNombreCompletoAsc(); }
+    public List<Empleado> vendedores() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
 
     @Transactional(readOnly = true)
     public List<Producto> productosVendibles() {
@@ -203,7 +203,7 @@ public class VentaService {
         venta.setSerieDocumento(clean(form.getSerieDocumento()));
         venta.setNumeroDocumento(clean(form.getNumeroDocumento()));
         venta.setFormaPago(form.getFormaPago()); venta.setMoneda("PEN");
-        venta.setSubtotal(net); venta.setIgv(total.subtract(net)); venta.setTotal(total);
+        venta.setBaseSinIgv(net); venta.setIgv(total.subtract(net)); venta.setTotal(total);
         venta.setObservaciones(clean(form.getObservaciones()));
     }
 
@@ -215,8 +215,8 @@ public class VentaService {
             VentaDetalle detalle = new VentaDetalle();
             detalle.setVenta(venta); detalle.setProducto(producto);
             detalle.setDescripcion(producto.getNombre()); detalle.setCantidad(item.getCantidad());
-            detalle.setPrecioUnitario(item.getPrecioFinalUnitario());
-            detalle.setSubtotal(item.getCantidad().multiply(item.getPrecioFinalUnitario())
+            detalle.setPrecioFinalUnitario(item.getPrecioFinalUnitario());
+            detalle.setImporteTotalLinea(item.getCantidad().multiply(item.getPrecioFinalUnitario())
                     .setScale(2, RoundingMode.HALF_UP));
             detalles.save(detalle);
         }

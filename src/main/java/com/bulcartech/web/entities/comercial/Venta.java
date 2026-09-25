@@ -1,5 +1,6 @@
 package com.bulcartech.web.entities.comercial;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -53,7 +54,7 @@ public class Venta {
     private String moneda;
 
     @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
-    private BigDecimal subtotal;
+    private BigDecimal baseSinIgv;
 
     @Column(name = "igv", nullable = false, precision = 12, scale = 2)
     private BigDecimal igv;
@@ -70,7 +71,7 @@ public class Venta {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
-    private com.bulcartech.web.entities.User usuario;
+    private User usuario;
 
     @Column(name = "observaciones", columnDefinition = "TEXT")
     private String observaciones;

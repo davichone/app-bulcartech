@@ -1,10 +1,11 @@
 package com.bulcartech.web.entities.inventario;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.math.BigDecimal;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -38,7 +39,7 @@ public class TransferenciaAlmacen {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = true)
-    private com.bulcartech.web.entities.User usuario;
+    private User usuario;
 
     @Column(name = "observaciones", columnDefinition = "TEXT")
     private String observaciones;

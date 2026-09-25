@@ -1,5 +1,6 @@
 package com.bulcartech.web.entities.produccion;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -43,6 +44,6 @@ public class RegistroProduccion {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="usuario_id",nullable=false)
-    private com.bulcartech.web.entities.User usuario;
+    private User usuario;
     @PrePersist void prePersist(){LocalDateTime n=LocalDateTime.now();fecha=fecha==null?LocalDate.now():fecha;horas=horas==null?BigDecimal.ZERO:horas;createdAt=createdAt==null?n:createdAt;updatedAt=n;}
 }

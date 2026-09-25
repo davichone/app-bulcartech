@@ -13,6 +13,6 @@ public class DevolucionVentaDetalle {
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="venta_detalle_id",nullable=false) private VentaDetalle ventaDetalle;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="producto_id",nullable=false) private Producto producto;
     @Column(nullable=false,precision=12,scale=3) private BigDecimal cantidad;
-    @Column(name="precio_unitario",nullable=false,precision=10,scale=2) private BigDecimal precioUnitario;
-    @Column(nullable=false,precision=12,scale=2) private BigDecimal subtotal;
+    @Column(name="precio_unitario",nullable=false,precision=10,scale=2) private BigDecimal precioFinalUnitario;
+    @Column(name="subtotal",nullable=false,precision=12,scale=2) private BigDecimal importeTotalLinea;
 }

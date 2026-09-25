@@ -1,10 +1,10 @@
 package com.bulcartech.web.entities.extraccion;
 
+import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -25,10 +25,6 @@ public class RegistroExtraccion {
     private com.bulcartech.web.entities.general.Cantera cantera;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "producto_id", nullable = false)
-    private com.bulcartech.web.entities.inventario.Producto producto;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_destino_id", nullable = false)
     private com.bulcartech.web.entities.general.Almacen almacenDestino;
 
@@ -43,9 +39,6 @@ public class RegistroExtraccion {
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
 
-    @Column(name = "cantidad_extraida", nullable = false, precision = 14, scale = 3)
-    private BigDecimal cantidadExtraida;
-
     @Column(name = "observaciones", columnDefinition = "TEXT")
     private String observaciones;
 
@@ -54,7 +47,7 @@ public class RegistroExtraccion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
-    private com.bulcartech.web.entities.User usuario;
+    private User usuario;
 
     @PrePersist
     void prePersist() {

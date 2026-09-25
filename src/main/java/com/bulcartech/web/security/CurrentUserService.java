@@ -1,6 +1,6 @@
 package com.bulcartech.web.security;
 
-import com.bulcartech.web.entities.User;
+import com.bulcartech.web.entities.seguridad.User;
 import com.bulcartech.web.repositories.UserRepository;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;

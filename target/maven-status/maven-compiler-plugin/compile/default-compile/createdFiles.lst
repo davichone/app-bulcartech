@@ -150,7 +150,6 @@ com\bulcartech\web\entities\general\UnidadMedida.class
 com\bulcartech\web\dto\inventario\TransferForm.class
 com\bulcartech\web\dto\finanzas\ReversionMovimientoForm.class
 com\bulcartech\web\dto\inventario\StockViewRow.class
-com\bulcartech\web\entities\User.class
 com\bulcartech\web\entities\comercial\VentaDetalle.class
 com\bulcartech\web\repositories\CategoriaGastoRepository.class
 com\bulcartech\web\controllers\CompraController.class

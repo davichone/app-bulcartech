@@ -27,7 +27,7 @@ public class Persona {
     private String numeroDocumento;
 
     @Column(name = "nombre_completo", nullable = false, length = 150)
-    private String nombreCompleto;
+    private String nombreMostrado;
 
     @Column(name = "razon_social", length = 200)
     private String razonSocial;

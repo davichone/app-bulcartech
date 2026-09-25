@@ -19,11 +19,11 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
     @Query("""
             select p from Proveedor p join p.persona persona
             where :search = ''
-               or lower(persona.nombreCompleto) like lower(concat('%', :search, '%'))
+               or lower(persona.nombreMostrado) like lower(concat('%', :search, '%'))
                or lower(coalesce(persona.razonSocial, '')) like lower(concat('%', :search, '%'))
                or lower(coalesce(persona.numeroDocumento, '')) like lower(concat('%', :search, '%'))
                or lower(coalesce(p.categoria, '')) like lower(concat('%', :search, '%'))
-            order by persona.nombreCompleto
+            order by persona.nombreMostrado
             """)
     List<Proveedor> search(@Param("search") String search);
 }

@@ -55,7 +55,7 @@ public class GastoService {
     @Transactional(readOnly = true)
     public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
     @Transactional(readOnly = true)
-    public List<Empleado> responsables() { return empleados.findAllByActivoTrueOrderByPersonaNombreCompletoAsc(); }
+    public List<Empleado> responsables() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
 
     @Transactional(readOnly = true)
     public GastoForm formForEdit(Long id) {
@@ -72,7 +72,8 @@ public class GastoService {
         form.setObservaciones(gasto.getObservaciones()); form.setGuardarPendiente(true);
         form.setDetalles(detalles.findAllByGastoIdOrderByIdAsc(id).stream().map(d -> {
             GastoItemForm item = new GastoItemForm();
-            item.setDescripcion(d.getDescripcion()); item.setCantidad(d.getCantidad()); item.setMonto(d.getMonto());
+            item.setDescripcion(d.getDescripcion()); item.setCantidad(d.getCantidad());
+            item.setImporteTotalLinea(d.getImporteTotalLinea());
             return item;
         }).toList());
         return form;
@@ -131,7 +132,7 @@ public class GastoService {
                 .orElseThrow(() -> new InventoryBusinessException("Responsable inexistente"));
         Proveedor proveedor = form.getProveedorId() == null ? null : proveedores.findById(form.getProveedorId())
                 .orElseThrow(() -> new InventoryBusinessException("Proveedor inexistente"));
-        BigDecimal total = form.getDetalles().stream().map(GastoItemForm::getMonto)
+        BigDecimal total = form.getDetalles().stream().map(GastoItemForm::getImporteTotalLinea)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         gasto.setCategoriaGasto(categoria); gasto.setAlmacen(almacen); gasto.setRegistradoPor(responsable);
         gasto.setProveedor(proveedor); gasto.setFecha(form.getFecha()); gasto.setFormaPago(form.getFormaPago());
@@ -143,7 +144,7 @@ public class GastoService {
         for (GastoItemForm item : form.getDetalles()) {
             GastoDetalle detail = new GastoDetalle(); detail.setGasto(gasto);
             detail.setDescripcion(item.getDescripcion().trim()); detail.setCantidad(item.getCantidad());
-            detail.setMonto(item.getMonto()); detalles.save(detail);
+            detail.setImporteTotalLinea(item.getImporteTotalLinea()); detalles.save(detail);
         }
     }
 
@@ -155,7 +156,7 @@ public class GastoService {
         for (GastoItemForm item : form.getDetalles()) {
             if (item.getDescripcion() == null || item.getDescripcion().isBlank()
                     || item.getCantidad() == null || item.getCantidad().signum() <= 0
-                    || item.getMonto() == null || item.getMonto().signum() <= 0)
+                    || item.getImporteTotalLinea() == null || item.getImporteTotalLinea().signum() <= 0)
                 throw new InventoryBusinessException("Complete correctamente todos los detalles");
         }
         String number = clean(form.getNumeroDocumento());

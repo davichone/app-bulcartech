@@ -35,8 +35,8 @@ public class PersonaService {
         }
 
         boolean juridica = "JURIDICA".equalsIgnoreCase(form.getTipoPersona());
-        String displayName = juridica ? clean(form.getRazonSocial()) : clean(form.getNombreCompleto());
-        if (displayName == null) {
+        String nombreMostrado = juridica ? clean(form.getRazonSocial()) : clean(form.getNombreCompleto());
+        if (nombreMostrado == null) {
             throw new BusinessRuleException(juridica
                     ? "La razón social es obligatoria"
                     : "El nombre completo es obligatorio");
@@ -44,8 +44,8 @@ public class PersonaService {
 
         persona.setTipoDocumento(tipoDocumento);
         persona.setNumeroDocumento(numeroDocumento);
-        persona.setNombreCompleto(displayName);
-        persona.setRazonSocial(juridica ? displayName : null);
+        persona.setNombreMostrado(nombreMostrado);
+        persona.setRazonSocial(juridica ? nombreMostrado : null);
         persona.setNombreComercial(clean(form.getNombreComercial()));
         persona.setDireccion(clean(form.getDireccion()));
         persona.setDistrito(clean(form.getDistrito()));
@@ -62,7 +62,7 @@ public class PersonaService {
         form.setTipoPersona(persona.getRazonSocial() == null ? "NATURAL" : "JURIDICA");
         form.setTipoDocumento(persona.getTipoDocumento());
         form.setNumeroDocumento(persona.getNumeroDocumento());
-        form.setNombreCompleto(persona.getRazonSocial() == null ? persona.getNombreCompleto() : null);
+        form.setNombreCompleto(persona.getRazonSocial() == null ? persona.getNombreMostrado() : null);
         form.setRazonSocial(persona.getRazonSocial());
         form.setNombreComercial(persona.getNombreComercial());
         form.setDireccion(persona.getDireccion());

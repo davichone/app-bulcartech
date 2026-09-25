@@ -1,6 +1,5 @@
-package com.bulcartech.web.entities;
+package com.bulcartech.web.entities.seguridad;
 
-import com.bulcartech.web.entities.seguridad.Role;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

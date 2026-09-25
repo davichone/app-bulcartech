@@ -1,6 +1,6 @@
 package com.bulcartech.web.entities.comercial;
 
-import com.bulcartech.web.entities.User;
+import com.bulcartech.web.entities.seguridad.User;
 import com.bulcartech.web.entities.finanzas.CuentaFinanciera;
 import com.bulcartech.web.entities.general.Almacen;
 import jakarta.persistence.*;

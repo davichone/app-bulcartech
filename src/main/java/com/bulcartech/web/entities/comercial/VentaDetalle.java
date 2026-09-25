@@ -42,8 +42,8 @@ public class VentaDetalle {
     private BigDecimal cantidad;
 
     @Column(name = "precio_unitario", precision = 10, scale = 2)
-    private BigDecimal precioUnitario;
+    private BigDecimal precioFinalUnitario;
 
     @Column(name = "subtotal", precision = 12, scale = 2)
-    private BigDecimal subtotal;
+    private BigDecimal importeTotalLinea;
 }
