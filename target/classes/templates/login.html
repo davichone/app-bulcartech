@@ -34,7 +34,9 @@
         }
 
         body {
-            background: url('/img/bg_2.webp') center/cover no-repeat fixed;
+            background:
+                    linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), /* Capa de oscurecimiento al 50% */
+                    url('/img/fondo.jpeg') center/cover no-repeat fixed;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -44,10 +46,13 @@
         .login-card {
             width: 100%;
             max-width: 360px;
-            background: #edeaea;
+            background: rgba(237, 234, 234, 0.6); /* Fondo blanco/grisáceo con 75% de opacidad */
+            backdrop-filter: blur(12px);          /* Desenfoque de fondo (efecto cristal) */
+            -webkit-backdrop-filter: blur(12px);  /* Soporte para Safari */
+            border: 1px solid rgba(255, 255, 255, 0.6); /* Borde sutil para resaltar los límites */
             border-radius: 16px;
             padding: 40px 32px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.2), 0 8px 15px -6px rgba(0, 0, 0, 0.15);
         }
 
         /* Estilo para el logo */
@@ -80,7 +85,7 @@
         }
 
         .form-control {
-            background-color: #f8fafc;
+            background-color: rgba(237, 234, 234, 0.6);
             border: 1px solid #e2e8f0;
             border-radius: 8px;
             height: 44px;
@@ -95,10 +100,16 @@
             background-color: #ffffff;
             border-color: #3b82f6;
             box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+
         }
 
         .form-control::placeholder {
-            color: #94a3b8;
+            color: black;
+            transition: color 0.2s ease;
+        }
+
+        .form-control:focus::placeholder {
+            color: transparent;
         }
 
         .btn-primary {
@@ -160,30 +171,30 @@
         <!-- Logo en lugar del texto -->
         <div class="brand-logo-container">
             <img th:src="@{/img/logo.png}" alt="Bulcar Tech Logo" class="brand-logo">
-            <p class="brand-subtitle">Bienvenido de nuevo, ingresa a tu cuenta</p>
+                <p class="brand-subtitle">Todo listo para continuar, identifícate</p>
         </div>
 
-        <!-- Alertas -->
-        <!--    <div th:if="${param.error}" class="alert-minimal text-center mb-4">-->
-        <!--        Correo o contraseña incorrectos.-->
-        <!--    </div>-->
-        <!--    <div th:if="${param.logout}" class="alert-success-minimal text-center mb-4">-->
-        <!--        Has cerrado sesión exitosamente.-->
-        <!--    </div>-->
+<!--         Alertas-->
+            <div th:if="${param.error}" class="alert-minimal text-center mb-4">
+                Usuario o contraseña incorrectos.
+            </div>
+            <div th:if="${param.logout}" class="alert-success-minimal text-center mb-4">
+                Has cerrado sesión exitosamente.
+            </div>
 
         <form th:action="@{/login}" method="POST">
 
             <div class="mb-3">
-                <label for="username" class="form-label">Usuario</label>
-                <input type="text" class="form-control" id="username" name="username"  required>
+<!--                <label for="username" class="form-label">Usuario</label>-->
+                <input type="text" class="form-control" id="username" name="username" placeholder="usuario" required>
             </div>
 
             <div class="mb-3">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <label for="password" class="form-label mb-0">Contraseña</label>
+<!--                    <label for="password" class="form-label mb-0">Contraseña</label>-->
 <!--                    <a href="#" class="link-custom">¿Olvidaste tu clave?</a>-->
                 </div>
-                <input type="password" class="form-control" id="password" name="password"  required>
+                <input type="password" class="form-control" id="password" name="password" placeholder="contraseña" required>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">
