@@ -98,6 +98,7 @@ com\bulcartech\web\entities\general\Almacen.class
 com\bulcartech\web\entities\general\Empresa.class
 com\bulcartech\web\services\terceros\PersonaService.class
 com\bulcartech\web\repositories\DevolucionVentaRepository.class
+com\bulcartech\web\services\dashboard\DashboardCalculoService.class
 com\bulcartech\web\controllers\LoginController.class
 com\bulcartech\web\dto\extraccion\ExtraccionForm.class
 com\bulcartech\web\dto\produccion\ConsumoForm.class
@@ -119,6 +120,7 @@ com\bulcartech\web\services\comercial\DevolucionVentaService$Data.class
 com\bulcartech\web\dto\inventario\AjusteItemForm.class
 com\bulcartech\web\entities\rrhh\Cargo.class
 com\bulcartech\web\entities\finanzas\CuentaPorCobrar.class
+com\bulcartech\web\services\dashboard\DashboardActualizacionService.class
 com\bulcartech\web\entities\seguridad\Role.class
 com\bulcartech\web\services\extraccion\ExtraccionService.class
 com\bulcartech\web\entities\produccion\ProduccionConsumo.class
@@ -138,9 +140,12 @@ com\bulcartech\web\repositories\ClienteRepository.class
 com\bulcartech\web\entities\inventario\AjusteDetalle.class
 com\bulcartech\web\services\terceros\ClienteService.class
 com\bulcartech\web\dto\inventario\TransferItemForm.class
+com\bulcartech\web\dto\dashboard\DashboardLectura.class
 com\bulcartech\web\dto\terceros\ClienteForm.class
 com\bulcartech\web\services\comercial\VentaService.class
 com\bulcartech\web\WebApplication.class
+com\bulcartech\web\services\dashboard\DashboardResumenJob.class
+com\bulcartech\web\services\dashboard\DashboardResumenRepository.class
 com\bulcartech\web\dto\comercial\DevolucionCompraItemForm.class
 com\bulcartech\web\controllers\ProveedorController.class
 com\bulcartech\web\repositories\PersonaRepository.class
