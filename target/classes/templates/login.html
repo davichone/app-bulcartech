@@ -175,6 +175,9 @@
         </div>
 
 <!--         Alertas-->
+            <div th:if="${param.blocked}" class="alert-minimal text-center mb-4" style="background-color: #fef2f2; color: #991b1b; border-color: #f87171;">
+                Demasiados intentos fallidos. Tu acceso ha sido bloqueado temporalmente por seguridad. Por favor, intenta de nuevo en 15 minutos.
+            </div>
             <div th:if="${param.error}" class="alert-minimal text-center mb-4">
                 Usuario o contraseña incorrectos.
             </div>

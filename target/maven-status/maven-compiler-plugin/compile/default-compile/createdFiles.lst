@@ -30,6 +30,7 @@ com\bulcartech\web\security\CurrentUserService.class
 com\bulcartech\web\services\comercial\VentaService$Data.class
 com\bulcartech\web\entities\produccion\RegistroProduccion.class
 com\bulcartech\web\dto\produccion\ProduccionForm.class
+com\bulcartech\web\security\LoginRateLimitFilter.class
 com\bulcartech\web\services\comercial\DevolucionVentaService$Linea.class
 com\bulcartech\web\services\inventario\ProductoService.class
 com\bulcartech\web\controllers\GastoController.class
@@ -81,6 +82,7 @@ com\bulcartech\web\repositories\ProduccionConsumoRepository.class
 com\bulcartech\web\entities\inventario\StockAlmacen.class
 com\bulcartech\web\repositories\RegistroExtraccionRepository.class
 com\bulcartech\web\repositories\CuentaPorPagarRepository.class
+com\bulcartech\web\security\AuthenticationEventsListener.class
 com\bulcartech\web\services\inventario\AjusteInventarioService.class
 com\bulcartech\web\controllers\ClienteController.class
 com\bulcartech\web\dto\inventario\TransferPage.class
@@ -100,6 +102,7 @@ com\bulcartech\web\services\terceros\PersonaService.class
 com\bulcartech\web\repositories\DevolucionVentaRepository.class
 com\bulcartech\web\controllers\LoginController.class
 com\bulcartech\web\dto\extraccion\ExtraccionForm.class
+com\bulcartech\web\security\LoginAttemptService.class
 com\bulcartech\web\dto\produccion\ConsumoForm.class
 com\bulcartech\web\dto\comercial\DevolucionCompraForm.class
 com\bulcartech\web\services\comercial\DevolucionCompraService.class
@@ -168,6 +171,7 @@ com\bulcartech\web\controllers\DevolucionCompraController.class
 com\bulcartech\web\entities\inventario\AjusteInventario.class
 com\bulcartech\web\repositories\TipoMovimientoInventarioRepository.class
 com\bulcartech\web\dto\finanzas\MovimientoManualForm.class
+com\bulcartech\web\security\LoginAttemptService$AttemptRecord.class
 com\bulcartech\web\controllers\TransferenciaController.class
 com\bulcartech\web\entities\comercial\DevolucionVenta.class
 com\bulcartech\web\services\produccion\ProduccionService$Data.class
