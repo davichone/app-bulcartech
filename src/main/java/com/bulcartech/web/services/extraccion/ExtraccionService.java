@@ -91,7 +91,12 @@ public class ExtraccionService {
 
     public List<Cantera> canteras() { return canteras.findAllByActivoTrueOrderByNombreAsc(); }
     public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
-    public List<Producto> productos() { return productos.findAllByActivoTrueAndCategoriaTipoOrderByNombreAsc("agregado"); }
+    @Transactional(readOnly = true)
+    public List<Producto> productos() {
+        return productos.findAllByActivoTrueAndCategoriaTipoOrderByNombreAsc("agregado").stream()
+                .filter(p -> p.getUnidadMedida() != null && "M3".equalsIgnoreCase(p.getUnidadMedida().getCodigo()))
+                .toList();
+    }
     public List<Empleado> operadores() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
     public List<Maquina> maquinas() { return maquinas.findAllByActivoTrueOrderByCodigoAsc(); }
 
@@ -145,6 +150,9 @@ public class ExtraccionService {
             if (!Boolean.TRUE.equals(producto.getActivo()) || producto.getCategoria() == null
                     || !"agregado".equals(producto.getCategoria().getTipo())) {
                 throw new InventoryBusinessException("El producto debe estar activo y clasificado como agregado");
+            }
+            if (producto.getUnidadMedida() == null || !"M3".equalsIgnoreCase(producto.getUnidadMedida().getCodigo())) {
+                throw new InventoryBusinessException("La extracción se registra en m³; selecciona un producto con unidad M3");
             }
             ExtraccionDetalle detalle = new ExtraccionDetalle();
             detalle.setRegistro(registro);

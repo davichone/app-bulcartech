@@ -32,6 +32,24 @@
         </form>
     </div>
 
+    <div class="alert alert-light border small mb-4" th:if="${lectura.precalculado}">
+        <div class="d-flex flex-wrap gap-2 justify-content-between">
+            <span><i class="bi bi-clock-history me-1"></i>Mes actualizado:
+                <strong th:text="${#temporals.format(lectura.actualizadoMensual, 'dd/MM/yyyy HH:mm:ss')}"></strong></span>
+            <span>Comparación con mes anterior:
+                <strong th:text="${#temporals.format(lectura.actualizadoAnterior, 'dd/MM/yyyy HH:mm:ss')}"></strong></span>
+            <span>Saldos y cuentas actuales:
+                <strong th:text="${#temporals.format(lectura.actualizadoFinanciero, 'dd/MM/yyyy HH:mm:ss')}"></strong></span>
+        </div>
+        <div class="text-muted mt-1">Hora de Lima. Los cambios se actualizan periódicamente; vuelve a consultar para verlos.</div>
+        <div class="text-warning-emphasis mt-1" th:if="${lectura.pendiente}">
+            <i class="bi bi-arrow-repeat me-1"></i>Hay cambios pendientes de actualización. Se muestra el último resumen disponible.
+        </div>
+    </div>
+    <div class="small text-muted mb-3" th:unless="${lectura.precalculado}">
+        <i class="bi bi-clock me-1"></i>Datos calculados al consultar.
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-xl-3 col-md-6">
             <div class="card metric-card"><div class="card-body">
