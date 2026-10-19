@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.terceros.ProveedorForm;
 import com.bulcartech.web.services.terceros.BusinessRuleException;
 import com.bulcartech.web.services.terceros.ProveedorService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,12 +18,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/proveedores")
+@RequiredArgsConstructor
 public class ProveedorController {
-    private final ProveedorService proveedorService;
 
-    public ProveedorController(ProveedorService proveedorService) {
-        this.proveedorService = proveedorService;
-    }
+    private final ProveedorService proveedorService;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String search, Model model) {

@@ -4,11 +4,13 @@ import com.bulcartech.web.entities.finanzas.CuentaFinanciera;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Collection;
 
 public interface CuentaFinancieraRepository extends JpaRepository<CuentaFinanciera, Long> {
+
     List<CuentaFinanciera> findAllByActivoTrueOrderByNombreAsc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

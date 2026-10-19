@@ -1,5 +1,6 @@
 package com.bulcartech.web.entities.seguridad;
 
+import com.bulcartech.web.entities.terceros.Empleado;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +22,7 @@ public class User {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "empleado_id")
-    private com.bulcartech.web.entities.terceros.Empleado empleado;
+    private Empleado empleado;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "role_id")

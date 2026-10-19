@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.inventario.TransferForm;
 import com.bulcartech.web.dto.inventario.TransferItemForm;
 import com.bulcartech.web.services.inventario.*;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,17 +13,12 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/inventario/transferencias")
+@RequiredArgsConstructor
 public class TransferenciaController {
+
     private final TransferenciaService transferService;
     private final StockService stockService;
     private final ProductoService productService;
-
-    public TransferenciaController(TransferenciaService transferService, StockService stockService,
-                                   ProductoService productService) {
-        this.transferService = transferService;
-        this.stockService = stockService;
-        this.productService = productService;
-    }
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String estado,

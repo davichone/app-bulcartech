@@ -5,10 +5,12 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDate;
 import java.util.*;
 
-@Getter @Setter
+@Getter
+@Setter
 public class VentaForm {
     @NotNull
     private Long clienteId;
@@ -16,7 +18,7 @@ public class VentaForm {
     @NotNull
     private Long almacenId;
 
-    // Es opcional: la auditoría real se toma del usuario autenticado.
+    // this is an optional: la auditoría real se toma del usuario autenticado.
     private Long vendedorId;
 
     @NotNull
@@ -38,7 +40,7 @@ public class VentaForm {
 
     private String observaciones;
 
-    // Por defecto la venta se emite. El usuario puede conservarla como borrador pendiente.
+    // se emite por defecto y el usuario puede conservarla como borrador pendiente.
     private boolean guardarPendiente;
 
     private Long cuentaFinancieraId;

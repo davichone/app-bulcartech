@@ -1,9 +1,12 @@
 package com.bulcartech.web.entities.comercial;
 
+import com.bulcartech.web.entities.inventario.Producto;
+import com.bulcartech.web.entities.maquinaria.Maquina;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,15 +25,15 @@ public class VentaDetalle {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venta_id", nullable = false)
-    private com.bulcartech.web.entities.comercial.Venta venta;
+    private Venta venta;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id", nullable = true)
-    private com.bulcartech.web.entities.inventario.Producto producto;
+    private Producto producto;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maquinaria_id")
-    private com.bulcartech.web.entities.maquinaria.Maquina maquinaria;
+    private Maquina maquinaria;
 
     @Column(name = "alquiler_detalle_id")
     private Long alquilerDetalleId;

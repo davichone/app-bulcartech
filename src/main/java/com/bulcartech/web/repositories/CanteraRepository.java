@@ -6,5 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface CanteraRepository extends JpaRepository<Cantera, Long> {
+
     List<Cantera> findAllByActivoTrueOrderByNombreAsc();
 }

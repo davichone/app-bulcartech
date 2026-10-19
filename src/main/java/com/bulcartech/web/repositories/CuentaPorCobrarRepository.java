@@ -5,10 +5,12 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
+
 import java.time.LocalDate;
 import java.util.Optional;
 
 public interface CuentaPorCobrarRepository extends JpaRepository<CuentaPorCobrar, Long> {
+
     boolean existsByVentaId(Long ventaId);
 
     @EntityGraph(attributePaths = {
@@ -18,13 +20,13 @@ public interface CuentaPorCobrarRepository extends JpaRepository<CuentaPorCobrar
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-        select c from CuentaPorCobrar c
-        join fetch c.venta v
-        join fetch v.almacen
-        join fetch v.cliente cliente
-        join fetch cliente.persona
-        where c.id = :id
-        """)
+            select c from CuentaPorCobrar c
+            join fetch c.venta v
+            join fetch v.almacen
+            join fetch v.cliente cliente
+            join fetch cliente.persona
+            where c.id = :id
+            """)
     Optional<CuentaPorCobrar> findByIdForUpdate(@Param("id") Long id);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -33,10 +35,10 @@ public interface CuentaPorCobrarRepository extends JpaRepository<CuentaPorCobrar
 
     @Modifying
     @Query("""
-        update CuentaPorCobrar c set c.estado = 'vencido', c.updatedAt = CURRENT_TIMESTAMP
-        where c.estado in ('pendiente', 'parcial')
-          and c.fechaVencimiento is not null
-          and c.fechaVencimiento < :hoy
-        """)
+            update CuentaPorCobrar c set c.estado = 'vencido', c.updatedAt = CURRENT_TIMESTAMP
+            where c.estado in ('pendiente', 'parcial')
+              and c.fechaVencimiento is not null
+              and c.fechaVencimiento < :hoy
+            """)
     int markExpired(@Param("hoy") LocalDate hoy);
 }

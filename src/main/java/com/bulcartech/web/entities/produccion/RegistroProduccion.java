@@ -1,10 +1,13 @@
 package com.bulcartech.web.entities.produccion;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Empleado;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -23,14 +26,14 @@ public class RegistroProduccion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @Column(name = "fecha")
     private LocalDate fecha;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "responsable_id", nullable = true)
-    private com.bulcartech.web.entities.terceros.Empleado responsable;
+    private Empleado responsable;
 
     @Column(name = "observaciones", columnDefinition = "TEXT")
     private String observaciones;
@@ -43,7 +46,16 @@ public class RegistroProduccion {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
-    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="usuario_id",nullable=false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id", nullable = false)
     private User usuario;
-    @PrePersist void prePersist(){LocalDateTime n=LocalDateTime.now();fecha=fecha==null?LocalDate.now():fecha;horas=horas==null?BigDecimal.ZERO:horas;createdAt=createdAt==null?n:createdAt;updatedAt=n;}
+
+    @PrePersist
+    void prePersist() {
+        LocalDateTime n = LocalDateTime.now();
+        fecha = fecha == null ? LocalDate.now() : fecha;
+        horas = horas == null ? BigDecimal.ZERO : horas;
+        createdAt = createdAt == null ? n : createdAt;
+        updatedAt = n;
+    }
 }

@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface RegistroExtraccionRepository extends JpaRepository<RegistroExtraccion, Long> {
+
     @EntityGraph(attributePaths = {"cantera", "almacenDestino", "operador", "operador.persona", "maquina", "usuario"})
     @Query("select r from RegistroExtraccion r where (:desde is null or r.fecha >= :desde) "
             + "and (:hasta is null or r.fecha <= :hasta) "

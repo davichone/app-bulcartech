@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface KardexInventarioRepository extends JpaRepository<KardexInventario, Long> {
+
     @EntityGraph(attributePaths = {"almacen", "producto", "producto.unidadMedida", "tipoMovimiento", "usuario"})
     @Query("""
             select k from KardexInventario k

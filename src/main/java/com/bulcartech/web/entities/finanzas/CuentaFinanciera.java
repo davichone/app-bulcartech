@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.finanzas;
 
+import com.bulcartech.web.entities.general.Almacen;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -28,7 +30,7 @@ public class CuentaFinanciera {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = true)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @Column(name = "banco", length = 50)
     private String banco;

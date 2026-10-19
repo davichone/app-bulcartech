@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.produccion;
 
+import com.bulcartech.web.entities.inventario.Producto;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,11 +24,11 @@ public class ProduccionDetalle {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "registro_id", nullable = false)
-    private com.bulcartech.web.entities.produccion.RegistroProduccion registro;
+    private RegistroProduccion registro;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id", nullable = false)
-    private com.bulcartech.web.entities.inventario.Producto producto;
+    private Producto producto;
 
     @Column(name = "cantidad_buena", nullable = false)
     private Integer cantidadBuena;
@@ -39,5 +41,11 @@ public class ProduccionDetalle {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
-    @PrePersist void prePersist(){createdAt=createdAt==null?LocalDateTime.now():createdAt;cantidadBuena=cantidadBuena==null?0:cantidadBuena;cantidadRechazada=cantidadRechazada==null?0:cantidadRechazada;}
+
+    @PrePersist
+    void prePersist() {
+        createdAt = createdAt == null ? LocalDateTime.now() : createdAt;
+        cantidadBuena = cantidadBuena == null ? 0 : cantidadBuena;
+        cantidadRechazada = cantidadRechazada == null ? 0 : cantidadRechazada;
+    }
 }

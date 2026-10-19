@@ -11,9 +11,11 @@ import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.bulcartech.web.services.inventario.StockMovementService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -21,8 +23,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class VentaService {
-    public record Data(Page<Venta> ventas, Map<Long, List<VentaDetalle>> detalles) {}
+    public record Data(Page<Venta> ventas, Map<Long, List<VentaDetalle>> detalles) {
+    }
 
     private final VentaRepository ventas;
     private final VentaDetalleRepository detalles;
@@ -34,21 +38,6 @@ public class VentaService {
     private final StockMovementService stockMovements;
     private final FinanzasService finanzas;
 
-    public VentaService(VentaRepository ventas, VentaDetalleRepository detalles,
-                        ClienteRepository clientes, AlmacenRepository almacenes,
-                        EmpleadoRepository empleados, ProductoRepository productos,
-                        CurrentUserService currentUser, StockMovementService stockMovements,
-                        FinanzasService finanzas) {
-        this.ventas = ventas;
-        this.detalles = detalles;
-        this.clientes = clientes;
-        this.almacenes = almacenes;
-        this.empleados = empleados;
-        this.productos = productos;
-        this.currentUser = currentUser;
-        this.stockMovements = stockMovements;
-        this.finanzas = finanzas;
-    }
 
     @Transactional(readOnly = true)
     public Data list(int page, Long almacenId, String tipoVenta, java.time.LocalDate desde, java.time.LocalDate hasta) {
@@ -64,7 +53,9 @@ public class VentaService {
     }
 
     @Transactional(readOnly = true)
-    public Data list(int page) { return list(page, null, null, null, null); }
+    public Data list(int page) {
+        return list(page, null, null, null, null);
+    }
 
     @Transactional(readOnly = true)
     public VentaForm formForEdit(Long id) {
@@ -92,13 +83,19 @@ public class VentaService {
     }
 
     @Transactional(readOnly = true)
-    public List<Cliente> clientes() { return clientes.search(""); }
+    public List<Cliente> clientes() {
+        return clientes.search("");
+    }
 
     @Transactional(readOnly = true)
-    public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
+    public List<Almacen> almacenes() {
+        return almacenes.findAllByActivoTrueOrderByNombreAsc();
+    }
 
     @Transactional(readOnly = true)
-    public List<Empleado> vendedores() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
+    public List<Empleado> vendedores() {
+        return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc();
+    }
 
     @Transactional(readOnly = true)
     public List<Producto> productosVendibles() {
@@ -197,13 +194,19 @@ public class VentaService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal net = total.divide(new BigDecimal("1.18"), 2, RoundingMode.HALF_UP);
 
-        venta.setCliente(cliente); venta.setAlmacen(almacen); venta.setVendedor(vendedor);
-        venta.setFecha(form.getFecha()); venta.setTipoVenta(saleType(selected));
+        venta.setCliente(cliente);
+        venta.setAlmacen(almacen);
+        venta.setVendedor(vendedor);
+        venta.setFecha(form.getFecha());
+        venta.setTipoVenta(saleType(selected));
         venta.setTipoDocumento(clean(form.getTipoDocumento()));
         venta.setSerieDocumento(clean(form.getSerieDocumento()));
         venta.setNumeroDocumento(clean(form.getNumeroDocumento()));
-        venta.setFormaPago(form.getFormaPago()); venta.setMoneda("PEN");
-        venta.setBaseSinIgv(net); venta.setIgv(total.subtract(net)); venta.setTotal(total);
+        venta.setFormaPago(form.getFormaPago());
+        venta.setMoneda("PEN");
+        venta.setBaseSinIgv(net);
+        venta.setIgv(total.subtract(net));
+        venta.setTotal(total);
         venta.setObservaciones(clean(form.getObservaciones()));
     }
 
@@ -213,8 +216,10 @@ public class VentaService {
         for (VentaItemForm item : form.getDetalles()) {
             Producto producto = selected.get(item.getProductoId());
             VentaDetalle detalle = new VentaDetalle();
-            detalle.setVenta(venta); detalle.setProducto(producto);
-            detalle.setDescripcion(producto.getNombre()); detalle.setCantidad(item.getCantidad());
+            detalle.setVenta(venta);
+            detalle.setProducto(producto);
+            detalle.setDescripcion(producto.getNombre());
+            detalle.setCantidad(item.getCantidad());
             detalle.setPrecioFinalUnitario(item.getPrecioFinalUnitario());
             detalle.setImporteTotalLinea(item.getCantidad().multiply(item.getPrecioFinalUnitario())
                     .setScale(2, RoundingMode.HALF_UP));
@@ -268,10 +273,18 @@ public class VentaService {
         if (!"pendiente".equals(venta.getEstado()))
             throw new InventoryBusinessException("Solo puede " + action + " ventas pendientes");
     }
+
     private String generateCode() {
         return "VTA-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
                 + UUID.randomUUID().toString().substring(0, 4);
     }
-    private String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
-    private String value(String value) { String cleaned = clean(value); return cleaned == null ? "" : cleaned; }
+
+    private String clean(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private String value(String value) {
+        String cleaned = clean(value);
+        return cleaned == null ? "" : cleaned;
+    }
 }

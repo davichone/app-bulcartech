@@ -17,24 +17,23 @@ public class LoginController {
         this.userService = userService;
     }
 
-    @GetMapping({ "/", "/login" })
+    @GetMapping({"/", "/login"})
     public String mostrarLogin() {
-        // Obtenemos el contexto de seguridad para saber si el usuario ya inició sesión
+        // obtener conexto de seguridad
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        // Validación de cortesía: Si ya está autenticado, lo mandamos directo al
+        // validación de cortesía: Si ya está autenticado, lo mandamos directo al
         // dashboard.
-        // Spring Security llama "anonymousUser" a los visitantes sin loguear.
+        // spring Security llama "anonymousUser" a los visitantes sin loguear.
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
             return "redirect:/dashboard";
         }
 
-        return "login"; // Renderiza tu archivo login.html
+        return "login";
     }
 
     @GetMapping("/inventory/stock")
     public String mostrarInventario(Model model) {
-        // Le dice al menú: "Apaga el botón de Dashboard y resalta el de Inventario"
         model.addAttribute("activeModule", "inventory_stock");
         return "redirect:/inventario/stock";
     }

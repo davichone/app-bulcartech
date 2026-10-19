@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.inventario;
 
+import com.bulcartech.web.entities.general.Almacen;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,11 +24,11 @@ public class StockAlmacen {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id", nullable = false)
-    private com.bulcartech.web.entities.inventario.Producto producto;
+    private Producto producto;
 
     @Column(name = "cantidad", nullable = false, precision = 14, scale = 3)
     private BigDecimal cantidad;

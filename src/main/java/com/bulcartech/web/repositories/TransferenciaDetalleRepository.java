@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface TransferenciaDetalleRepository extends JpaRepository<TransferenciaDetalle, Long> {
+
     @EntityGraph(attributePaths = {"producto", "producto.unidadMedida"})
     List<TransferenciaDetalle> findAllByTransferenciaIdInOrderByProductoIdAsc(Collection<Long> transferenciaIds);
 

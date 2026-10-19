@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.terceros.ClienteForm;
 import com.bulcartech.web.entities.terceros.Cliente;
 import com.bulcartech.web.entities.terceros.Persona;
 import com.bulcartech.web.repositories.ClienteRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,14 +12,12 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 public class ClienteService {
+
     private final ClienteRepository clienteRepository;
     private final PersonaService personaService;
 
-    public ClienteService(ClienteRepository clienteRepository, PersonaService personaService) {
-        this.clienteRepository = clienteRepository;
-        this.personaService = personaService;
-    }
 
     @Transactional(readOnly = true)
     public List<Cliente> search(String search) {

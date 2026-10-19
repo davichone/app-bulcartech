@@ -16,12 +16,14 @@ public class WebApplication {
 
 	}
 
-	/* @Bean
+
+	/*
+	@Bean
     public CommandLineRunner generateHash(PasswordEncoder passwordEncoder) {
         return args -> {
             String rawPassword = "123";
             String hash = passwordEncoder.encode(rawPassword);
-            
+
             System.out.println("----------------------------------------");
             System.out.println("HASH PARA '123': " + hash);
             System.out.println("----------------------------------------");

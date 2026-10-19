@@ -1,3 +1,41 @@
-package com.bulcartech.web.dto.produccion; import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.format.annotation.DateTimeFormat; import java.time.LocalDate; import java.util.*;
-public class ProduccionForm{@NotNull private Long almacenId;private Long responsableId;@NotNull @DateTimeFormat(iso=DateTimeFormat.ISO.DATE) private LocalDate fecha=LocalDate.now();@NotNull @DecimalMin(value="0.01") private java.math.BigDecimal horas;@NotNull private Long productoId;@NotNull @Min(0) private Integer cantidadBuena=0;@NotNull @Min(0) private Integer cantidadRechazada=0;@Size(max=200) private String motivoRechazo;@Size(max=1000) private String observaciones;@Valid @Size(min=1) private List<ConsumoForm> consumos=new ArrayList<>(List.of(new ConsumoForm()));
-public Long getAlmacenId(){return almacenId;}public void setAlmacenId(Long v){almacenId=v;}public Long getResponsableId(){return responsableId;}public void setResponsableId(Long v){responsableId=v;}public LocalDate getFecha(){return fecha;}public void setFecha(LocalDate v){fecha=v;}public java.math.BigDecimal getHoras(){return horas;}public void setHoras(java.math.BigDecimal v){horas=v;}public Long getProductoId(){return productoId;}public void setProductoId(Long v){productoId=v;}public Integer getCantidadBuena(){return cantidadBuena;}public void setCantidadBuena(Integer v){cantidadBuena=v;}public Integer getCantidadRechazada(){return cantidadRechazada;}public void setCantidadRechazada(Integer v){cantidadRechazada=v;}public String getMotivoRechazo(){return motivoRechazo;}public void setMotivoRechazo(String v){motivoRechazo=v;}public String getObservaciones(){return observaciones;}public void setObservaciones(String v){observaciones=v;}public List<ConsumoForm> getConsumos(){return consumos;}public void setConsumos(List<ConsumoForm> v){consumos=v;}}
+package com.bulcartech.web.dto.produccion;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
+import java.util.*;
+
+@Getter
+@Setter
+public class ProduccionForm {
+
+    @NotNull
+    private Long almacenId;
+    private Long responsableId;
+    @NotNull
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate fecha = LocalDate.now();
+    @NotNull
+    @DecimalMin(value = "0.01")
+    private java.math.BigDecimal horas;
+    @NotNull
+    private Long productoId;
+    @NotNull
+    @Min(0)
+    private Integer cantidadBuena = 0;
+    @NotNull
+    @Min(0)
+    private Integer cantidadRechazada = 0;
+    @Size(max = 200)
+    private String motivoRechazo;
+    @Size(max = 1000)
+    private String observaciones;
+    @Valid
+    @Size(min = 1)
+    private List<ConsumoForm> consumos = new ArrayList<>(List.of(new ConsumoForm()));
+
+}

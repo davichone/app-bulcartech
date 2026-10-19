@@ -7,6 +7,7 @@ import com.bulcartech.web.entities.inventario.StockAlmacen;
 import com.bulcartech.web.repositories.AlmacenRepository;
 import com.bulcartech.web.repositories.ProductoRepository;
 import com.bulcartech.web.repositories.StockAlmacenRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,17 +18,12 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class StockService {
+
     private final AlmacenRepository almacenRepository;
     private final ProductoRepository productoRepository;
     private final StockAlmacenRepository stockRepository;
-
-    public StockService(AlmacenRepository almacenRepository, ProductoRepository productoRepository,
-                        StockAlmacenRepository stockRepository) {
-        this.almacenRepository = almacenRepository;
-        this.productoRepository = productoRepository;
-        this.stockRepository = stockRepository;
-    }
 
     @Transactional(readOnly = true)
     public List<Almacen> activeWarehouses() {

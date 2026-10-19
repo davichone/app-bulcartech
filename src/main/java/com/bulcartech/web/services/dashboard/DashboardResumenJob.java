@@ -30,7 +30,7 @@ public class DashboardResumenJob {
 
     // Primer intento al arrancar; fixedDelay espera a que termine el lote antes de contar el intervalo.
     @Scheduled(initialDelayString = "${dashboard.resumen.initial-delay-ms:5000}",
-               fixedDelayString = "${dashboard.resumen.refresh-delay-ms:60000}")
+            fixedDelayString = "${dashboard.resumen.refresh-delay-ms:60000}")
     public void actualizar() {
         try {
             if (!resumen.instalado()) {

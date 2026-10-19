@@ -7,9 +7,11 @@ import com.bulcartech.web.entities.terceros.*;
 import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -17,8 +19,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class GastoService {
-    public record Data(Page<Gasto> gastos, Map<Long, List<GastoDetalle>> detalles) {}
+    public record Data(Page<Gasto> gastos, Map<Long, List<GastoDetalle>> detalles) {
+    }
 
     private final GastoRepository gastos;
     private final GastoDetalleRepository detalles;
@@ -28,15 +32,6 @@ public class GastoService {
     private final EmpleadoRepository empleados;
     private final CurrentUserService currentUser;
     private final FinanzasService finanzas;
-
-    public GastoService(GastoRepository gastos, GastoDetalleRepository detalles,
-                        CategoriaGastoRepository categorias, ProveedorRepository proveedores,
-                        AlmacenRepository almacenes, EmpleadoRepository empleados,
-                        CurrentUserService currentUser, FinanzasService finanzas) {
-        this.gastos = gastos; this.detalles = detalles; this.categorias = categorias;
-        this.proveedores = proveedores; this.almacenes = almacenes; this.empleados = empleados;
-        this.currentUser = currentUser; this.finanzas = finanzas;
-    }
 
     @Transactional(readOnly = true)
     public Data list(int page) {
@@ -49,13 +44,24 @@ public class GastoService {
     }
 
     @Transactional(readOnly = true)
-    public List<CategoriaGasto> categorias() { return categorias.findAllByOrderByNombreAsc(); }
+    public List<CategoriaGasto> categorias() {
+        return categorias.findAllByOrderByNombreAsc();
+    }
+
     @Transactional(readOnly = true)
-    public List<Proveedor> proveedores() { return proveedores.search(""); }
+    public List<Proveedor> proveedores() {
+        return proveedores.search("");
+    }
+
     @Transactional(readOnly = true)
-    public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
+    public List<Almacen> almacenes() {
+        return almacenes.findAllByActivoTrueOrderByNombreAsc();
+    }
+
     @Transactional(readOnly = true)
-    public List<Empleado> responsables() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
+    public List<Empleado> responsables() {
+        return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc();
+    }
 
     @Transactional(readOnly = true)
     public GastoForm formForEdit(Long id) {
@@ -67,12 +73,16 @@ public class GastoService {
         form.setAlmacenId(gasto.getAlmacen().getId());
         form.setResponsableId(gasto.getRegistradoPor() == null ? null : gasto.getRegistradoPor().getId());
         form.setProveedorId(gasto.getProveedor() == null ? null : gasto.getProveedor().getId());
-        form.setFecha(gasto.getFecha()); form.setTipoDocumento(gasto.getTipoDocumento());
-        form.setNumeroDocumento(gasto.getNumeroDocumento()); form.setFormaPago(gasto.getFormaPago());
-        form.setObservaciones(gasto.getObservaciones()); form.setGuardarPendiente(true);
+        form.setFecha(gasto.getFecha());
+        form.setTipoDocumento(gasto.getTipoDocumento());
+        form.setNumeroDocumento(gasto.getNumeroDocumento());
+        form.setFormaPago(gasto.getFormaPago());
+        form.setObservaciones(gasto.getObservaciones());
+        form.setGuardarPendiente(true);
         form.setDetalles(detalles.findAllByGastoIdOrderByIdAsc(id).stream().map(d -> {
             GastoItemForm item = new GastoItemForm();
-            item.setDescripcion(d.getDescripcion()); item.setCantidad(d.getCantidad());
+            item.setDescripcion(d.getDescripcion());
+            item.setCantidad(d.getCantidad());
             item.setImporteTotalLinea(d.getImporteTotalLinea());
             return item;
         }).toList());
@@ -83,7 +93,8 @@ public class GastoService {
     public Long create(GastoForm form) {
         validate(form, null);
         Gasto gasto = new Gasto();
-        gasto.setCodigo(generateCode()); gasto.setEstado("pendiente");
+        gasto.setCodigo(generateCode());
+        gasto.setEstado("pendiente");
         gasto.setUsuario(currentUser.requireCurrentUser());
         apply(gasto, form);
         gasto = gastos.save(gasto);
@@ -99,20 +110,29 @@ public class GastoService {
 
     @Transactional
     public void update(Long id, GastoForm form) {
-        Gasto gasto = locked(id); pending(gasto, "editar"); validate(form, id);
-        apply(gasto, form); gastos.save(gasto);
-        detalles.deleteAllByGastoId(id); detalles.flush(); saveDetails(gasto, form);
+        Gasto gasto = locked(id);
+        pending(gasto, "editar");
+        validate(form, id);
+        apply(gasto, form);
+        gastos.save(gasto);
+        detalles.deleteAllByGastoId(id);
+        detalles.flush();
+        saveDetails(gasto, form);
     }
 
     @Transactional
     public void confirm(Long id, ConfirmacionGastoForm form) {
-        Gasto gasto = locked(id); pending(gasto, "confirmar"); confirmInternal(gasto, form);
+        Gasto gasto = locked(id);
+        pending(gasto, "confirmar");
+        confirmInternal(gasto, form);
     }
 
     @Transactional
     public void cancel(Long id) {
-        Gasto gasto = locked(id); pending(gasto, "anular");
-        gasto.setEstado("anulado"); gastos.save(gasto);
+        Gasto gasto = locked(id);
+        pending(gasto, "anular");
+        gasto.setEstado("anulado");
+        gastos.save(gasto);
     }
 
     private void confirmInternal(Gasto gasto, ConfirmacionGastoForm form) {
@@ -120,7 +140,8 @@ public class GastoService {
             finanzas.registrarGastoContado(gasto, form.getCuentaFinancieraId());
         else
             finanzas.crearCuentaPorPagar(gasto, form.getFechaVencimiento());
-        gasto.setEstado("confirmado"); gastos.save(gasto);
+        gasto.setEstado("confirmado");
+        gastos.save(gasto);
     }
 
     private void apply(Gasto gasto, GastoForm form) {
@@ -134,17 +155,26 @@ public class GastoService {
                 .orElseThrow(() -> new InventoryBusinessException("Proveedor inexistente"));
         BigDecimal total = form.getDetalles().stream().map(GastoItemForm::getImporteTotalLinea)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        gasto.setCategoriaGasto(categoria); gasto.setAlmacen(almacen); gasto.setRegistradoPor(responsable);
-        gasto.setProveedor(proveedor); gasto.setFecha(form.getFecha()); gasto.setFormaPago(form.getFormaPago());
-        gasto.setTipoDocumento(clean(form.getTipoDocumento())); gasto.setNumeroDocumento(clean(form.getNumeroDocumento()));
-        gasto.setMontoTotal(total); gasto.setObservaciones(clean(form.getObservaciones()));
+        gasto.setCategoriaGasto(categoria);
+        gasto.setAlmacen(almacen);
+        gasto.setRegistradoPor(responsable);
+        gasto.setProveedor(proveedor);
+        gasto.setFecha(form.getFecha());
+        gasto.setFormaPago(form.getFormaPago());
+        gasto.setTipoDocumento(clean(form.getTipoDocumento()));
+        gasto.setNumeroDocumento(clean(form.getNumeroDocumento()));
+        gasto.setMontoTotal(total);
+        gasto.setObservaciones(clean(form.getObservaciones()));
     }
 
     private void saveDetails(Gasto gasto, GastoForm form) {
         for (GastoItemForm item : form.getDetalles()) {
-            GastoDetalle detail = new GastoDetalle(); detail.setGasto(gasto);
-            detail.setDescripcion(item.getDescripcion().trim()); detail.setCantidad(item.getCantidad());
-            detail.setImporteTotalLinea(item.getImporteTotalLinea()); detalles.save(detail);
+            GastoDetalle detail = new GastoDetalle();
+            detail.setGasto(gasto);
+            detail.setDescripcion(item.getDescripcion().trim());
+            detail.setCantidad(item.getCantidad());
+            detail.setImporteTotalLinea(item.getImporteTotalLinea());
+            detalles.save(detail);
         }
     }
 
@@ -165,14 +195,27 @@ public class GastoService {
             throw new InventoryBusinessException("El comprobante ya está registrado");
     }
 
-    private Gasto locked(Long id) { return gastos.findByIdForUpdate(id)
-            .orElseThrow(() -> new InventoryBusinessException("Gasto inexistente")); }
+    private Gasto locked(Long id) {
+        return gastos.findByIdForUpdate(id)
+                .orElseThrow(() -> new InventoryBusinessException("Gasto inexistente"));
+    }
+
     private void pending(Gasto gasto, String action) {
         if (!"pendiente".equals(gasto.getEstado()))
             throw new InventoryBusinessException("Solo puede " + action + " gastos pendientes");
     }
-    private String generateCode() { return "GTO-" + LocalDateTime.now()
-            .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + UUID.randomUUID().toString().substring(0, 4); }
-    private String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
-    private String value(String value) { String v = clean(value); return v == null ? "" : v; }
+
+    private String generateCode() {
+        return "GTO-" + LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + UUID.randomUUID().toString().substring(0, 4);
+    }
+
+    private String clean(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private String value(String value) {
+        String v = clean(value);
+        return v == null ? "" : v;
+    }
 }

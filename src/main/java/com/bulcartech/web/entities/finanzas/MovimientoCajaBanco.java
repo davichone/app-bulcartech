@@ -1,10 +1,12 @@
 package com.bulcartech.web.entities.finanzas;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -24,11 +26,11 @@ public class MovimientoCajaBanco {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cuenta_financiera_id", nullable = false)
-    private com.bulcartech.web.entities.finanzas.CuentaFinanciera cuentaFinanciera;
+    private CuentaFinanciera cuentaFinanciera;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @Column(name = "tipo_movimiento", nullable = false, length = 10)
     private String tipoMovimiento;

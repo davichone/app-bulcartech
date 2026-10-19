@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
+
     Optional<User> findByUsername(String username);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)

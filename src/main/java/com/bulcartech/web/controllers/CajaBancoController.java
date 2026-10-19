@@ -3,6 +3,7 @@ package com.bulcartech.web.controllers;
 import com.bulcartech.web.dto.finanzas.*;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -10,10 +11,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/finanzas/caja-bancos")
+@RequiredArgsConstructor
 public class CajaBancoController {
-    private final FinanzasService service;
 
-    public CajaBancoController(FinanzasService service) { this.service = service; }
+    private final FinanzasService service;
 
     @GetMapping
     public String list(@ModelAttribute("filtro") CajaBancoFiltro filtro,

@@ -1,5 +1,6 @@
 package com.bulcartech.web.entities.inventario;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -25,11 +26,11 @@ public class TransferenciaAlmacen {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_origen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacenOrigen;
+    private Almacen almacenOrigen;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_destino_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacenDestino;
+    private Almacen almacenDestino;
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;

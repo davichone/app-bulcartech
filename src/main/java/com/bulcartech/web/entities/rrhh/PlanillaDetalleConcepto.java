@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,11 +23,11 @@ public class PlanillaDetalleConcepto {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "planilla_detalle_id", nullable = false)
-    private com.bulcartech.web.entities.rrhh.PlanillaDetalle planillaDetalle;
+    private PlanillaDetalle planillaDetalle;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "concepto_id", nullable = false)
-    private com.bulcartech.web.entities.rrhh.ConceptoPlanilla concepto;
+    private ConceptoPlanilla concepto;
 
     @Column(name = "monto", nullable = false, precision = 10, scale = 2)
     private BigDecimal monto;

@@ -2,6 +2,7 @@ package com.bulcartech.web.controllers;
 
 import com.bulcartech.web.repositories.KardexInventarioRepository;
 import com.bulcartech.web.services.inventario.StockService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -10,14 +11,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@RequiredArgsConstructor
 public class KardexController {
+
     private final KardexInventarioRepository kardexRepository;
     private final StockService stockService;
-
-    public KardexController(KardexInventarioRepository kardexRepository, StockService stockService) {
-        this.kardexRepository = kardexRepository;
-        this.stockService = stockService;
-    }
 
     @GetMapping("/inventario/kardex")
     public String kardex(@RequestParam(defaultValue = "") String search,

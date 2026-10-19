@@ -5,13 +5,17 @@ import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
+
 import java.time.LocalDate;
 import java.util.*;
 
-@Getter @Setter
+@Getter
+@Setter
 public class GastoForm {
-    @NotNull private Long categoriaGastoId;
-    @NotNull private Long almacenId;
+    @NotNull
+    private Long categoriaGastoId;
+    @NotNull
+    private Long almacenId;
     private Long responsableId;
     private Long proveedorId;
 
@@ -19,8 +23,10 @@ public class GastoForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fecha = LocalDate.now();
 
-    @Size(max = 20) private String tipoDocumento;
-    @Size(max = 20) private String numeroDocumento;
+    @Size(max = 20)
+    private String tipoDocumento;
+    @Size(max = 20)
+    private String numeroDocumento;
 
     @NotBlank
     @Pattern(regexp = "contado|credito")

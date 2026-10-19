@@ -1,10 +1,12 @@
 package com.bulcartech.web.entities.inventario;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -22,15 +24,15 @@ public class KardexInventario {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "producto_id", nullable = false)
-    private com.bulcartech.web.entities.inventario.Producto producto;
+    private Producto producto;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tipo_movimiento_id", nullable = false)
-    private com.bulcartech.web.entities.inventario.TipoMovimientoInventario tipoMovimiento;
+    private TipoMovimientoInventario tipoMovimiento;
 
     @Column(name = "fecha", nullable = false)
     private LocalDateTime fecha;

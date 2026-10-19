@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.time.LocalDate;
 
 public interface CompraRepository extends JpaRepository<Compra, Long> {
+
     @EntityGraph(attributePaths = {"proveedor", "proveedor.persona", "almacenDestino", "comprador", "comprador.persona", "usuario"})
     Page<Compra> findAll(Pageable p);
 

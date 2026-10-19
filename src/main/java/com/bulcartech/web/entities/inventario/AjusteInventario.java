@@ -16,21 +16,28 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @Table(name = "ajustes_inventario", schema = "inventario")
 public class AjusteInventario {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
     private Almacen almacen;
+
     @Column(nullable = false)
     private LocalDate fecha;
+
     @Column(nullable = false, length = 100)
     private String motivo;
+
     @Column(columnDefinition = "TEXT")
     private String observaciones;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id", nullable = false)
     private User usuario;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 

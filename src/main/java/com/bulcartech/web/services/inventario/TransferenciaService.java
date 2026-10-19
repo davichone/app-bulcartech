@@ -7,6 +7,7 @@ import com.bulcartech.web.entities.inventario.TransferenciaAlmacen;
 import com.bulcartech.web.entities.inventario.TransferenciaDetalle;
 import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -17,7 +18,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class TransferenciaService {
+
     public static final String TRANSFER_OUT = "TRANSFERENCIA_SALIDA";
     public static final String TRANSFER_IN = "TRANSFERENCIA_ENTRADA";
 
@@ -27,20 +30,6 @@ public class TransferenciaService {
     private final ProductoRepository productRepository;
     private final StockMovementService stockMovementService;
     private final CurrentUserService currentUserService;
-
-    public TransferenciaService(TransferenciaAlmacenRepository transferRepository,
-                                TransferenciaDetalleRepository detailRepository,
-                                AlmacenRepository warehouseRepository,
-                                ProductoRepository productRepository,
-                                StockMovementService stockMovementService,
-                                CurrentUserService currentUserService) {
-        this.transferRepository = transferRepository;
-        this.detailRepository = detailRepository;
-        this.warehouseRepository = warehouseRepository;
-        this.productRepository = productRepository;
-        this.stockMovementService = stockMovementService;
-        this.currentUserService = currentUserService;
-    }
 
     @Transactional(readOnly = true)
     public TransferPage search(String status, Long warehouseId, int page) {

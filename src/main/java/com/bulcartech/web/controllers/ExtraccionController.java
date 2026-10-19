@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.extraccion.ExtraccionForm;
 import com.bulcartech.web.services.extraccion.ExtraccionService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,12 +20,9 @@ import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/extraccion/registros")
+@RequiredArgsConstructor
 public class ExtraccionController {
     private final ExtraccionService service;
-
-    public ExtraccionController(ExtraccionService service) {
-        this.service = service;
-    }
 
     @GetMapping
     public String list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,

@@ -1,2 +1,20 @@
-package com.bulcartech.web.dto.comercial;import jakarta.validation.constraints.*;import java.math.BigDecimal;
-public class CompraItemForm{@NotNull private Long productoId;@NotNull @DecimalMin("0.001") private BigDecimal cantidad;@NotNull @DecimalMin("0.0001") private BigDecimal precioFinalUnitario;public Long getProductoId(){return productoId;}public void setProductoId(Long v){productoId=v;}public BigDecimal getCantidad(){return cantidad;}public void setCantidad(BigDecimal v){cantidad=v;}public BigDecimal getPrecioFinalUnitario(){return precioFinalUnitario;}public void setPrecioFinalUnitario(BigDecimal v){precioFinalUnitario=v;}}
+package com.bulcartech.web.dto.comercial;
+
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+public class CompraItemForm {
+    @NotNull
+    private Long productoId;
+    @NotNull
+    @DecimalMin("0.001")
+    private BigDecimal cantidad;
+    @NotNull
+    @DecimalMin("0.0001")
+    private BigDecimal precioFinalUnitario;
+}

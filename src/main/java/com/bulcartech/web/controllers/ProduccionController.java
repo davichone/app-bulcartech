@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.produccion.*;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.bulcartech.web.services.produccion.ProduccionService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,12 +16,10 @@ import java.time.LocalDate;
 
 @Controller
 @RequestMapping("/produccion/registros")
+@RequiredArgsConstructor
 public class ProduccionController {
-    private final ProduccionService service;
 
-    public ProduccionController(ProduccionService s) {
-        service = s;
-    }
+    private final ProduccionService service;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, @RequestParam(required = false) Long productoId, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta, @RequestParam(defaultValue = "false") boolean historial, Model m) {

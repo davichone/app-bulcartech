@@ -12,7 +12,8 @@
             <h3 class="fw-bold mb-0">Proveedores</h3>
             <p class="text-secondary small mb-0">Directorio de proveedores</p>
         </div>
-        <button class="btn btn-dark btn-sm px-3" type="button" data-bs-toggle="modal" data-bs-target="#createSupplierModal">
+        <button class="btn btn-dark btn-sm px-3" type="button" data-bs-toggle="modal"
+                data-bs-target="#createSupplierModal">
             <i class="bi bi-plus-lg me-1"></i> Nuevo proveedor
         </button>
     </div>
@@ -28,7 +29,8 @@
         <div class="card-body border-bottom py-2.5 px-3 bg-light bg-opacity-25">
             <form method="get" class="row g-2 align-items-center">
                 <div class="col-md-6 col-lg-4">
-                    <input class="form-control form-control-sm" name="search" th:value="${search}" placeholder="Buscar por documento, razón social...">
+                    <input class="form-control form-control-sm" name="search" th:value="${search}"
+                           placeholder="Buscar por documento, razón social...">
                 </div>
                 <div class="col-auto">
                     <button class="btn btn-outline-dark btn-sm px-3" type="submit">Buscar</button>
@@ -63,17 +65,21 @@
                         <div class="small text-muted" th:text="${proveedor.persona.nombreComercial}"></div>
                     </td>
                     <td>
-                        <span class="badge bg-light text-dark border small" th:text="${proveedor.categoria ?: 'General'}"></span>
+                        <span class="badge bg-light text-dark border small"
+                              th:text="${proveedor.categoria ?: 'General'}"></span>
                     </td>
                     <td>
                         <div class="small" th:text="${proveedor.persona.telefono ?: '-'}"></div>
                         <small class="text-muted" th:text="${proveedor.persona.email}"></small>
                     </td>
                     <td>
-                        <span class="badge" th:classappend="${proveedor.persona.activo} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${proveedor.persona.activo} ? 'Activo' : 'Inactivo'"></span>
+                        <span class="badge"
+                              th:classappend="${proveedor.persona.activo} ? 'text-bg-success' : 'text-bg-secondary'"
+                              th:text="${proveedor.persona.activo} ? 'Activo' : 'Inactivo'"></span>
                     </td>
                     <td class="pe-3 text-end">
-                        <a class="btn btn-sm btn-outline-secondary px-2 py-1" th:href="@{/proveedores/{id}/editar(id=${proveedor.id})}">
+                        <a class="btn btn-sm btn-outline-secondary px-2 py-1"
+                           th:href="@{/proveedores/{id}/editar(id=${proveedor.id})}">
                             <i class="bi bi-pencil"></i>
                         </a>
                     </td>
@@ -87,21 +93,25 @@
     </div>
 
     <!-- Modal de Registro optimizado -->
-    <div class="modal fade" id="createSupplierModal" tabindex="-1" aria-labelledby="createSupplierModalLabel" aria-hidden="true">
+    <div class="modal fade" id="createSupplierModal" tabindex="-1" aria-labelledby="createSupplierModalLabel"
+         aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content border-0 shadow">
                 <form th:action="@{/proveedores/guardar}" th:object="${form}" method="post">
                     <div class="modal-header bg-light py-3">
                         <div>
                             <h5 class="modal-title fw-bold" id="createSupplierModalLabel"
-                                th:text="${form.proveedorId == null ? 'Nuevo proveedor' : 'Editar proveedor'}">Proveedor</h5>
+                                th:text="${form.proveedorId == null ? 'Nuevo proveedor' : 'Editar proveedor'}">
+                                Proveedor</h5>
                             <small class="text-muted">Registre una persona natural o empresa</small>
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body p-3 p-md-4">
                         <input type="hidden" th:field="*{proveedorId}">
-                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger alert-dismissible fade show py-2 small mb-3" role="alert" th:each="error : ${#fields.globalErrors()}">
+                        <div th:if="${#fields.hasGlobalErrors()}"
+                             class="alert alert-danger alert-dismissible fade show py-2 small mb-3" role="alert"
+                             th:each="error : ${#fields.globalErrors()}">
                             <span th:text="${error}"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -115,15 +125,19 @@
                         <div class="row g-3">
                             <div class="col-md-6 col-lg-4">
                                 <label class="form-label small fw-semibold text-muted">Categoría</label>
-                                <input class="form-control form-control-sm" th:field="*{categoria}" maxlength="50" placeholder="Ej. agregados, combustible, repuestos">
+                                <input class="form-control form-control-sm" th:field="*{categoria}" maxlength="50"
+                                       placeholder="Ej. agregados, combustible, repuestos">
                                 <div class="text-danger small mt-1" th:errors="*{categoria}"></div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer bg-light py-2">
-                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
                         <button class="btn btn-dark btn-sm px-3" type="submit"
-                                th:text="${form.proveedorId == null ? 'Crear proveedor' : 'Guardar cambios'}">Guardar</button>
+                                th:text="${form.proveedorId == null ? 'Crear proveedor' : 'Guardar cambios'}">Guardar
+                        </button>
                     </div>
                 </form>
             </div>
@@ -133,12 +147,14 @@
 
 <script layout:fragment="script" th:inline="javascript">
     const typeSelect = document.getElementById('tipoPersona');
+
     function togglePersonType() {
         if (!typeSelect) return;
         const company = typeSelect.value === 'JURIDICA';
         document.querySelectorAll('.company-field').forEach(e => e.style.display = company ? '' : 'none');
         document.querySelectorAll('.natural-field').forEach(e => e.style.display = company ? 'none' : '');
     }
+
     if (typeSelect) {
         typeSelect.addEventListener('change', togglePersonType);
         togglePersonType();
