@@ -24,7 +24,8 @@ public class SecurityConfig {
                 // 2. Configuración del formulario de Login
                 .formLogin(form -> form
                         .loginPage("/login") // Le decimos a Spring Security cuál es nuestra vista HTML
-                        .successHandler(loginSuccessHandler)
+                        //.successHandler(loginSuccessHandler)    RESTAURAR SI FALLA
+                        .defaultSuccessUrl("/dashboard", true)
                         .permitAll())
                 // 3. Configuración del Logout
                 .logout(logout -> logout
