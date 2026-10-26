@@ -8,3 +8,13 @@ modificar codigo despues de la revision general:
 Urgente :
     - Cambiar Java version 26 -> 21 LTS
     - Revisar alertas de segurida en pom.xml (dependencias transitivas)
+
+
+pasarela de pagos:
+    - crear la tabla "pagos" con refrencia a "ventas"
+    - crear 3 paginas html para el estado de pago
+    - implementar el webhook, exponer endpoint publico, guardar estado payment en bd
+    - configurar webhook en el panel de Mercado pago
+    - introducir credenciales
+    - boton para enviar link de pago a whatsapp de cliente
+    - 
