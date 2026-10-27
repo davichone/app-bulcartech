@@ -53,8 +53,6 @@ public class StockMovementService {
         BigDecimal resulting = nature.equals("entrada")
                 ? current.add(command.cantidad())
                 : current.subtract(command.cantidad());
-        if (resulting.signum() < 0) throw new InventoryBusinessException("Stock insuficiente para realizar la salida");
-
         stock.setCantidad(resulting);
         stockRepository.save(stock);
 
@@ -68,7 +66,7 @@ public class StockMovementService {
         kardex.setDocumentoReferencia(clean(command.documentoReferencia(), 50));
         kardex.setOrigenTabla(clean(command.origenTabla(), 50));
         kardex.setOrigenId(command.origenId());
-        kardex.setUsuario(currentUserService.requireCurrentUser());
+        kardex.setUsuario(currentUserService.getCurrentUser().orElse(null));
         kardex.setObservaciones(clean(command.observaciones(), null));
         return kardexRepository.save(kardex);
     }

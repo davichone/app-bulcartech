@@ -17,4 +17,6 @@ public interface StockAlmacenRepository extends JpaRepository<StockAlmacen, Long
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<StockAlmacen> findByAlmacenIdAndProductoId(Long almacenId, Long productoId);
+
+    Optional<StockAlmacen> findOneByAlmacenIdAndProductoId(Long almacenId, Long productoId);
 }

@@ -25,7 +25,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class VentaService {
-    public record Data(Page<Venta> ventas, Map<Long, List<VentaDetalle>> detalles) {
+    private static final List<String> INTENTOS_PAGO_ACTIVOS = List.of("creando", "pending", "in_process");
+    public record Data(Page<Venta> ventas, Map<Long, List<VentaDetalle>> detalles,
+                       Map<Long, Pagos> pagos, Set<Long> ventasConIntentoPago) {
     }
 
     private final VentaRepository ventas;
@@ -37,6 +39,8 @@ public class VentaService {
     private final CurrentUserService currentUser;
     private final StockMovementService stockMovements;
     private final FinanzasService finanzas;
+    private final PagosRepository pagos;
+    private final StockAlmacenRepository stock;
 
 
     @Transactional(readOnly = true)
@@ -49,7 +53,16 @@ public class VentaService {
         Map<Long, List<VentaDetalle>> grouped = ids.isEmpty() ? Map.of() :
                 detalles.findAllByVentaIdIn(ids).stream()
                         .collect(Collectors.groupingBy(x -> x.getVenta().getId()));
-        return new Data(result, grouped);
+        Map<Long, Pagos> latestPayments = new HashMap<>();
+        Set<Long> ventasConIntentoPago = new HashSet<>();
+        if (!ids.isEmpty()) {
+            pagos.findAllByVentaIdInOrderByCreatedAtDesc(ids).forEach(pago -> {
+                Long saleId = pago.getVenta().getId();
+                latestPayments.putIfAbsent(saleId, pago);
+                ventasConIntentoPago.add(saleId);
+            });
+        }
+        return new Data(result, grouped, latestPayments, ventasConIntentoPago);
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +75,7 @@ public class VentaService {
         Venta venta = ventas.findWithRelationsById(id)
                 .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
         pending(venta, "editar");
+        requireNoPaymentLink(venta.getId());
         VentaForm form = new VentaForm();
         form.setClienteId(venta.getCliente().getId());
         form.setAlmacenId(venta.getAlmacen().getId());
@@ -128,6 +142,7 @@ public class VentaService {
         Venta venta = ventas.findByIdForUpdate(id)
                 .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
         pending(venta, "editar");
+        requireNoPaymentLink(venta.getId());
         validate(form, id);
         apply(venta, form);
         ventas.save(venta);
@@ -141,6 +156,7 @@ public class VentaService {
         Venta venta = ventas.findByIdForUpdate(id)
                 .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
         pending(venta, "anular");
+        requireNoPaymentLink(venta.getId());
         venta.setEstado("anulada");
         ventas.save(venta);
     }
@@ -150,7 +166,43 @@ public class VentaService {
         Venta venta = ventas.findByIdForUpdate(id)
                 .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
         pending(venta, "emitir");
+        requireNoPaymentLink(venta.getId());
         issueInternal(venta, form);
+    }
+
+    @Transactional(readOnly = true)
+    public BigDecimal stockDisponible(Long almacenId, Long productoId) {
+        if (almacenId == null || productoId == null) return BigDecimal.ZERO;
+        return stock.findOneByAlmacenIdAndProductoId(almacenId, productoId)
+                .map(x -> x.getCantidad() == null ? BigDecimal.ZERO : x.getCantidad())
+                .orElse(BigDecimal.ZERO);
+    }
+
+    @Transactional
+    public boolean confirmarPagoMercadoPago(Long ventaId, Pagos pago) {
+        Venta venta = ventas.findByIdForUpdate(ventaId)
+                .orElseThrow(() -> new InventoryBusinessException("Venta inexistente"));
+        if (pago.getVenta() == null || !pago.getVenta().getId().equals(ventaId)
+                || !"approved".equalsIgnoreCase(pago.getStatusMp()))
+            throw new InventoryBusinessException("El pago no está aprobado o no corresponde a esta venta");
+        if (!"pendiente".equals(venta.getEstado())) return false;
+        if (!"contado".equals(venta.getFormaPago()))
+            throw new InventoryBusinessException("Mercado Pago solo puede confirmar ventas al contado");
+
+        List<VentaDetalle> items = detalles.findAllByVentaIdOrderByProductoNombreAsc(venta.getId());
+        if (items.isEmpty()) throw new InventoryBusinessException("La venta no tiene productos");
+        for (VentaDetalle item : items) {
+            if (item.getProducto() == null)
+                throw new InventoryBusinessException("La venta contiene un detalle sin producto");
+            stockMovements.register(new StockMovementCommand(
+                    venta.getAlmacen().getId(), item.getProducto().getId(), "VENTA_SALIDA",
+                    item.getCantidad(), venta.getCodigo(), "comercial.ventas", venta.getId(),
+                    "Confirmación de pago Mercado Pago " + pago.getPaymentId()));
+        }
+        finanzas.registrarVentaMercadoPago(venta, pago);
+        venta.setEstado("confirmada");
+        ventas.save(venta);
+        return true;
     }
 
     private void issueInternal(Venta venta, EmisionVentaForm form) {
@@ -272,6 +324,12 @@ public class VentaService {
     private void pending(Venta venta, String action) {
         if (!"pendiente".equals(venta.getEstado()))
             throw new InventoryBusinessException("Solo puede " + action + " ventas pendientes");
+    }
+
+    private void requireNoPaymentLink(Long ventaId) {
+        if (pagos.existsByVentaId(ventaId)
+                || pagos.findFirstByVentaIdAndStatusMpInOrderByCreatedAtDesc(ventaId, INTENTOS_PAGO_ACTIVOS).isPresent())
+            throw new InventoryBusinessException("La venta ya tiene un intento de Mercado Pago; continúe ese flujo antes de modificarla, anularla o emitirla por otra vía");
     }
 
     private String generateCode() {

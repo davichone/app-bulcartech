@@ -5,6 +5,7 @@ import com.bulcartech.web.services.comercial.VentaService;
 import com.bulcartech.web.services.comercial.DevolucionVentaService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import com.bulcartech.web.services.pasarela.MercadoPagoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -25,6 +26,7 @@ public class VentaController {
     private final VentaService service;
     private final FinanzasService finanzas;
     private final DevolucionVentaService devoluciones;
+    private final MercadoPagoService mercadoPago;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page,
@@ -126,6 +128,23 @@ public class VentaController {
         return "redirect:/ventas";
     }
 
+    @GetMapping("/stock-disponible")
+    @ResponseBody
+    public Map<String, Object> stockDisponible(@RequestParam Long almacenId, @RequestParam Long productoId) {
+        return Map.of("disponible", service.stockDisponible(almacenId, productoId));
+    }
+
+    @PostMapping("/{id}/mercadopago/link")
+    public String generarLinkMercadoPago(@PathVariable Long id, @RequestParam Long cuentaFinancieraId,
+                                         RedirectAttributes redirect) {
+        try {
+            return "redirect:" + mercadoPago.generarLink(id, cuentaFinancieraId);
+        } catch (InventoryBusinessException | IllegalStateException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/ventas";
+        }
+    }
+
     private void prepare(Model model, int page) {
         prepare(model, page, null, null, null, null, false);
     }
@@ -135,6 +154,8 @@ public class VentaController {
         var data = service.list(page, almacenId, tipoVenta, desde, hasta);
         model.addAttribute("ventas", data.ventas());
         model.addAttribute("detalles", data.detalles());
+        model.addAttribute("pagos", data.pagos());
+        model.addAttribute("ventasConIntentoPago", data.ventasConIntentoPago());
         model.addAttribute("clientes", service.clientes());
         model.addAttribute("almacenes", service.almacenes());
         model.addAttribute("vendedores", service.vendedores());

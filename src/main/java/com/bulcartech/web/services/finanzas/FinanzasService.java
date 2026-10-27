@@ -5,6 +5,7 @@ import com.bulcartech.web.entities.comercial.Compra;
 import com.bulcartech.web.entities.comercial.DevolucionVenta;
 import com.bulcartech.web.entities.comercial.DevolucionCompra;
 import com.bulcartech.web.entities.comercial.Venta;
+import com.bulcartech.web.entities.comercial.Pagos;
 import com.bulcartech.web.entities.finanzas.*;
 import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.repositories.*;
@@ -81,6 +82,13 @@ public class FinanzasService {
         registrar(cuentaId, venta.getAlmacen(), "ingreso", venta.getTotal(), venta.getFecha(),
                 "Cobro de venta " + venta.getCodigo(), "comercial.ventas", venta.getId(),
                 null, null, null, "PEN");
+    }
+
+    @Transactional
+    public void registrarVentaMercadoPago(Venta venta, Pagos pago) {
+        registrar(pago.getCuentaFinanciera().getId(), venta.getAlmacen(), "ingreso", pago.getMonto(),
+                LocalDate.now(), "Pago Mercado Pago " + pago.getPaymentId() + " · venta " + venta.getCodigo(),
+                "comercial.pagos", pago.getId(), null, UUID.randomUUID(), null, "PEN");
     }
 
     @Transactional
@@ -277,7 +285,7 @@ public class FinanzasService {
         m.setFecha(fecha == null ? LocalDate.now() : fecha);
         m.setOrigenTabla(origenTabla);
         m.setOrigenId(origenId);
-        m.setRegistradoPor(currentUser.requireCurrentUser());
+        m.setRegistradoPor(currentUser.getCurrentUser().orElse(null));
         m.setSaldoAnterior(anterior);
         m.setSaldoPosterior(posterior);
         m.setObservaciones(observaciones);

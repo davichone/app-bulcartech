@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Pago pendiente · Bulcar Tech</title>
+    <link rel="stylesheet" th:href="@{/css/pagos.css}">
+</head>
+<body class="payment-page">
+<main class="payment-wrap">
+    <div class="payment-brand"><img th:src="@{/img/logo_white.png}" alt="Bulcar Tech"></div>
+    <section class="payment-card" aria-labelledby="payment-title">
+        <div class="payment-mark pending" aria-hidden="true">…</div>
+        <p class="payment-eyebrow">Checkout Pro</p>
+        <h1 id="payment-title">Pago pendiente</h1>
+        <p class="payment-copy">Mercado Pago todavía no confirmó el resultado del pago.</p>
+        <p class="payment-note">La venta se confirmará automáticamente cuando recibamos la notificación de pago. Puedes volver a ventas para consultar su estado.</p>
+        <a class="payment-action" th:href="@{/ventas}">Volver a ventas</a>
+    </section>
+    <p class="payment-footer">Bulcar Tech · Pagos seguros</p>
+</main>
+</body>
+</html>

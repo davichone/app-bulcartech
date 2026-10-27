@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Pago no completado · Bulcar Tech</title>
+    <link rel="stylesheet" th:href="@{/css/pagos.css}">
+</head>
+<body class="payment-page">
+<main class="payment-wrap">
+    <div class="payment-brand"><img th:src="@{/img/logo_white.png}" alt="Bulcar Tech"></div>
+    <section class="payment-card" aria-labelledby="payment-title">
+        <div class="payment-mark error" aria-hidden="true">!</div>
+        <p class="payment-eyebrow">Checkout Pro</p>
+        <h1 id="payment-title">Pago no completado</h1>
+        <p class="payment-copy">Mercado Pago no informó un pago aprobado.</p>
+        <p class="payment-note">Puedes volver a ventas para revisar el estado o generar otro link si el pago fue rechazado.</p>
+        <a class="payment-action" th:href="@{/ventas}">Volver a ventas</a>
+    </section>
+    <p class="payment-footer">Bulcar Tech · Pagos seguros</p>
+</main>
+</body>
+</html>

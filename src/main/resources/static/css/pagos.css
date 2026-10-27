@@ -1,0 +1,64 @@
+* { box-sizing: border-box; }
+
+body.payment-page {
+    min-height: 100vh;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: 28px 16px;
+    color: #f8fafc;
+    background: radial-gradient(ellipse at 50% 0, rgba(37, 99, 235, .24), transparent 50%), #081a2f;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.payment-wrap { width: min(100%, 520px); }
+.payment-brand { display: flex; justify-content: center; margin-bottom: 24px; }
+.payment-brand img { display: block; width: min(230px, 70vw); height: auto; object-fit: contain; }
+
+.payment-card {
+    padding: clamp(28px, 7vw, 48px);
+    border: 1px solid rgba(148, 163, 184, .2);
+    border-radius: 24px;
+    background: rgba(15, 32, 54, .88);
+    box-shadow: 0 28px 80px rgba(0, 0, 0, .35);
+    text-align: center;
+}
+
+.payment-mark {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.payment-mark.success { color: #86efac; background: rgba(34, 197, 94, .14); }
+.payment-mark.pending { color: #fcd34d; background: rgba(245, 158, 11, .14); }
+.payment-mark.error { color: #fca5a5; background: rgba(239, 68, 68, .14); }
+.payment-eyebrow { margin: 0 0 8px; color: #93c5fd; font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.payment-card h1 { margin: 0 0 14px; font-size: clamp(1.65rem, 5vw, 2.15rem); font-weight: 750; letter-spacing: -.035em; }
+.payment-copy { margin: 0; color: #cbd5e1; font-size: 1rem; line-height: 1.7; }
+.payment-note { margin: 18px 0 0; color: #94a3b8; font-size: .88rem; line-height: 1.6; }
+.payment-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 46px;
+    margin-top: 28px;
+    padding: 0 22px;
+    border-radius: 11px;
+    color: #fff;
+    background: #2563eb;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background .15s ease, transform .15s ease;
+}
+.payment-action:hover { color: #fff; background: #1d4ed8; transform: translateY(-1px); }
+.payment-footer { margin: 20px 0 0; color: #64748b; font-size: .78rem; text-align: center; }
+
+@media (max-width: 420px) {
+    .payment-card { border-radius: 18px; }
+}

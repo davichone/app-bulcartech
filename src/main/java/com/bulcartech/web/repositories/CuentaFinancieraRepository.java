@@ -13,6 +13,9 @@ public interface CuentaFinancieraRepository extends JpaRepository<CuentaFinancie
 
     List<CuentaFinanciera> findAllByActivoTrueOrderByNombreAsc();
 
+    Optional<CuentaFinanciera> findFirstByNombreIgnoreCaseAndBancoIgnoreCaseAndMonedaIgnoreCase(
+            String nombre, String banco, String moneda);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from CuentaFinanciera c where c.id = :id")
     Optional<CuentaFinanciera> findByIdForUpdate(@Param("id") Long id);

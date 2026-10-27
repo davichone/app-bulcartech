@@ -25,7 +25,7 @@
     }
 
     .sales-actions {
-        min-width: 195px
+        min-width: 260px
     }
 
     .filter-card {
@@ -119,7 +119,11 @@
                     <td class="text-nowrap fw-semibold" th:text="${'S/ '+v.total}"></td>
                     <td><span class="badge"
                               th:classappend="${v.estado=='pendiente'?'text-bg-warning':v.estado=='confirmada'?'text-bg-success':'text-bg-secondary'}"
-                              th:text="${v.estado}"></span></td>
+                              th:text="${v.estado}"></span>
+                        <div class="small text-muted" th:if="${pagos[v.id]!=null}"
+                             th:text="${'Mercado Pago: '+pagos[v.id].statusMp}"></div>
+                        <div class="small text-warning" th:if="${pagos[v.id]!=null and pagos[v.id].statusMp=='approved' and !pagos[v.id].aplicado}">Pago aprobado; requiere revisión</div>
+                    </td>
                     <td th:text="${v.usuario!=null?v.usuario.username:'Histórico'}"></td>
                     <td>
                         <div class="d-flex flex-wrap gap-1">
@@ -128,14 +132,20 @@
                                     class="bi bi-eye me-1"></i>Ver
                             </button>
                             <th:block th:if="${v.estado=='pendiente'}">
-                                <button class="btn btn-success btn-sm" data-bs-toggle="modal"
-                                        th:data-bs-target="${'#issue-'+v.id}">E
-                                </button>
-                                <a class="btn btn-outline-dark btn-sm"
-                                   th:href="@{/ventas/{id}/editar(id=${v.id})}">ED</a>
-                                <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
-                                        th:data-bs-target="${'#cancel-'+v.id}" title="Anular"><i class="bi bi-x-lg"></i>
-                                </button>
+                                <th:block th:with="pagoActual=${pagos[v.id]}, linkActivo=${pagoActual!=null and (pagoActual.statusMp=='pending' or pagoActual.statusMp=='in_process')}, ventaConIntento=${ventasConIntentoPago.contains(v.id)}, creacionEnCurso=${pagoActual!=null and pagoActual.statusMp=='creando'}">
+                                    <a th:if="${linkActivo and pagoActual.initPoint!=null}"
+                                       class="btn btn-primary btn-sm" th:href="${pagoActual.initPoint}" target="_blank" rel="noopener">Abrir checkout</a>
+                                    <button th:if="${!linkActivo}" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                            th:data-bs-target="${'#mp-link-'+v.id}"
+                                            th:text="${creacionEnCurso?'Reintentar link':'Generar link'}">Generar link</button>
+                                    <button th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-success btn-sm" data-bs-toggle="modal"
+                                            th:data-bs-target="${'#issue-'+v.id}" title="Emitir venta">Emitir</button>
+                                    <a th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-outline-dark btn-sm"
+                                       th:href="@{/ventas/{id}/editar(id=${v.id})}">Editar</a>
+                                    <button th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                                            th:data-bs-target="${'#cancel-'+v.id}" title="Anular"><i class="bi bi-x-lg"></i>
+                                    </button>
+                                </th:block>
                             </th:block>
                             <th:block th:if="${v.estado=='confirmada'}"><a class="btn btn-outline-danger btn-sm"
                                                                            th:href="@{/ventas/devoluciones/nueva(ventaId=${v.id})}">D</a>
@@ -254,7 +264,28 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente'}" class="modal fade" th:id="${'issue-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process'))}" class="modal fade" th:id="${'mp-link-'+v.id}">
+        <div class="modal-dialog"><div class="modal-content">
+            <form th:action="@{/ventas/{id}/mercadopago/link(id=${v.id})}" method="post">
+                <div class="modal-header"><h5>Generar link Mercado Pago</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <p>Venta <strong th:text="${v.codigo}"></strong> · Total <strong th:text="${'S/ '+v.total}"></strong></p>
+                    <p class="small text-muted">El ingreso se registrará en la cuenta elegida cuando Mercado Pago confirme el pago.</p>
+                    <label class="form-label">Cuenta de destino</label>
+                    <select name="cuentaFinancieraId" class="form-select" required>
+                        <option value="">Seleccione una cuenta</option>
+                        <option th:each="c:${cuentasFinancieras}" th:if="${c.moneda=='PEN'}" th:value="${c.id}"
+                                th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"></option>
+                    </select>
+                </div>
+                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button class="btn btn-primary">Continuar a Mercado Pago</button></div>
+            </form>
+        </div></div>
+    </div>
+
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))}" class="modal fade" th:id="${'issue-'+v.id}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form th:action="@{/ventas/{id}/emitir(id=${v.id})}" method="post">
@@ -286,7 +317,7 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente'}" class="modal fade" th:id="${'cancel-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))}" class="modal fade" th:id="${'cancel-'+v.id}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form th:action="@{/ventas/{id}/anular(id=${v.id})}" method="post">
@@ -360,7 +391,7 @@
                                 <option th:each="c:${clientes}" th:value="${c.id}"
                                         th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
-                            <div class="col"><label class="form-label">Almacén</label><select class="form-select"
+                            <div class="col"><label class="form-label">Almacén</label><select id="createWarehouseId" class="form-select"
                                                                                               th:field="*{almacenId}"
                                                                                               required>
                                 <option value="">Seleccione</option>
@@ -429,6 +460,7 @@
                                 <div class="col"><input type="number" step=".01" min=".01" class="form-control price"
                                                         th:field="*{detalles[__${s.index}__].precioFinalUnitario}"
                                                         placeholder="Precio final con IGV" required></div>
+                                <div class="col-12"><div class="stock-warning small text-warning" hidden></div></div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-outline-danger remove">×</button>
                                 </div>
@@ -464,7 +496,7 @@
                                 <option th:each="c:${clientes}" th:value="${c.id}"
                                         th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
-                            <div class="col"><label class="form-label">Almacén</label><select class="form-select"
+                            <div class="col"><label class="form-label">Almacén</label><select id="editWarehouseId" class="form-select"
                                                                                               th:field="*{almacenId}"
                                                                                               required>
                                 <option value="">Seleccione</option>
@@ -516,6 +548,7 @@
                                 <div class="col"><input type="number" step=".01" min=".01" class="form-control price"
                                                         th:field="*{detalles[__${s.index}__].precioFinalUnitario}"
                                                         required></div>
+                                <div class="col-12"><div class="stock-warning small text-warning" hidden></div></div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-outline-danger remove">×</button>
                                 </div>
@@ -568,6 +601,43 @@
 
     setupItems('createItems', 'addCreateItem', 'createTotal');
     setupItems('editItems', 'addEditItem', 'editTotal');
+
+    const stockUrl = /*[[@{/ventas/stock-disponible}]]*/ '/ventas/stock-disponible';
+    function setupStockWarnings(containerId, warehouseId) {
+        const box = document.getElementById(containerId), warehouse = document.getElementById(warehouseId);
+        if (!box || !warehouse) return;
+        async function refreshRow(row) {
+            const warning = row.querySelector('.stock-warning');
+            const productId = row.querySelector('.product').value;
+            const quantity = Number(row.querySelector('.qty').value || 0);
+            const warehouseValue = warehouse.value;
+            const requestId = Number(row.dataset.stockRequest || 0) + 1;
+            row.dataset.stockRequest = requestId;
+            if (!productId || !warehouseValue || quantity <= 0) { warning.hidden = true; return; }
+            try {
+                const response = await fetch(`${stockUrl}?almacenId=${encodeURIComponent(warehouseValue)}&productoId=${encodeURIComponent(productId)}`);
+                if (!response.ok || Number(row.dataset.stockRequest) !== requestId) return;
+                const data = await response.json();
+                const available = Number(data.disponible || 0);
+                warning.hidden = quantity <= available;
+                if (!warning.hidden) warning.textContent = `Stock insuficiente: disponible ${available.toFixed(3)}, faltan ${(quantity - available).toFixed(3)}. La venta puede continuar y el stock quedará negativo.`;
+            } catch (_) { warning.hidden = true; }
+        }
+        const refreshAll = () => box.querySelectorAll('.sale-item').forEach(refreshRow);
+        box.addEventListener('input', event => {
+            const row = event.target.closest('.sale-item');
+            if (row) refreshRow(row);
+        });
+        box.addEventListener('change', event => {
+            const row = event.target.closest('.sale-item');
+            if (row) refreshRow(row);
+        });
+        warehouse.addEventListener('change', refreshAll);
+        new MutationObserver(refreshAll).observe(box, {childList: true});
+        refreshAll();
+    }
+    setupStockWarnings('createItems', 'createWarehouseId');
+    setupStockWarnings('editItems', 'editWarehouseId');
 
     function setupCreationMode() {
         let pending = document.getElementById('savePending'), payment = document.getElementById('createPaymentType'),

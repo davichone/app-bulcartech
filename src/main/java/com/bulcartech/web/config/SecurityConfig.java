@@ -18,7 +18,9 @@ public class SecurityConfig {
         http
                 // 1. Configuración de protección de rutas
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**").permitAll() // Rutas públicas
+                        .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**",
+                                "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
+                                "/pagos/pendiente", "/pagos/error").permitAll() // Rutas públicas
                         .anyRequest().authenticated() // CUALQUIER otra ruta requiere inicio de sesión
                 )
                 // 2. Configuración del formulario de Login
@@ -28,6 +30,7 @@ public class SecurityConfig {
                         .defaultSuccessUrl("/dashboard", true)
                         .permitAll())
                 // 3. Configuración del Logout
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/pagos/webhook"))
                 .logout(logout -> logout
                         .logoutUrl("/logout") // URL para cerrar sesión
                         .logoutSuccessUrl("/login?logout") // A dónde ir tras cerrar sesión
