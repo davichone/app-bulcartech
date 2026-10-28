@@ -16,12 +16,12 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, LoginSuccessHandler loginSuccessHandler) throws Exception {
         http
-                // 1. Configuración de protección de rutas
+                // proteccion de rutas
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**",
+                        .requestMatchers("/", "/login", "/error", "/health", "/css/**", "/js/**", "/img/**",
                                 "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
                                 "/pagos/pendiente", "/pagos/error").permitAll() // Rutas públicas
-                        .anyRequest().authenticated() // CUALQUIER otra ruta requiere inicio de sesión
+//                        .anyRequest().authenticated() // CUALQUIER otra ruta requiere inicio de sesión
                 )
                 // 2. Configuración del formulario de Login
                 .formLogin(form -> form
