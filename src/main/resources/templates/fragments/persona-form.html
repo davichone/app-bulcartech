@@ -13,7 +13,7 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">Tipo de documento</label>
-            <select class="form-select" th:field="*{tipoDocumento}">
+            <select class="form-select" th:field="*{tipoDocumento}" id="tipoDocumento">
                 <option value="">Seleccione...</option>
                 <option value="DNI">DNI</option>
                 <option value="RUC">RUC</option>
@@ -23,7 +23,14 @@
         </div>
         <div class="col-md-4">
             <label class="form-label">Número de documento</label>
-            <input class="form-control" th:field="*{numeroDocumento}" maxlength="15">
+            <div class="input-group">
+                <input class="form-control" th:field="*{numeroDocumento}" id="numeroDocumento" maxlength="15">
+                <button class="btn btn-outline-secondary d-none" type="button" id="buscarDocumento"
+                        aria-label="Buscar nombre por documento" title="Buscar nombre en Factiliza">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+            <div id="documentLookupMessage" class="form-text" aria-live="polite"></div>
             <div class="text-danger small" th:errors="*{numeroDocumento}"></div>
         </div>
         <div class="col-12 natural-field">

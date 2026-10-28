@@ -9,6 +9,10 @@ import com.bulcartech.web.services.pasarela.MercadoPagoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +20,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 import java.time.LocalDate;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -142,6 +148,24 @@ public class VentaController {
     @ResponseBody
     public Map<String, Object> stockDisponible(@RequestParam Long almacenId, @RequestParam Long productoId) {
         return Map.of("disponible", service.stockDisponible(almacenId, productoId));
+    }
+
+    @GetMapping(value = "/{id}/boleta.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @ResponseBody
+    public ResponseEntity<byte[]> descargarBoleta(@PathVariable Long id) throws IOException {
+        try {
+            byte[] pdf = service.generarBoletaPdf(id);
+            String filename = "comprobante-venta-" + id + ".pdf";
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                    .body(pdf);
+        } catch (NoSuchElementException exception) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException exception) {
+            return ResponseEntity.status(409).build();
+        }
     }
 
     @PostMapping("/{id}/mercadopago/link")

@@ -1,0 +1,175 @@
+API Consulta
+DNI
+Retorna datos segun el DNI
+
+GET
+/
+dni
+/
+info
+/
+{dni}
+
+
+Try it
+Authorizations
+​
+Authorization
+stringheaderrequired
+Bearer authentication header of the form Bearer <token>, where <token> is your auth token.
+
+Path Parameters
+​
+dni
+stringrequired
+El dni a consultar
+
+Response
+
+200
+
+application/json
+dni response
+
+​
+status
+integer
+El código de estado de la respuesta
+
+​
+success
+boolean
+El estado de la respuesta true o false
+
+​
+message
+string
+Mensaje de la respuesta
+
+​
+data
+object
+Datos detallados de la respuesta
+{
+  "status": 200,
+  "success": true,
+  "message": "Exito",
+  "data": {
+    "numero": "27427864",
+    "nombres": "JOSE PEDRO",
+    "apellido_paterno": "CASTILLO",
+    "apellido_materno": "TERRONES",
+    "nombre_completo": "CASTILLO TERRONES, JOSE PEDRO",
+    "departamento": "CAJAMARCA",
+    "provincia": "CHOTA",
+    "distrito": "TACABAMBA",
+    "direccion": "CASERIO PUÑA",
+    "direccion_completa": "CASERIO PUÑA, CAJAMARCA - CHOTA - TACABAMBA",
+    "ubigeo_reniec": "060615",
+    "ubigeo_sunat": "060417",
+    "ubigeo": [
+      "06",
+      "0604",
+      "060417"
+    ],
+    "fecha_nacimiento": "",
+    "sexo": ""
+  }
+}
+
+
+{
+  "status": 400,
+  "success": false,
+  "message": "Bad Request"
+}
+
+curl --request GET \
+  --url https://api.factiliza.com/v1/dni/info/{dni} \
+  --header 'Authorization: Bearer <token>
+
+
+  API Consulta
+  RUC
+  Retorna datos segun el RUC
+
+  GET
+  /
+  ruc
+  /
+  info
+  /
+  {ruc}
+
+
+  Try it
+  Authorizations
+  ​
+  Authorization
+  stringheaderrequired
+  Bearer authentication header of the form Bearer <token>, where <token> is your auth token.
+
+  Path Parameters
+  ​
+  ruc
+  integer<int64>required
+  El RUC a consultar
+
+  Response
+
+  200
+
+  application/json
+  ruc response
+
+  ​
+  status
+  integer
+  El código de estado de la respuesta
+
+  ​
+  success
+  boolean
+  El estado de la respuesta true o false
+
+  ​
+  message
+  string
+  Mensaje de la respuesta
+
+  ​
+  data
+  object
+  Datos detallados de la respuesta
+  {
+    "status": 200,
+    "success": true,
+    "message": "Exito",
+    "data": {
+      "numero": "20552103816",
+      "nombre_o_razon_social": "AGROLIGHT PERU S.A.C.",
+      "tipo_contribuyente": "SOCIEDAD ANONIMA CERRADA",
+      "estado": "SUSPENSION TEMPORAL",
+      "condicion": "HABIDO",
+      "departamento": "LIMA",
+      "provincia": "LIMA",
+      "distrito": "SANTA ANITA",
+      "direccion": "PJ. JORGE BASADRE NRO. 158 URB. POP LA UNIVERSAL 2DA ET.",
+      "direccion_completa": "PJ. JORGE BASADRE NRO. 158 URB. POP LA UNIVERSAL 2DA ET., LIMA - LIMA - SANTA ANITA",
+      "ubigeo_sunat": "150137",
+      "ubigeo": [
+        "15",
+        "1501",
+        "150137"
+      ]
+    }
+  }
+
+  {
+    "status": 400,
+    "success": false,
+    "message": "Bad Request"
+  }
+  curl --request GET \
+    --url https://api.factiliza.com/v1/ruc/info/{ruc} \
+    --header 'Authorization: Bearer <token>'

@@ -33,7 +33,22 @@ public class PersonaService {
             persona = byDocument == null ? new Persona() : byDocument;
         }
 
-        boolean juridica = "JURIDICA".equalsIgnoreCase(form.getTipoPersona());
+        String tipoPersona = form.getTipoPersona() == null ? "" : form.getTipoPersona().trim().toUpperCase(Locale.ROOT);
+        if (!"NATURAL".equals(tipoPersona) && !"JURIDICA".equals(tipoPersona)) {
+            throw new BusinessRuleException("Seleccione persona natural o empresa");
+        }
+        boolean juridica = "JURIDICA".equals(tipoPersona);
+        boolean documentoCompatible = juridica ? "RUC".equals(tipoDocumento)
+                : "DNI".equals(tipoDocumento) || "CE".equals(tipoDocumento);
+        if (!documentoCompatible) {
+            throw new BusinessRuleException("Persona natural debe usar DNI o CE; empresa debe usar RUC");
+        }
+        if ("DNI".equals(tipoDocumento) && !numeroDocumento.matches("\\d{8}")) {
+            throw new BusinessRuleException("El DNI debe tener 8 dígitos");
+        }
+        if ("RUC".equals(tipoDocumento) && !numeroDocumento.matches("\\d{11}")) {
+            throw new BusinessRuleException("El RUC debe tener 11 dígitos");
+        }
         String nombreMostrado = juridica ? clean(form.getRazonSocial()) : clean(form.getNombreCompleto());
         if (nombreMostrado == null) {
             throw new BusinessRuleException(juridica

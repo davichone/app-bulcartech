@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.comercial.*;
 import com.bulcartech.web.dto.inventario.StockMovementCommand;
 import com.bulcartech.web.entities.comercial.*;
 import com.bulcartech.web.entities.general.Almacen;
+import com.bulcartech.web.entities.general.Empresa;
 import com.bulcartech.web.entities.inventario.Producto;
 import com.bulcartech.web.entities.terceros.*;
 import com.bulcartech.web.repositories.*;
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +43,7 @@ public class VentaService {
     private final FinanzasService finanzas;
     private final PagosRepository pagos;
     private final StockAlmacenRepository stock;
+    private final BoletaPdfGenerator boletaPdfGenerator;
 
 
     @Transactional(readOnly = true)
@@ -68,6 +71,46 @@ public class VentaService {
     @Transactional(readOnly = true)
     public Data list(int page) {
         return list(page, null, null, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public byte[] generarBoletaPdf(Long id) throws IOException {
+        Venta venta = ventas.findForReceiptById(id)
+                .orElseThrow(() -> new NoSuchElementException("La venta no existe"));
+        if (!"confirmada".equalsIgnoreCase(venta.getEstado())) {
+            throw new IllegalStateException("Solo se puede descargar el comprobante de una venta confirmada");
+        }
+
+        Empresa empresa = venta.getAlmacen().getEmpresa();
+        Persona personaCliente = venta.getCliente().getPersona();
+        List<BoletaPdfGenerator.Linea> lineas = detalles.findAllByVentaIdOrderByProductoNombreAsc(id).stream()
+                .map(detalle -> new BoletaPdfGenerator.Linea(
+                        detalle.getDescripcion() != null ? detalle.getDescripcion()
+                                : detalle.getProducto() != null ? detalle.getProducto().getNombre() : "Item de venta",
+                        detalle.getProducto() != null ? detalle.getProducto().getCodigo() : null,
+                        detalle.getProducto() != null && detalle.getProducto().getUnidadMedida() != null
+                                ? detalle.getProducto().getUnidadMedida().getCodigo() : "UND",
+                        detalle.getCantidad(), detalle.getPrecioFinalUnitario(), detalle.getImporteTotalLinea()))
+                .toList();
+
+        if (lineas.isEmpty()) {
+            throw new IllegalStateException("La venta no tiene productos para incluir en el comprobante");
+        }
+
+        BoletaPdfGenerator.DatosBoleta datos = new BoletaPdfGenerator.DatosBoleta(
+                venta.getCodigo(), venta.getFecha(), venta.getTipoDocumento(), venta.getSerieDocumento(),
+                venta.getNumeroDocumento(), venta.getFormaPago(),
+                empresa.getRazonSocial(), empresa.getRuc(),
+                firstNonBlank(empresa.getDireccionFiscal(), venta.getAlmacen().getDireccion()),
+                empresa.getTelefono(),
+                personaCliente.getNombreMostrado(), personaCliente.getTipoDocumento(), personaCliente.getNumeroDocumento(),
+                firstNonBlank(personaCliente.getDireccion(), personaCliente.getDistrito()),
+                lineas, venta.getBaseSinIgv(), venta.getIgv(), venta.getTotal(), venta.getObservaciones());
+        return boletaPdfGenerator.generar(datos);
+    }
+
+    private String firstNonBlank(String primary, String fallback) {
+        return primary == null || primary.isBlank() ? fallback : primary;
     }
 
     @Transactional(readOnly = true)
