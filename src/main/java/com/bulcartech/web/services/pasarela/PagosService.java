@@ -10,11 +10,14 @@ import com.bulcartech.web.services.comercial.VentaService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.mercadopago.resources.payment.Payment;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 @Service
@@ -29,6 +32,14 @@ public class PagosService {
     private final VentaRepository ventas;
     private final CuentaFinancieraRepository cuentas;
     private final VentaService ventaService;
+
+    @Transactional(readOnly = true)
+    public Page<Pagos> buscarHistorial(String estado, String texto, LocalDateTime desde,
+                                       LocalDateTime hastaExclusivo, Pageable pageable) {
+        String estadoFiltro = estado == null || estado.isBlank() ? null : estado.trim().toLowerCase();
+        String textoFiltro = texto == null ? "" : texto.trim().toLowerCase(Locale.ROOT);
+        return pagos.buscarHistorial(estadoFiltro, textoFiltro, desde, hastaExclusivo, pageable);
+    }
 
     /** Persists the attempt before making the remote Mercado Pago request. */
     @Transactional

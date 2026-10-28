@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Collection;
 import java.util.Optional;
 
-public interface PagosRepository extends JpaRepository<Pagos, Long> {
+public interface PagosRepository extends JpaRepository<Pagos, Long>, PagosRepositoryCustom {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select p from Pagos p join fetch p.venta where p.externalReference = :reference")

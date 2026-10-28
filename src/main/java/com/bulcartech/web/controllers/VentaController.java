@@ -105,8 +105,13 @@ public class VentaController {
     }
 
     @PostMapping("/{id}/anular-confirmada")
-    public String cancelConfirmed(@PathVariable Long id, @ModelAttribute AnulacionConfirmadaForm form,
+    public String cancelConfirmed(@PathVariable Long id, @Valid @ModelAttribute AnulacionConfirmadaForm form,
+                                  BindingResult errors,
                                   RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/ventas";
+        }
         try {
             devoluciones.cancelConfirmed(id, form);
             redirect.addFlashAttribute("success", "Venta anulada; inventario y finanzas fueron revertidos");
@@ -117,8 +122,13 @@ public class VentaController {
     }
 
     @PostMapping("/{id}/emitir")
-    public String issue(@PathVariable Long id, @ModelAttribute EmisionVentaForm form,
+    public String issue(@PathVariable Long id, @Valid @ModelAttribute EmisionVentaForm form,
+                        BindingResult errors,
                         RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/ventas";
+        }
         try {
             service.issue(id, form);
             redirect.addFlashAttribute("success", "Venta emitida; stock y finanzas actualizados");
@@ -161,7 +171,7 @@ public class VentaController {
         model.addAttribute("vendedores", service.vendedores());
         model.addAttribute("productos", service.productosVendibles());
         model.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
-        model.addAttribute("activeModule", "sales");
+        model.addAttribute("activeModule", historial ? "sales_history" : "sales_recent");
         model.addAttribute("almacenId", almacenId);
         model.addAttribute("tipoVenta", tipoVenta);
         model.addAttribute("desde", desde);

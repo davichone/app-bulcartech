@@ -47,6 +47,7 @@ public class PersonaForm {
     private String departamento;
 
     @Size(max = 20)
+    @Pattern(regexp = "(?:|(?=.*\\d)[0-9+() -]{7,20})", message = "El teléfono solo admite números y los símbolos +, paréntesis, espacios o guiones")
     private String telefono;
 
     @Email(message = "Ingrese un correo válido")

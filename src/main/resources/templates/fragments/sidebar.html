@@ -322,10 +322,10 @@
     <a th:href="@{/dashboard}"
        class="sidebar-brand"
        aria-label="Ir al panel principal">
-        <!--        <img th:src="@{/img/logo_white.png}"-->
-        <!--             src="/img/logo-bulcar-tech.png"-->
-        <!--             alt="Bulcar Tech"-->
-        <!--             class="sidebar-logo">-->
+                <img th:src="@{/img/logo_white.png}"
+                     src="/img/logo-bulcar-tech.png"
+                     alt="Bulcar Tech"
+                     class="sidebar-logo">
     </a>
 
     <!-- Navegación -->
@@ -415,25 +415,53 @@
         </li>
 
         <li class="nav-item">
-            <a th:href="@{/compras}"
-               class="nav-link"
-               th:classappend="${activeModule == 'purchases'} ? 'active-item' : ''">
+            <a class="nav-link"
+               data-bs-toggle="collapse"
+               href="#purchasesCollapse"
+               role="button"
+               th:aria-expanded="${#strings.startsWith(activeModule, 'purchases')} ? 'true' : 'false'"
+               th:classappend="${#strings.startsWith(activeModule, 'purchases')} ? 'active-item' : ''">
                 <span class="nav-link-content">
                     <i class="bi bi-cart3 menu-icon"></i>
                     <span>Compras</span>
                 </span>
+                <i class="bi bi-chevron-down chevron-icon"></i>
             </a>
+            <div class="collapse" id="purchasesCollapse"
+                 th:classappend="${#strings.startsWith(activeModule, 'purchases')} ? 'show' : ''">
+                <div class="sub-menu">
+                    <a th:href="@{/compras(historial=true)}" class="sub-link"
+                       th:classappend="${activeModule == 'purchases_history'} ? 'active-sub' : ''">Historial</a>
+                    <a th:href="@{/compras/devoluciones}" class="sub-link"
+                       th:classappend="${activeModule == 'purchases_returns'} ? 'active-sub' : ''">Devoluciones</a>
+                </div>
+            </div>
         </li>
 
         <li class="nav-item">
-            <a th:href="@{/ventas}"
-               class="nav-link"
-               th:classappend="${activeModule == 'sales'} ? 'active-item' : ''">
+            <a class="nav-link"
+               data-bs-toggle="collapse"
+               href="#salesCollapse"
+               role="button"
+               th:aria-expanded="${#strings.startsWith(activeModule, 'sales')} ? 'true' : 'false'"
+               th:classappend="${#strings.startsWith(activeModule, 'sales')} ? 'active-item' : ''">
                 <span class="nav-link-content">
                     <i class="bi bi-receipt menu-icon"></i>
                     <span>Ventas</span>
                 </span>
+                <i class="bi bi-chevron-down chevron-icon"></i>
             </a>
+            <div class="collapse" id="salesCollapse"
+                 th:classappend="${#strings.startsWith(activeModule, 'sales')} ? 'show' : ''">
+                <div class="sub-menu">
+                    <a th:href="@{/ventas(historial=true)}" class="sub-link"
+                       th:classappend="${activeModule == 'sales_history'} ? 'active-sub' : ''">Historial</a>
+                    <a th:href="@{/ventas/devoluciones}" class="sub-link"
+                       th:classappend="${activeModule == 'sales_returns'} ? 'active-sub' : ''">Devoluciones</a>
+                    <a th:href="@{/ventas/pagos-pasarela}" class="sub-link"
+                       th:classappend="${activeModule == 'sales_gateway_payments'} ? 'active-sub' : ''">Pagos de pasarela</a>
+                </div>
+            </div>
         </li>
 
         <li class="sidebar-section-title mt-3">Administración</li>

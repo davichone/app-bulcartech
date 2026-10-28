@@ -76,8 +76,13 @@ public class GastoController {
     }
 
     @PostMapping("/{id}/confirmar")
-    public String confirm(@PathVariable Long id, @ModelAttribute ConfirmacionGastoForm form,
+    public String confirm(@PathVariable Long id, @Valid @ModelAttribute ConfirmacionGastoForm form,
+                          BindingResult errors,
                           RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/finanzas/gastos";
+        }
         return execute(() -> service.confirm(id, form), "Gasto confirmado", redirect);
     }
 

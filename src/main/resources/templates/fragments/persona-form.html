@@ -58,7 +58,8 @@
         </div>
         <div class="col-md-6">
             <label class="form-label">Teléfono</label>
-            <input class="form-control" th:field="*{telefono}" maxlength="20">
+            <input class="form-control" th:field="*{telefono}" maxlength="20" inputmode="tel"
+                   pattern="[0-9+() -]{0,20}" title="Use números y, si lo necesita, +, paréntesis o guiones">
         </div>
         <div class="col-md-6">
             <label class="form-label">Correo electrónico</label>

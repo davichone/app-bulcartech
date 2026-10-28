@@ -4,9 +4,11 @@ import com.bulcartech.web.dto.comercial.*;
 import com.bulcartech.web.services.comercial.DevolucionCompraService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -51,7 +53,11 @@ public class DevolucionCompraController {
     }
 
     @PostMapping("/guardar")
-    public String save(@ModelAttribute DevolucionCompraForm form, RedirectAttributes r) {
+    public String save(@Valid @ModelAttribute DevolucionCompraForm form, BindingResult errors, RedirectAttributes r) {
+        if (errors.hasErrors()) {
+            r.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/compras/devoluciones";
+        }
         try {
             service.create(form);
             r.addFlashAttribute("success", "Devolución de compra registrada correctamente");
@@ -67,6 +73,6 @@ public class DevolucionCompraController {
         m.addAttribute("devoluciones", d.devoluciones());
         m.addAttribute("detalles", d.detalles());
         m.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
-        m.addAttribute("activeModule", "purchases");
+        m.addAttribute("activeModule", "purchases_returns");
     }
 }
