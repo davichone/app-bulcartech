@@ -259,8 +259,8 @@
                 </div>
                 <div class="modal-footer">
                     <a th:if="${v.estado=='confirmada'}" class="btn btn-outline-primary"
-                       th:href="@{/ventas/{id}/boleta.pdf(id=${v.id})}">
-                        <i class="bi bi-file-earmark-pdf me-1"></i> Descargar boleta PDF
+                       th:href="@{/ventas/{id}/comprobante.pdf(id=${v.id})}">
+                        <i class="bi bi-file-earmark-pdf me-1"></i> Descargar <span th:text="${#strings.equalsIgnoreCase(v.tipoDocumento,'FACTURA') ? 'factura' : 'boleta'}">boleta</span> PDF
                     </a>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
                 </div>
@@ -413,10 +413,11 @@
                             </div>
                         </div>
                         <div class="row g-2 mt-1">
-                            <div class="col"><label class="form-label">Tipo documento</label><input class="form-control"
-                                                                                                    th:field="*{tipoDocumento}"
-                                                                                                    maxlength="20">
-                            </div>
+                            <div class="col"><label class="form-label">Tipo documento</label><select class="form-select"
+                                                                                                      th:field="*{tipoDocumento}" required>
+                                <option value="BOLETA">Boleta</option>
+                                <option value="FACTURA">Factura</option>
+                            </select></div>
                             <div class="col"><label class="form-label">Serie</label><input class="form-control"
                                                                                            th:field="*{serieDocumento}"
                                                                                            maxlength="10"></div>
@@ -518,10 +519,11 @@
                             </div>
                         </div>
                         <div class="row g-2 mt-1">
-                            <div class="col"><label class="form-label">Tipo documento</label><input class="form-control"
-                                                                                                    th:field="*{tipoDocumento}"
-                                                                                                    maxlength="20">
-                            </div>
+                            <div class="col"><label class="form-label">Tipo documento</label><select class="form-select"
+                                                                                                      th:field="*{tipoDocumento}" required>
+                                <option value="BOLETA">Boleta</option>
+                                <option value="FACTURA">Factura</option>
+                            </select></div>
                             <div class="col"><label class="form-label">Serie</label><input class="form-control"
                                                                                            th:field="*{serieDocumento}"
                                                                                            maxlength="10"></div>

@@ -25,8 +25,9 @@ public class VentaForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fecha = LocalDate.now();
 
-    @Size(max = 20)
-    private String tipoDocumento;
+    @NotBlank
+    @Pattern(regexp = "(?i)BOLETA|FACTURA", message = "Seleccione boleta o factura")
+    private String tipoDocumento = "BOLETA";
 
     @Size(max = 10)
     private String serieDocumento;

@@ -150,11 +150,11 @@ public class VentaController {
         return Map.of("disponible", service.stockDisponible(almacenId, productoId));
     }
 
-    @GetMapping(value = "/{id}/boleta.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    @GetMapping(value = {"/{id}/comprobante.pdf", "/{id}/boleta.pdf"}, produces = MediaType.APPLICATION_PDF_VALUE)
     @ResponseBody
-    public ResponseEntity<byte[]> descargarBoleta(@PathVariable Long id) throws IOException {
+    public ResponseEntity<byte[]> descargarComprobante(@PathVariable Long id) throws IOException {
         try {
-            byte[] pdf = service.generarBoletaPdf(id);
+            byte[] pdf = service.generarComprobantePdf(id);
             String filename = "comprobante-venta-" + id + ".pdf";
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_PDF)

@@ -37,11 +37,15 @@ public class BoletaPdfGenerator {
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public byte[] generar(DatosBoleta datos) throws IOException {
+        return generar(datos, "BOLETA DE VENTA");
+    }
+
+    byte[] generar(DatosBoleta datos, String tituloDocumento) throws IOException {
         try (PDDocument document = new PDDocument(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             document.getDocumentInformation().setTitle("Comprobante de venta " + safe(datos.codigoInterno()));
             document.getDocumentInformation().setAuthor("Bulcar Tech");
 
-            Page page = firstPage(document, datos, 1);
+            Page page = firstPage(document, datos, 1, tituloDocumento);
             drawTableHeader(page);
             for (Linea linea : datos.lineas()) {
                 String description = safe(linea.descripcion());
@@ -82,7 +86,7 @@ public class BoletaPdfGenerator {
         }
     }
 
-    private Page firstPage(PDDocument document, DatosBoleta datos, int number) throws IOException {
+    private Page firstPage(PDDocument document, DatosBoleta datos, int number, String tituloDocumento) throws IOException {
         Page page = newPage(document, number);
         drawLogo(document, page.stream);
 
@@ -99,7 +103,7 @@ public class BoletaPdfGenerator {
             drawText(page.stream, REGULAR, 8, 150, companyY, "Teléfono: " + safe(datos.empresaTelefono()));
         }
 
-        drawRight(page.stream, BOLD, 11, RIGHT, "COMPROBANTE DE VENTA", 786);
+        drawRight(page.stream, BOLD, 11, RIGHT, tituloDocumento, 786);
         drawRight(page.stream, REGULAR, 9, RIGHT, "Tipo: " + placeholder(datos.tipoDocumento()), 768);
         String documentNumber = joinDocument(datos.serie(), datos.numero());
         drawRight(page.stream, REGULAR, 9, RIGHT, "Nro.: " + documentNumber, 753);

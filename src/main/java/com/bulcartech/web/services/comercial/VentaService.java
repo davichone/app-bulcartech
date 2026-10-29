@@ -44,6 +44,7 @@ public class VentaService {
     private final PagosRepository pagos;
     private final StockAlmacenRepository stock;
     private final BoletaPdfGenerator boletaPdfGenerator;
+    private final FacturaPdfGenerator facturaPdfGenerator;
 
 
     @Transactional(readOnly = true)
@@ -74,7 +75,7 @@ public class VentaService {
     }
 
     @Transactional(readOnly = true)
-    public byte[] generarBoletaPdf(Long id) throws IOException {
+    public byte[] generarComprobantePdf(Long id) throws IOException {
         Venta venta = ventas.findForReceiptById(id)
                 .orElseThrow(() -> new NoSuchElementException("La venta no existe"));
         if (!"confirmada".equalsIgnoreCase(venta.getEstado())) {
@@ -106,6 +107,9 @@ public class VentaService {
                 personaCliente.getNombreMostrado(), personaCliente.getTipoDocumento(), personaCliente.getNumeroDocumento(),
                 firstNonBlank(personaCliente.getDireccion(), personaCliente.getDistrito()),
                 lineas, venta.getBaseSinIgv(), venta.getIgv(), venta.getTotal(), venta.getObservaciones());
+        if ("FACTURA".equalsIgnoreCase(venta.getTipoDocumento())) {
+            return facturaPdfGenerator.generar(datos);
+        }
         return boletaPdfGenerator.generar(datos);
     }
 
@@ -294,7 +298,7 @@ public class VentaService {
         venta.setVendedor(vendedor);
         venta.setFecha(form.getFecha());
         venta.setTipoVenta(saleType(selected));
-        venta.setTipoDocumento(clean(form.getTipoDocumento()));
+        venta.setTipoDocumento(form.getTipoDocumento().trim().toUpperCase(Locale.ROOT));
         venta.setSerieDocumento(clean(form.getSerieDocumento()));
         venta.setNumeroDocumento(clean(form.getNumeroDocumento()));
         venta.setFormaPago(form.getFormaPago());
