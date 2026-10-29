@@ -12,3 +12,4 @@ public interface AjusteDetalleRepository extends JpaRepository<AjusteDetalle, Lo
 }
 
 // xd
+// xdxd
