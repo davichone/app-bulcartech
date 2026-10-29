@@ -46,7 +46,8 @@ class StockMovementServiceTest {
         assertEquals("DOC-1", result.getDocumentoReferencia());
         assertEquals("compra", result.getOrigenTabla());
         verify(products).findByIdForUpdate(2L);
-        verify(user).requireCurrentUser();
+        verify(user).getCurrentUser();
+        assertNull(result.getUsuario());
     }
 
     @Test void exitCanConsumeTheExactStockWithoutGoingNegative() {

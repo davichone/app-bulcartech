@@ -5,9 +5,14 @@ import com.bulcartech.web.services.comercial.VentaService;
 import com.bulcartech.web.services.comercial.DevolucionVentaService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import com.bulcartech.web.services.pasarela.MercadoPagoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +20,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.*;
 import java.time.LocalDate;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
@@ -25,6 +32,7 @@ public class VentaController {
     private final VentaService service;
     private final FinanzasService finanzas;
     private final DevolucionVentaService devoluciones;
+    private final MercadoPagoService mercadoPago;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page,
@@ -103,8 +111,13 @@ public class VentaController {
     }
 
     @PostMapping("/{id}/anular-confirmada")
-    public String cancelConfirmed(@PathVariable Long id, @ModelAttribute AnulacionConfirmadaForm form,
+    public String cancelConfirmed(@PathVariable Long id, @Valid @ModelAttribute AnulacionConfirmadaForm form,
+                                  BindingResult errors,
                                   RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/ventas";
+        }
         try {
             devoluciones.cancelConfirmed(id, form);
             redirect.addFlashAttribute("success", "Venta anulada; inventario y finanzas fueron revertidos");
@@ -115,8 +128,13 @@ public class VentaController {
     }
 
     @PostMapping("/{id}/emitir")
-    public String issue(@PathVariable Long id, @ModelAttribute EmisionVentaForm form,
+    public String issue(@PathVariable Long id, @Valid @ModelAttribute EmisionVentaForm form,
+                        BindingResult errors,
                         RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/ventas";
+        }
         try {
             service.issue(id, form);
             redirect.addFlashAttribute("success", "Venta emitida; stock y finanzas actualizados");
@@ -124,6 +142,41 @@ public class VentaController {
             redirect.addFlashAttribute("error", ex.getMessage());
         }
         return "redirect:/ventas";
+    }
+
+    @GetMapping("/stock-disponible")
+    @ResponseBody
+    public Map<String, Object> stockDisponible(@RequestParam Long almacenId, @RequestParam Long productoId) {
+        return Map.of("disponible", service.stockDisponible(almacenId, productoId));
+    }
+
+    @GetMapping(value = {"/{id}/comprobante.pdf", "/{id}/boleta.pdf"}, produces = MediaType.APPLICATION_PDF_VALUE)
+    @ResponseBody
+    public ResponseEntity<byte[]> descargarComprobante(@PathVariable Long id) throws IOException {
+        try {
+            byte[] pdf = service.generarComprobantePdf(id);
+            String filename = "comprobante-venta-" + id + ".pdf";
+            return ResponseEntity.ok()
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            ContentDisposition.attachment().filename(filename, StandardCharsets.UTF_8).build().toString())
+                    .body(pdf);
+        } catch (NoSuchElementException exception) {
+            return ResponseEntity.notFound().build();
+        } catch (IllegalStateException exception) {
+            return ResponseEntity.status(409).build();
+        }
+    }
+
+    @PostMapping("/{id}/mercadopago/link")
+    public String generarLinkMercadoPago(@PathVariable Long id, @RequestParam Long cuentaFinancieraId,
+                                         RedirectAttributes redirect) {
+        try {
+            return "redirect:" + mercadoPago.generarLink(id, cuentaFinancieraId);
+        } catch (InventoryBusinessException | IllegalStateException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+            return "redirect:/ventas";
+        }
     }
 
     private void prepare(Model model, int page) {
@@ -135,12 +188,14 @@ public class VentaController {
         var data = service.list(page, almacenId, tipoVenta, desde, hasta);
         model.addAttribute("ventas", data.ventas());
         model.addAttribute("detalles", data.detalles());
+        model.addAttribute("pagos", data.pagos());
+        model.addAttribute("ventasConIntentoPago", data.ventasConIntentoPago());
         model.addAttribute("clientes", service.clientes());
         model.addAttribute("almacenes", service.almacenes());
         model.addAttribute("vendedores", service.vendedores());
         model.addAttribute("productos", service.productosVendibles());
         model.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
-        model.addAttribute("activeModule", "sales");
+        model.addAttribute("activeModule", historial ? "sales_history" : "sales_recent");
         model.addAttribute("almacenId", almacenId);
         model.addAttribute("tipoVenta", tipoVenta);
         model.addAttribute("desde", desde);

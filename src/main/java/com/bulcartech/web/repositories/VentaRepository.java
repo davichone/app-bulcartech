@@ -35,6 +35,13 @@ public interface VentaRepository extends JpaRepository<Venta, Long> {
     @Query("select v from Venta v where v.id = :id")
     Optional<Venta> findWithRelationsById(@Param("id") Long id);
 
+    @EntityGraph(attributePaths = {
+            "cliente", "cliente.persona", "almacen", "almacen.empresa",
+            "vendedor", "vendedor.persona", "usuario"
+    })
+    @Query("select v from Venta v where v.id = :id")
+    Optional<Venta> findForReceiptById(@Param("id") Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select v from Venta v where v.id = :id")
     Optional<Venta> findByIdForUpdate(@Param("id") Long id);

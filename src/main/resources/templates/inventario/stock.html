@@ -4,37 +4,76 @@
 <head>
     <title>Stock consolidado - Bulcar Tech</title>
     <style>
-        .stock-hero { background: linear-gradient(120deg,#17212b,#30495f); border-radius: 1.25rem; color: white; }
-        .summary-card { border: 0; border-radius: 1rem; box-shadow: 0 .25rem 1rem rgba(25,40,55,.07); }
-        .summary-icon { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: .8rem; font-size: 1.25rem; }
-        .product-card { border: 1px solid #e7ebee; border-radius: 1rem; transition: transform .15s ease,box-shadow .15s ease; height: 100%; }
-        .product-card:hover { transform: translateY(-2px); box-shadow: 0 .55rem 1.4rem rgba(31,45,61,.1); }
-        .product-code { font-size: .76rem; letter-spacing: .06em; color: #6c7b88; }
-        .stock-number { font-size: 2rem; line-height: 1; font-weight: 750; color: #182b3a; }
-        .warehouse-row + .warehouse-row { border-top: 1px solid #eef1f3; }
-        .warehouse-row { padding: .55rem 0; }
-        .filter-panel { margin-top: -1.4rem; position: relative; z-index: 2; }
+        .summary-card {
+            border: 0;
+            border-radius: 1rem;
+            box-shadow: 0 .25rem 1rem rgba(25, 40, 55, .07);
+        }
+
+        .summary-icon {
+            width: 2.75rem;
+            height: 2.75rem;
+            display: grid;
+            place-items: center;
+            border-radius: .8rem;
+            font-size: 1.25rem;
+        }
+
+        .product-card {
+            border: 1px solid #e7ebee;
+            border-radius: 1rem;
+            transition: transform .15s ease, box-shadow .15s ease;
+            height: 100%;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .55rem 1.4rem rgba(31, 45, 61, .1);
+        }
+
+        .product-code {
+            font-size: .76rem;
+            letter-spacing: .06em;
+            color: #6c7b88;
+        }
+
+        .stock-number {
+            font-size: 2rem;
+            line-height: 1;
+            font-weight: 750;
+            color: #182b3a;
+        }
+
+        .warehouse-row + .warehouse-row {
+            border-top: 1px solid #eef1f3;
+        }
+
+        .warehouse-row {
+            padding: .55rem 0;
+        }
+
+        .filter-panel {
+            position: relative;
+            z-index: 2;
+        }
     </style>
 </head>
 <body>
 <section layout:fragment="content">
-    <div class="stock-hero p-4 pb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <div class="text-white-50 small text-uppercase mb-1">Inventario</div>
-                <h2 class="fw-bold mb-1">Stock consolidado</h2>
-                <p class="text-white-50 mb-0">Existencias generales y disponibilidad por almacén</p>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-outline-light px-3" th:href="@{/inventario/stock/exportar.xlsx(search=${search})}"><i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel</a>
-                <a class="btn btn-light px-3" th:href="@{/inventario/productos}"><i class="bi bi-box-seam me-1"></i>Administrar productos</a>
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="text-muted small text-uppercase mb-1">Inventario</div>
+            <h2 class="fw-bold mb-1">Stock consolidado</h2>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-dark px-3" th:href="@{/inventario/stock/exportar.xlsx(search=${search})}"><i class="bi bi-file-earmark-excel me-1"></i>Exportar Excel</a>
+            <a class="btn btn-dark px-3" th:href="@{/inventario/productos}"><i class="bi bi-box-seam me-1"></i>Administrar productos</a>
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 filter-panel mx-3 mb-4">
+    <div class="card border-0 shadow-sm rounded-4 filter-panel mb-4">
         <div class="card-body p-3">
-            <div class="row g-3 align-items-end">
+            <div class="row g-3 justify-content-between">
                 <div class="col-lg-5">
                     <form method="get">
                         <label class="form-label small fw-semibold">Buscar producto</label>
@@ -60,8 +99,9 @@
     </div>
 
     <div class="d-flex justify-content-between align-items-end mb-3">
-        <div><h5 class="fw-bold mb-1">Existencias por producto</h5><div id="currentScope" class="small text-muted">Total disponible en todos los almacenes</div></div>
-        <span class="badge rounded-pill text-bg-light border px-3 py-2" th:text="${#lists.size(almacenes)+' almacenes activos'}"></span>
+        <div><h5 class="fw-bold mb-1">Existencias por producto</h5>
+            <div id="currentScope" class="small text-muted">Total disponible en todos los almacenes</div>
+        </div>
     </div>
 
     <div id="productGrid" class="row g-3">
@@ -89,8 +129,11 @@
         </div>
     </div>
 
-    <div th:if="${#lists.isEmpty(filas)}" class="card border-0 shadow-sm rounded-4"><div class="card-body text-center py-5"><i class="bi bi-inboxes fs-1 text-muted"></i><h5 class="mt-3">No se encontraron productos</h5><p class="text-muted mb-0">Intenta con otro nombre, código o categoría.</p></div></div>
-    <div class="alert alert-light border mt-4 mb-0 small text-secondary"><i class="bi bi-info-circle me-1"></i>El stock se actualiza automáticamente desde compras, producción, extracción, ventas, devoluciones y transferencias.</div>
+    <div th:if="${#lists.isEmpty(filas)}" class="card border-0 shadow-sm rounded-4">
+        <div class="card-body text-center py-5"><i class="bi bi-inboxes fs-1 text-muted"></i><h5 class="mt-3">No se
+            encontraron productos</h5>
+            <p class="text-muted mb-0">Intenta con otro nombre, código o categoría.</p></div>
+    </div>
 </section>
 <script layout:fragment="script">
 (() => {

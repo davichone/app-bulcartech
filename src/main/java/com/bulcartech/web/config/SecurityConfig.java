@@ -41,7 +41,9 @@ public class SecurityConfig {
                 // 3. Control de acceso y autorización basada en roles (RBAC)
                 .authorizeHttpRequests(auth -> auth
                         // Rutas estáticas y públicas
-                        .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**").permitAll()
+                        .requestMatchers("/", "/login", "/error", "/health", "/css/**", "/js/**", "/img/**",
+                                "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
+                                "/pagos/pendiente", "/pagos/error").permitAll()
 
                         // Módulos de alta sensibilidad restringidos por rol
                         .requestMatchers("/finanzas/**", "/gastos/**", "/caja-banco/**", "/cuentas-por-cobrar/**", "/cuentas-por-pagar/**")
@@ -62,6 +64,7 @@ public class SecurityConfig {
                 )
 
                 // 5. Configuración de Logout seguro
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/pagos/webhook"))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/login?logout")

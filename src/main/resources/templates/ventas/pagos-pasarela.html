@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<body>
+<section layout:fragment="content">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Pagos de pasarela</h3>
+            <p class="text-muted small mb-0">Historial de intentos y pagos recibidos por Mercado Pago</p>
+        </div>
+        <a class="btn btn-outline-dark" th:href="@{/ventas(historial=true)}">
+            <i class="bi bi-arrow-left me-1"></i>Volver a ventas
+        </a>
+    </div>
+
+    <form class="card card-body mb-3" method="get" th:action="@{/ventas/pagos-pasarela}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small" for="paymentSearch">Venta, ID de pago o referencia</label>
+                <input id="paymentSearch" name="texto" class="form-control" maxlength="100"
+                       placeholder="Buscar..." th:value="${texto}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="paymentStatus">Estado</label>
+                <select id="paymentStatus" name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option th:each="item : ${estados.entrySet()}" th:value="${item.key}"
+                            th:text="${item.value}" th:selected="${estado == item.key}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="paymentFrom">Desde</label>
+                <input id="paymentFrom" name="desde" type="date" class="form-control" th:value="${desde}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small" for="paymentUntil">Hasta</label>
+                <input id="paymentUntil" name="hasta" type="date" class="form-control" th:value="${hasta}">
+            </div>
+            <div class="col-md-auto d-flex gap-2">
+                <button class="btn btn-dark" type="submit"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                <a class="btn btn-outline-secondary" th:href="@{/ventas/pagos-pasarela}">Limpiar</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="text-muted small" th:text="|${pagos.totalElements} intento(s) encontrado(s)|"></span>
+        <span class="text-muted small" th:if="${pagos.totalPages > 0}"
+              th:text="|Página ${pagos.number + 1} de ${pagos.totalPages}|"></span>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Venta</th>
+                    <th>Pago / referencia</th>
+                    <th>Estado</th>
+                    <th>Medio</th>
+                    <th>Cuenta destino</th>
+                    <th class="text-end">Monto</th>
+                    <th>Aplicado</th>
+                    <th>Checkout</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pago : ${pagos.content}">
+                    <td class="text-nowrap">
+                        <div th:text="${#temporals.format(pago.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                        <small class="text-muted" th:if="${pago.updatedAt != null and pago.updatedAt != pago.createdAt}"
+                               th:text="|Actualizado ${#temporals.format(pago.updatedAt, 'dd/MM/yyyy HH:mm')}|"></small>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${pago.venta.codigo}"></div>
+                        <small class="text-muted" th:text="|Estado de venta: ${pago.venta.estado}|"></small>
+                    </td>
+                    <td>
+                        <div th:text="${pago.paymentId != null ? pago.paymentId : 'Sin ID de pago'}"></div>
+                        <small class="d-block text-muted font-monospace text-break"
+                               th:text="|Preferencia: ${pago.preferenceId ?: '—'}|"></small>
+                        <small class="d-block text-muted font-monospace text-break"
+                               th:text="${pago.externalReference}"></small>
+                    </td>
+                    <td>
+                        <span class="badge rounded-pill"
+                              th:classappend="${pago.statusMp == 'approved' ? 'text-bg-success' : ((pago.statusMp == 'pending' or pago.statusMp == 'in_process' or pago.statusMp == 'creando') ? 'text-bg-warning' : ((pago.statusMp == 'error' or pago.statusMp == 'rejected' or pago.statusMp == 'cancelled') ? 'text-bg-danger' : 'text-bg-secondary'))}"
+                              th:text="${estados[pago.statusMp] ?: pago.statusMp}"></span>
+                        <div class="small text-warning mt-1"
+                             th:if="${pago.statusMp == 'approved' and !pago.aplicado}">Requiere revisión</div>
+                    </td>
+                    <td th:text="${pago.medioDePago ?: '—'}"></td>
+                    <td th:text="${pago.cuentaFinanciera.nombre}"></td>
+                    <td class="text-end text-nowrap fw-semibold"
+                        th:text="|${pago.moneda} ${#numbers.formatDecimal(pago.monto, 1, 'COMMA', 2, 'POINT')}|"></td>
+                    <td>
+                        <span class="badge" th:classappend="${pago.aplicado ? 'text-bg-success' : 'text-bg-light text-dark'}"
+                              th:text="${pago.aplicado ? 'Sí' : 'No'}"></span>
+                    </td>
+                    <td>
+                        <a th:if="${pago.initPoint != null}" th:href="${pago.initPoint}" target="_blank" rel="noopener"
+                           class="btn btn-sm btn-outline-primary" aria-label="Abrir checkout">
+                            <i class="bi bi-box-arrow-up-right"></i>
+                        </a>
+                        <span th:if="${pago.initPoint == null}" class="text-muted">—</span>
+                    </td>
+                </tr>
+                <tr th:if="${pagos.empty}">
+                    <td colspan="9" class="text-center text-muted py-5">No hay pagos que coincidan con estos filtros.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="mt-3" th:if="${pagos.totalPages > 1}" aria-label="Paginación de pagos">
+        <ul class="pagination pagination-sm justify-content-end">
+            <li class="page-item" th:classappend="${pagos.first ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/ventas/pagos-pasarela(page=${pagos.number - 1},estado=${estado},texto=${texto},desde=${desde},hasta=${hasta})}">Anterior</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link"
+                th:text="|${pagos.number + 1} / ${pagos.totalPages}|">1 / 1</span></li>
+            <li class="page-item" th:classappend="${pagos.last ? 'disabled' : ''}">
+                <a class="page-link" th:href="@{/ventas/pagos-pasarela(page=${pagos.number + 1},estado=${estado},texto=${texto},desde=${desde},hasta=${hasta})}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+</section>
+</body>
+</html>

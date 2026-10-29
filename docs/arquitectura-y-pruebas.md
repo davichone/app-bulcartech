@@ -85,3 +85,25 @@ Referencias oficiales consultadas para las dependencias:
 [Guava](https://github.com/google/guava/releases),
 [Apache POI](https://poi.apache.org/download.cgi) y
 [Apache Commons Lang](https://commons.apache.org/lang/download_lang.cgi).
+
+## Integracion de rama-academico en rama-bryan
+
+Se incorpora `origin/rama-academico` en el commit de origen `8747253`, sin
+modificar esa referencia ni `main`. Se conservan los cambios anteriores de
+arquitectura, Excel, logging, seguridad y pruebas. La vista de stock pasa a
+`inventario/stock`, siguiendo la reorganizacion de la rama academica.
+
+Se incluyen sus modulos de Mercado Pago, comprobantes PDF y consulta DNI/RUC.
+Las rutas publicas de retorno, webhook y salud se combinan con las restricciones
+de acceso existentes. Solo el webhook se excluye de la validacion CSRF y conserva
+la comprobacion de firma. El login mantiene la alerta de bloqueo.
+
+La integracion conserva el rechazo de salidas que dejan stock negativo, aunque
+la rama de origen lo habia eliminado. Se admite usuario ausente en movimientos
+para permitir la confirmacion automatica de pagos por webhook.
+
+La suite integrada pasa 26 pruebas. Las nuevas comprobaciones cubren salud
+publica, retorno de pagos, rechazo de webhook sin firma y renderizado del
+historial de pagos con el repositorio real sobre H2. No se efectuaron pagos ni
+consultas reales a servicios de identidad. Su operacion requiere las variables
+de entorno y el esquema PostgreSQL correspondientes, incluida `comercial.pagos`.

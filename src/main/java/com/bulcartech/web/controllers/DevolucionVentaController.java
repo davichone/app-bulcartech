@@ -4,9 +4,11 @@ import com.bulcartech.web.dto.comercial.*;
 import com.bulcartech.web.services.comercial.DevolucionVentaService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -51,7 +53,11 @@ public class DevolucionVentaController {
     }
 
     @PostMapping("/guardar")
-    public String save(@ModelAttribute DevolucionVentaForm form, RedirectAttributes r) {
+    public String save(@Valid @ModelAttribute DevolucionVentaForm form, BindingResult errors, RedirectAttributes r) {
+        if (errors.hasErrors()) {
+            r.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/ventas/devoluciones";
+        }
         try {
             service.create(form);
             r.addFlashAttribute("success", "Devolución registrada correctamente");
@@ -66,6 +72,6 @@ public class DevolucionVentaController {
         m.addAttribute("devoluciones", d.devoluciones());
         m.addAttribute("detalles", d.detalles());
         m.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
-        m.addAttribute("activeModule", "sales");
+        m.addAttribute("activeModule", "sales_returns");
     }
 }

@@ -50,7 +50,12 @@ public class CompraController {
     }
 
     @PostMapping("/{id}/recibir")
-    public String receive(@PathVariable Long id, @ModelAttribute RecepcionCompraForm f, RedirectAttributes r) {
+    public String receive(@PathVariable Long id, @Valid @ModelAttribute RecepcionCompraForm f,
+                          BindingResult errors, RedirectAttributes r) {
+        if (errors.hasErrors()) {
+            r.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/compras";
+        }
         try {
             service.receive(id, f);
             r.addFlashAttribute("success", "Compra recibida, inventario y finanzas actualizados");
@@ -72,7 +77,12 @@ public class CompraController {
     }
 
     @PostMapping("/{id}/anular-recibida")
-    public String cancelReceived(@PathVariable Long id, @ModelAttribute AnulacionConfirmadaForm f, RedirectAttributes r) {
+    public String cancelReceived(@PathVariable Long id, @Valid @ModelAttribute AnulacionConfirmadaForm f,
+                                 BindingResult errors, RedirectAttributes r) {
+        if (errors.hasErrors()) {
+            r.addFlashAttribute("error", errors.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/compras";
+        }
         try {
             devoluciones.cancelReceived(id, f);
             r.addFlashAttribute("success", "Compra anulada; inventario y finanzas fueron revertidos");
@@ -95,7 +105,7 @@ public class CompraController {
         m.addAttribute("compradores", service.compradores());
         m.addAttribute("productos", service.productos());
         m.addAttribute("cuentasFinancieras", finanzas.cuentasActivas());
-        m.addAttribute("activeModule", "purchases");
+        m.addAttribute("activeModule", historial ? "purchases_history" : "purchases_recent");
         m.addAttribute("almacenId", almacenId);
         m.addAttribute("tipoProducto", tipoProducto);
         m.addAttribute("desde", desde);

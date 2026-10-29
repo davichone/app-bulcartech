@@ -104,8 +104,9 @@
          aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <form th:action="@{/clientes/guardar}" th:object="${form}" method="post">
-                    <div class="modal-header bg-light px-4 py-3">
+                <form th:action="@{/clientes/guardar}" th:object="${form}" method="post"
+                      class="d-flex flex-column flex-grow-1 overflow-hidden" style="min-height: 0;">
+                    <div class="modal-header bg-light px-3 px-md-4 py-2 py-md-3 flex-shrink-0">
                         <div>
                             <h5 class="modal-title fw-bold text-dark mb-0" id="createClientModalLabel"
                                 th:text="${form.clienteId == null ? 'Nuevo cliente' : 'Editar cliente'}">Cliente</h5>
@@ -113,7 +114,7 @@
                         </div>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
-                    <div class="modal-body p-4">
+                    <div class="modal-body p-3 p-md-4 overflow-auto" style="min-height: 0;">
                         <input type="hidden" th:field="*{clienteId}">
 
                         <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3"
@@ -134,7 +135,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="modal-footer bg-light px-4 py-3 border-0">
+                    <div class="modal-footer bg-light px-3 px-md-4 py-2 py-md-3 border-0 flex-shrink-0">
                         <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
                             Cancelar
                         </button>
@@ -149,17 +150,86 @@
 </section>
 <script layout:fragment="script" th:inline="javascript">
     const typeSelect = document.getElementById('tipoPersona');
+    const documentTypeSelect = document.getElementById('tipoDocumento');
+    const documentNumberInput = document.getElementById('numeroDocumento');
+    const lookupButton = document.getElementById('buscarDocumento');
+    const lookupMessage = document.getElementById('documentLookupMessage');
+
+    function updateDocumentOptions(clearIncompatible = false) {
+        if (!typeSelect || !documentTypeSelect) return;
+        const company = typeSelect.value === 'JURIDICA';
+        const previousValue = documentTypeSelect.value;
+        documentTypeSelect.querySelectorAll('option').forEach(option => {
+            if (!option.value) return;
+            option.disabled = company ? option.value !== 'RUC' : option.value === 'RUC';
+            option.hidden = option.disabled;
+        });
+        const allowed = company ? ['RUC'] : ['DNI', 'CE'];
+        if (clearIncompatible && previousValue && !allowed.includes(previousValue)) {
+            documentTypeSelect.value = '';
+            if (documentNumberInput) documentNumberInput.value = '';
+        }
+        updateLookupAvailability();
+    }
+
+    function updateLookupAvailability() {
+        if (!documentTypeSelect || !lookupButton) return;
+        lookupButton.classList.remove('d-none');
+        const lookupType = documentTypeSelect.value === 'DNI' || documentTypeSelect.value === 'RUC';
+        lookupButton.disabled = !lookupType;
+        lookupButton.title = lookupType ? 'Buscar nombre en Factiliza' : 'La consulta está disponible para DNI y RUC';
+    }
 
     function togglePersonType() {
         if (!typeSelect) return;
         const company = typeSelect.value === 'JURIDICA';
         document.querySelectorAll('.company-field').forEach(e => e.style.display = company ? '' : 'none');
         document.querySelectorAll('.natural-field').forEach(e => e.style.display = company ? 'none' : '');
+        updateDocumentOptions(true);
     }
 
     if (typeSelect) {
         typeSelect.addEventListener('change', togglePersonType);
         togglePersonType();
+    }
+    if (documentTypeSelect) {
+        documentTypeSelect.addEventListener('change', updateLookupAvailability);
+        updateDocumentOptions(false);
+    }
+    if (lookupButton) {
+        lookupButton.addEventListener('click', async () => {
+            const tipo = documentTypeSelect.value;
+            const numero = documentNumberInput.value.trim();
+            const expectedLength = tipo === 'DNI' ? 8 : 11;
+            if (!['DNI', 'RUC'].includes(tipo)) return;
+            if (!new RegExp(`^\\d{${expectedLength}}$`).test(numero)) {
+                lookupMessage.textContent = `Ingrese un ${tipo} válido de ${expectedLength} dígitos.`;
+                lookupMessage.className = 'form-text text-danger';
+                return;
+            }
+            lookupButton.disabled = true;
+            lookupMessage.textContent = 'Consultando Factiliza…';
+            lookupMessage.className = 'form-text text-muted';
+            try {
+                const query = new URLSearchParams({tipo, numero});
+                const response = await fetch(`/clientes/consultar-documento?${query}`, {
+                    headers: {'Accept': 'application/json'}
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.mensaje || 'No se pudo consultar el documento.');
+                const target = document.getElementById(tipo === 'DNI' ? 'nombreCompleto' : 'razonSocial');
+                if (!target) throw new Error('No se encontró el campo de nombre.');
+                target.value = result.nombre;
+                target.dispatchEvent(new Event('input', {bubbles: true}));
+                lookupMessage.textContent = 'Nombre completado. Revíselo antes de guardar.';
+                lookupMessage.className = 'form-text text-success';
+            } catch (error) {
+                lookupMessage.textContent = error.message || 'Error al consultar el documento.';
+                lookupMessage.className = 'form-text text-danger';
+            } finally {
+                updateLookupAvailability();
+            }
+        });
     }
     if (/*[[${openCreateModal == true}]]*/ false) {
         bootstrap.Modal.getOrCreateInstance(document.getElementById('createClientModal')).show();

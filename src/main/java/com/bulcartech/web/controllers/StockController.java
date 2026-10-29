@@ -18,6 +18,6 @@ public class StockController {
         model.addAttribute("filas", stockService.consolidatedStock(search));
         model.addAttribute("search", search);
         model.addAttribute("activeModule", "inventory_stock");
-        return "inventory/stock";
+        return "inventario/stock";
     }
 }

@@ -43,7 +43,9 @@ public class ProduccionService {
 
     @Transactional(readOnly = true)
     public Data list(int page, Long productoId, LocalDate desde, LocalDate hasta) {
-        Page<RegistroProduccion> rs = registros.buscar(productoId, desde, hasta, PageRequest.of(Math.max(page, 0), 30, Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id"))));
+        LocalDate queryFrom = desde == null ? LocalDate.of(1, 1, 1) : desde;
+        LocalDate queryTo = hasta == null ? LocalDate.of(9999, 12, 31) : hasta;
+        Page<RegistroProduccion> rs = registros.buscar(productoId, queryFrom, queryTo, PageRequest.of(Math.max(page, 0), 30, Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id"))));
 
         List<Long> ids = rs.getContent().stream().map(RegistroProduccion::getId).toList();
 

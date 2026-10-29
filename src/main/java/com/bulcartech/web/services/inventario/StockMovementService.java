@@ -68,7 +68,7 @@ public class StockMovementService {
         kardex.setDocumentoReferencia(clean(command.documentoReferencia(), 50));
         kardex.setOrigenTabla(clean(command.origenTabla(), 50));
         kardex.setOrigenId(command.origenId());
-        kardex.setUsuario(currentUserService.requireCurrentUser());
+        kardex.setUsuario(currentUserService.getCurrentUser().orElse(null));
         kardex.setObservaciones(clean(command.observaciones(), null));
         return kardexRepository.save(kardex);
     }

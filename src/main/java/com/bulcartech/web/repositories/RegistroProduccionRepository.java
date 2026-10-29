@@ -12,7 +12,7 @@ public interface RegistroProduccionRepository extends JpaRepository<RegistroProd
 
     @EntityGraph(attributePaths = {"almacen", "responsable", "responsable.persona", "usuario"})
     @Query("""
-            select r from RegistroProduccion r where (:productoId is null or exists(select d.id from ProduccionDetalle d where d.registro=r and d.producto.id=:productoId)) and (:desde is null or r.fecha>=:desde) and (:hasta is null or r.fecha<=:hasta)""")
+            select r from RegistroProduccion r where (:productoId is null or exists(select d.id from ProduccionDetalle d where d.registro=r and d.producto.id=:productoId)) and r.fecha>=:desde and r.fecha<=:hasta""")
     Page<RegistroProduccion> buscar(@Param("productoId") Long productoId, @Param("desde") LocalDate desde, @Param("hasta") LocalDate hasta, Pageable pageable);
 
     @Query("""

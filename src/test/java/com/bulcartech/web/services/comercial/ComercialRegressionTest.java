@@ -29,7 +29,8 @@ class ComercialRegressionTest {
     private final FinanzasService finance = mock(FinanzasService.class);
     private final VentaService saleService = new VentaService(sales, saleItems, mock(ClienteRepository.class),
             mock(AlmacenRepository.class), mock(EmpleadoRepository.class), mock(ProductoRepository.class),
-            mock(CurrentUserService.class), movements, finance);
+            mock(CurrentUserService.class), movements, finance, mock(PagosRepository.class),
+            mock(StockAlmacenRepository.class), mock(BoletaPdfGenerator.class), mock(FacturaPdfGenerator.class));
     private final CompraService purchaseService = new CompraService(purchases, purchaseItems, mock(ProveedorRepository.class),
             mock(AlmacenRepository.class), mock(EmpleadoRepository.class), mock(ProductoRepository.class),
             movements, mock(CurrentUserService.class), finance);

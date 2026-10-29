@@ -53,7 +53,7 @@
 <div layout:fragment="content">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h3 class="mb-1">Resumen gerencial mensual</h3>
+            <h3 class="mb-1">Resumen mensual</h3>
             <p class="text-muted mb-0 text-capitalize" th:text="|Resultados de ${nombreMes} de ${anio}|">Periodo</p>
         </div>
         <form class="card border-0 shadow-sm p-2" method="get" th:action="@{/dashboard}">
@@ -286,12 +286,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="alert alert-light border mt-4 mb-0 small text-muted">
-        <i class="bi bi-info-circle me-1"></i>Las ventas representan operaciones confirmadas menos devoluciones. El
-        flujo de caja muestra únicamente dinero ingresado o retirado. Los saldos por cobrar, pagar y disponibles
-        corresponden a la situación actual.
     </div>
 </div>
 </body>

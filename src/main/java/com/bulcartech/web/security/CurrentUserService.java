@@ -37,6 +37,10 @@ public class CurrentUserService {
         return userRepository.getReferenceById(id);
     }
 
+    public Optional<User> getCurrentUser() {
+        return getCurrentUserId().map(userRepository::getReferenceById);
+    }
+
     public Optional<AuthenticatedUser> getPrincipal() {
         Authentication authentication = currentAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof AuthenticatedUser principal) {
