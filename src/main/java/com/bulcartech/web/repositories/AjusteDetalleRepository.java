@@ -10,3 +10,6 @@ public interface AjusteDetalleRepository extends JpaRepository<AjusteDetalle, Lo
     @EntityGraph(attributePaths = {"producto", "producto.unidadMedida"})
     List<AjusteDetalle> findAllByAjusteIdIn(Collection<Long> ids);
 }
+
+// xd
+// xdxd
