@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Usuarios y roles - Bulcar Tech</title></head>
+<body><section layout:fragment="content">
+    <div class="mb-4"><h3 class="fw-bold mb-1">Usuarios y roles</h3>
+        <p class="text-secondary mb-0">Asigna a cada usuario el acceso correspondiente a sus funciones.</p></div>
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+    <div class="card border-0 shadow-sm"><div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-4">Usuario</th><th>Estado</th><th>Rol actual</th><th>Asignar rol</th></tr></thead>
+            <tbody><tr th:each="usuario : ${usuarios}">
+                <td class="ps-4 fw-semibold" th:text="${usuario.username}"></td>
+                <td><span class="badge" th:classappend="${usuario.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${usuario.active} ? 'Activo' : 'Inactivo'"></span></td>
+                <td th:text="${usuario.roleName}"></td>
+                <td>
+                    <form th:if="${usuario.editable}" th:action="@{/administracion/usuarios/{id}/rol(id=${usuario.id})}" method="post" class="d-flex flex-wrap gap-2 py-2">
+                        <label class="visually-hidden" th:for="${'role-'+usuario.id}" th:text="${'Rol de '+usuario.username}"></label>
+                        <select class="form-select form-select-sm" name="roleId" required th:id="${'role-'+usuario.id}" style="max-width:260px">
+                            <option value="">Seleccione un rol</option>
+                            <option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == usuario.roleId}"></option>
+                        </select>
+                        <button class="btn btn-primary btn-sm">Guardar rol</button>
+                    </form>
+                    <span th:unless="${usuario.editable}" class="small text-secondary">Acceso reservado al desarrollador</span>
+                </td>
+            </tr><tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="4" class="text-center py-4">No hay usuarios registrados.</td></tr></tbody>
+        </table>
+    </div></div>
+    <p class="small text-secondary mt-3">Cambiar un rol no cambia la contraseña ni el estado del usuario. Las sesiones del usuario se cerrarán al aplicar un cambio.</p>
+</section></body></html>

@@ -1,7 +1,7 @@
 package com.bulcartech.web.dto.inventario;
 
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import jakarta.validation.Valid;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +11,7 @@ import java.util.*;
 @Setter
 public class AjusteForm {
     @NotNull
+    @Positive(message = "Seleccione un registro válido")
     private Long almacenId;
     @NotBlank
     @Size(max = 100)
@@ -19,6 +20,7 @@ public class AjusteForm {
     private String observaciones;
     @Valid
     @Size(min = 1)
-    private List<AjusteItemForm> detalles = new ArrayList<>(List.of(new AjusteItemForm()));
+    @NotEmpty(message = "Agregue al menos un detalle")
+    private List<@NotNull(message = "El detalle no puede estar vacío") AjusteItemForm> detalles = new ArrayList<>(List.of(new AjusteItemForm()));
 
 }

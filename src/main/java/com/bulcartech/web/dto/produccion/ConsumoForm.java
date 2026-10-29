@@ -10,9 +10,11 @@ import java.math.BigDecimal;
 @Setter
 public class ConsumoForm {
     @NotNull
+    @Positive(message = "Seleccione un registro válido")
     private Long productoId;
     @NotNull
-    @DecimalMin("0.0001")
+    @DecimalMin("0.001")
+    @Digits(integer = 10, fraction = 3, message = "El consumo admite hasta 10 enteros y 3 decimales")
     private BigDecimal cantidad;
 
 }

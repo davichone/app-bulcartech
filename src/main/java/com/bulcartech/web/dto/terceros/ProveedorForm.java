@@ -1,7 +1,6 @@
 package com.bulcartech.web.dto.terceros;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +8,7 @@ import lombok.Setter;
 @Setter
 public class ProveedorForm extends PersonaForm {
 
+    @Positive(message = "Seleccione un registro válido")
     private Long proveedorId;
     @NotBlank(message = "La categoría es obligatoria")
     @Size(max = 50)

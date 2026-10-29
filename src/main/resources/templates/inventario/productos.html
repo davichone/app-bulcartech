@@ -116,8 +116,8 @@
                     </div>
                     <div class="modal-body p-4">
                         <input type="hidden" th:field="*{id}">
-                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small"
-                             th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                        <div th:if="${#fields.hasErrors()}" class="alert alert-danger py-2 small"
+                             th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
                         <div class="row g-3">
                             <div class="col-md-4"><label class="form-label">Código</label><input class="form-control"
                                                                                                  th:field="*{codigo}"

@@ -3,14 +3,14 @@
 
     <style>
         /* =====================================================
-           SIDEBAR PRINCIPAL (BLANCO, NEGRO Y SMOKE)
+           SIDEBAR PRINCIPAL
         ===================================================== */
         .sidebar-modern {
-            --sidebar-bg: #ffffff;
-            --sidebar-text: #111111;
-            --sidebar-text-hover: #000000;
-            --sidebar-accent: #000000;
-            --sidebar-border: rgba(0, 0, 0, 0.08);
+            --sidebar-bg: #111827;
+            --sidebar-text: #e1dfdf;
+            --sidebar-text-hover: #f8fafc;
+            --sidebar-accent: #3b82f6;
+            --sidebar-border: rgba(148, 163, 184, 0.12);
 
             width: 220px;
             min-width: 220px;
@@ -21,12 +21,14 @@
             overflow-y: auto;
             overflow-x: hidden;
             color: var(--sidebar-text);
-            background-color: #ffffff;
+            background-color: #0b2949;
+            /*radial-gradient(circle at top left, rgba(59, 130, 246, 0.11), transparent 28%),*/
+            /*var(--sidebar-bg);*/
             border-right: 1px solid var(--sidebar-border);
-            box-shadow: 6px 0 20px rgba(0, 0, 0, 0.04);
+            box-shadow: 8px 0 24px rgba(15, 23, 42, 0.08);
             z-index: 1000;
             scrollbar-width: thin;
-            scrollbar-color: #d1d5db transparent;
+            scrollbar-color: #334155 transparent;
         }
 
         .sidebar-modern::-webkit-scrollbar {
@@ -38,7 +40,7 @@
         }
 
         .sidebar-modern::-webkit-scrollbar-thumb {
-            background-color: #e5e7eb;
+            background-color: #334155;
             border-radius: 10px;
         }
 
@@ -60,7 +62,7 @@
         }
 
         .sidebar-brand:hover {
-            background-color: #f3f4f6;
+            background-color: rgba(255, 255, 255, 0.035);
         }
 
         .sidebar-logo {
@@ -74,7 +76,7 @@
         }
 
         .sidebar-brand:hover .sidebar-logo {
-            opacity: 0.85;
+            opacity: 0.92;
             transform: translateY(-1px);
         }
 
@@ -83,7 +85,7 @@
         ===================================================== */
         .sidebar-section-title {
             margin: 7px 10px 6px;
-            color: #6b7280;
+            color: #526179;
             font-size: 0.65rem;
             font-weight: 700;
             letter-spacing: 0.09em;
@@ -122,12 +124,12 @@
 
         .sidebar-modern .nav-link:hover {
             color: var(--sidebar-text-hover);
-            background-color: #f3f4f6;
-            border-color: #e5e7eb;
+            background-color: rgba(255, 255, 255, 0.055);
+            border-color: rgba(255, 255, 255, 0.035);
         }
 
         .sidebar-modern .nav-link:focus-visible {
-            outline: 2px solid #000000;
+            outline: 2px solid rgba(96, 165, 250, 0.8);
             outline-offset: 2px;
         }
 
@@ -144,42 +146,53 @@
             justify-content: center;
             width: 21px;
             min-width: 21px;
-            color: #4b5563;
+            color: #718096;
             font-size: 1rem;
             transition: color 0.18s ease;
         }
 
         .sidebar-modern .nav-link:hover .menu-icon {
-            color: #000000;
+            color: #cbd5e1;
         }
 
         /* =====================================================
-           OPCIÓN PRINCIPAL ACTIVA (ESTILO SMOKE)
+           OPCIÓN PRINCIPAL ACTIVA
         ===================================================== */
         .sidebar-modern .nav-link.active-item {
-            color: #000000;
-            background-color: #e5e7eb; /* Fondo smoke más marcado para el activo */
-            border-color: #d1d5db;
-            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(59, 130, 246, 0.10));
+            border-color: rgba(96, 165, 250, 0.17);
+            box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.03);
         }
 
+        .sidebar-modern .nav-link.active-item::before {
+            content: "";
+            position: absolute;
+            top: 10px;
+            bottom: 10px;
+            left: -1px;
+            width: 3px;
+            background-color: #60a5fa;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 0 10px rgba(96, 165, 250, 0.65);
+        }
 
         .sidebar-modern .nav-link.active-item .menu-icon {
-            color: #000000;
+            color: #60a5fa;
         }
 
         /* =====================================================
            FLECHAS Y SUBMENÚS
         ===================================================== */
         .sidebar-modern .chevron-icon {
-            color: #9ca3af;
+            color: #64748b;
             font-size: 0.67rem;
             transition: transform 0.22s ease, color 0.18s ease;
         }
 
         .sidebar-modern .nav-link:hover .chevron-icon,
         .sidebar-modern .active-item .chevron-icon {
-            color: #000000;
+            color: #cbd5e1;
         }
 
         .sidebar-modern .nav-link[aria-expanded="true"] .chevron-icon {
@@ -199,7 +212,7 @@
             bottom: 3px;
             left: 0;
             width: 1px;
-            background-color: #e5e7eb;
+            background-color: rgba(148, 163, 184, 0.17);
         }
 
         .sidebar-modern .sub-link {
@@ -209,7 +222,7 @@
             min-height: 34px;
             margin: 1px 0;
             padding: 7px 10px;
-            color: #4b5563;
+            color: #7f8ea3;
             border-radius: 7px;
             font-size: 0.78rem;
             font-weight: 500;
@@ -219,14 +232,14 @@
         }
 
         .sidebar-modern .sub-link:hover {
-            color: #000000;
-            background-color: #f3f4f6;
+            color: #e2e8f0;
+            background-color: rgba(255, 255, 255, 0.045);
         }
 
         .sidebar-modern .sub-link.active-sub {
-            color: #000000;
-            background-color: #e5e7eb;
-            font-weight: 700;
+            color: #93c5fd;
+            background-color: rgba(59, 130, 246, 0.10);
+            font-weight: 600;
         }
 
         .sidebar-modern .sub-link.active-sub::before {
@@ -235,8 +248,9 @@
             left: -20px;
             width: 5px;
             height: 5px;
-            background-color: #000000;
+            background-color: #60a5fa;
             border-radius: 50%;
+            box-shadow: 0 0 7px rgba(96, 165, 250, 0.65);
         }
 
         /* =====================================================
@@ -249,23 +263,23 @@
         }
 
         .sidebar-modern .logout-button {
-            color: #374151;
+            color: #f87171;
             background-color: transparent;
             border: 1px solid transparent;
         }
 
         .sidebar-modern .logout-button .menu-icon {
-            color: #4b5563;
+            color: #f87171;
         }
 
         .sidebar-modern .logout-button:hover {
-            color: #000000;
-            background-color: #f3f4f6;
-            border-color: #e5e7eb;
+            color: #fecaca;
+            background-color: rgba(239, 68, 68, 0.09);
+            border-color: rgba(239, 68, 68, 0.10);
         }
 
         .sidebar-modern .logout-button:hover .menu-icon {
-            color: #000000;
+            color: #fca5a5;
         }
 
         /* =====================================================
@@ -305,7 +319,7 @@
     </style>
 
     <!-- Logo de la empresa -->
-    <a th:href="@{/dashboard}"
+    <a th:href="${access.homeUrl}"
        class="sidebar-brand"
        aria-label="Ir al panel principal">
         <img th:src="@{/img/logo_white.png}"
@@ -316,9 +330,9 @@
 
     <!-- Navegación -->
     <ul class="nav flex-column mb-auto">
-        <li class="sidebar-section-title">General</li>
+        <li class="sidebar-section-title" th:if="${access.can('DASHBOARD_VIEW')}">General</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('DASHBOARD_VIEW')}">
             <a th:href="@{/dashboard}"
                class="nav-link"
                th:classappend="${activeModule == 'dashboard'} ? 'active-item' : ''">
@@ -329,9 +343,9 @@
             </a>
         </li>
 
-        <li class="sidebar-section-title mt-3">Operaciones</li>
+        <li class="sidebar-section-title mt-3" th:if="${access.can('STOCK_VIEW')}">Operaciones</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('STOCK_VIEW')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#inventoryCollapse"
@@ -351,34 +365,34 @@
                 <div class="sub-menu">
                     <a th:href="@{/inventario/stock}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'inventory_stock'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'inventory_stock'} ? 'active-sub' : ''" th:if="${access.can('STOCK_VIEW')}">
                         Stock consolidado
                     </a>
                     <a th:href="@{/inventario/productos}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'inventory_products'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'inventory_products'} ? 'active-sub' : ''" th:if="${access.can('INVENTORY_MANAGE')}">
                         Productos
                     </a>
                     <a th:href="@{/inventario/transferencias}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'inventory_transfers'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'inventory_transfers'} ? 'active-sub' : ''" th:if="${access.can('INVENTORY_MANAGE')}">
                         Transferencias
                     </a>
                     <a th:href="@{/inventario/ajustes}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'inventory_adjustments'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'inventory_adjustments'} ? 'active-sub' : ''" th:if="${access.can('INVENTORY_MANAGE')}">
                         Ajustes de inventario
                     </a>
                     <a th:href="@{/inventario/kardex}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'inventory_kardex'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'inventory_kardex'} ? 'active-sub' : ''" th:if="${access.can('KARDEX_VIEW')}">
                         Kardex
                     </a>
                 </div>
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('EXTRACTION_VIEW')}">
             <a th:href="@{/extraccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'extraction_records'} ? 'active-item' : ''">
@@ -389,7 +403,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('PRODUCTION_VIEW')}">
             <a th:href="@{/produccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'production_records'} ? 'active-item' : ''">
@@ -400,7 +414,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('PURCHASES_VIEW')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#purchasesCollapse"
@@ -424,7 +438,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('SALES_VIEW')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#salesCollapse"
@@ -443,16 +457,16 @@
                     <a th:href="@{/ventas(historial=true)}" class="sub-link"
                        th:classappend="${activeModule == 'sales_history'} ? 'active-sub' : ''">Historial</a>
                     <a th:href="@{/ventas/devoluciones}" class="sub-link"
-                       th:classappend="${activeModule == 'sales_returns'} ? 'active-sub' : ''">Devoluciones</a>
+                       th:classappend="${activeModule == 'sales_returns'} ? 'active-sub' : ''" th:if="${access.can('SALES_SUPERVISE')}">Devoluciones</a>
                     <a th:href="@{/ventas/pagos-pasarela}" class="sub-link"
-                       th:classappend="${activeModule == 'sales_gateway_payments'} ? 'active-sub' : ''">Pagos de pasarela</a>
+                       th:classappend="${activeModule == 'sales_gateway_payments'} ? 'active-sub' : ''" th:if="${access.can('PAYMENT_HISTORY_VIEW')}">Pagos de pasarela</a>
                 </div>
             </div>
         </li>
 
-        <li class="sidebar-section-title mt-3">Administración</li>
+        <li class="sidebar-section-title mt-3" th:if="${access.can('CLIENTS_VIEW') or access.can('SUPPLIERS_VIEW') or access.can('FINANCE_MANAGE') or access.can('USERS_MANAGE')}">Administración</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('CLIENTS_VIEW') or access.can('SUPPLIERS_VIEW')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#thirdPartiesCollapse"
@@ -472,19 +486,19 @@
                 <div class="sub-menu">
                     <a th:href="@{/clientes}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'terceros_clientes'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'terceros_clientes'} ? 'active-sub' : ''" th:if="${access.can('CLIENTS_VIEW')}">
                         Clientes
                     </a>
                     <a th:href="@{/proveedores}"
                        class="sub-link"
-                       th:classappend="${activeModule == 'terceros_proveedores'} ? 'active-sub' : ''">
+                       th:classappend="${activeModule == 'terceros_proveedores'} ? 'active-sub' : ''" th:if="${access.can('SUPPLIERS_VIEW')}">
                         Proveedores
                     </a>
                 </div>
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${access.can('FINANCE_MANAGE')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#financeCollapse"
@@ -525,10 +539,16 @@
                 </div>
             </div>
         </li>
+        <li class="nav-item" th:if="${access.can('USERS_MANAGE')}">
+            <a th:href="@{/administracion/usuarios}" class="nav-link" th:classappend="${activeModule == 'security_users'} ? 'active-item' : ''">
+                <span class="nav-link-content"><i class="bi bi-person-gear menu-icon"></i><span>Usuarios y roles</span></span>
+            </a>
+        </li>
     </ul>
 
     <!-- Cerrar sesión -->
     <div class="sidebar-footer">
+        <div class="px-2 pb-2 small"><div class="text-truncate" th:text="${access.username}"></div><div style="opacity:.75" th:text="${access.roleLabel}"></div></div>
         <form th:action="@{/logout}" method="post" class="m-0">
             <button type="submit" class="nav-link logout-button">
                 <span class="nav-link-content">

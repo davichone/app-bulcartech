@@ -27,6 +27,20 @@ class StockMovementServiceTest {
         verifyNoInteractions(warehouses, products, stocks, types, kardex, user);
     }
 
+    @Test void rejectsPrecisionLossBeforeAnyWrite() {
+        assertThrows(InventoryBusinessException.class, () -> service.register(command("0.0001")));
+        verifyNoInteractions(warehouses, products, stocks, types, kardex, user);
+    }
+
+    @Test void unitsCannotBeFractioned() {
+        prepare("entrada", "2.00");
+        var product = products.findByIdForUpdate(2L).orElseThrow();
+        var unit = new com.bulcartech.web.entities.general.UnidadMedida(); unit.setCodigo("UND"); product.setUnidadMedida(unit);
+        assertThrows(InventoryBusinessException.class, () -> service.register(command("0.5")));
+        verify(stocks, never()).save(any());
+        verifyNoInteractions(kardex);
+    }
+
     @Test void insufficientStockDoesNotWriteStockOrKardex() {
         prepare("salida", "2.00");
         assertThrows(InventoryBusinessException.class, () -> service.register(command("2.01")));

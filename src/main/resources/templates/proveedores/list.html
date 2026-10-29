@@ -13,7 +13,7 @@
             <p class="text-secondary small mb-0">Directorio de proveedores</p>
         </div>
         <button class="btn btn-dark btn-sm px-3" type="button" data-bs-toggle="modal"
-                data-bs-target="#createSupplierModal">
+                data-bs-target="#createSupplierModal" th:if="${access.can('SUPPLIERS_MANAGE')}">
             <i class="bi bi-plus-lg me-1"></i> Nuevo proveedor
         </button>
     </div>
@@ -79,7 +79,7 @@
                     </td>
                     <td class="pe-3 text-end">
                         <a class="btn btn-sm btn-outline-secondary px-2 py-1"
-                           th:href="@{/proveedores/{id}/editar(id=${proveedor.id})}">
+                           th:href="@{/proveedores/{id}/editar(id=${proveedor.id})}" th:if="${access.can('SUPPLIERS_MANAGE')}">
                             <i class="bi bi-pencil"></i>
                         </a>
                     </td>
@@ -94,7 +94,7 @@
 
     <!-- Modal de Registro optimizado -->
     <div class="modal fade" id="createSupplierModal" tabindex="-1" aria-labelledby="createSupplierModalLabel"
-         aria-hidden="true">
+         aria-hidden="true" th:if="${access.can('SUPPLIERS_MANAGE')}">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content border-0 shadow">
                 <form th:action="@{/proveedores/guardar}" th:object="${form}" method="post">
@@ -109,9 +109,9 @@
                     </div>
                     <div class="modal-body p-3 p-md-4">
                         <input type="hidden" th:field="*{proveedorId}">
-                        <div th:if="${#fields.hasGlobalErrors()}"
+                        <div th:if="${#fields.hasErrors()}"
                              class="alert alert-danger alert-dismissible fade show py-2 small mb-3" role="alert"
-                             th:each="error : ${#fields.globalErrors()}">
+                             th:each="error : ${#fields.allErrors()}">
                             <span th:text="${error}"></span>
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>

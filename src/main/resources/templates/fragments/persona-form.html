@@ -24,7 +24,7 @@
         <div class="col-md-4">
             <label class="form-label">Número de documento</label>
             <div class="input-group">
-                <input class="form-control" th:field="*{numeroDocumento}" id="numeroDocumento" maxlength="15">
+                <input class="form-control" th:field="*{numeroDocumento}" id="numeroDocumento" maxlength="15" autocomplete="off" disabled placeholder="Seleccione primero el tipo de documento">
                 <button class="btn btn-outline-secondary d-none" type="button" id="buscarDocumento"
                         aria-label="Buscar nombre por documento" title="Buscar nombre en Factiliza">
                     <i class="bi bi-search"></i>
@@ -52,21 +52,28 @@
             <input class="form-control" th:field="*{direccion}" maxlength="250">
         </div>
         <div class="col-md-4">
-            <label class="form-label">Distrito</label>
-            <input class="form-control" th:field="*{distrito}" maxlength="100">
+            <label class="form-label" for="departamento">Departamento</label>
+            <select class="form-select" th:field="*{departamento}" data-geo="department">
+                <option value="">Seleccione...</option><option th:if="${form.departamento != null and !#strings.isEmpty(form.departamento)}" th:value="*{departamento}" th:text="*{departamento}"></option>
+            </select>
         </div>
         <div class="col-md-4">
-            <label class="form-label">Provincia</label>
-            <input class="form-control" th:field="*{provincia}" maxlength="100">
+            <label class="form-label" for="provincia">Provincia</label>
+            <select class="form-select" th:field="*{provincia}" data-geo="province">
+                <option value="">Seleccione...</option><option th:if="${form.provincia != null and !#strings.isEmpty(form.provincia)}" th:value="*{provincia}" th:text="*{provincia}"></option>
+            </select>
         </div>
         <div class="col-md-4">
-            <label class="form-label">Departamento</label>
-            <input class="form-control" th:field="*{departamento}" maxlength="100">
+            <label class="form-label" for="distrito">Distrito</label>
+            <select class="form-select" th:field="*{distrito}" data-geo="district">
+                <option value="">Seleccione...</option><option th:if="${form.distrito != null and !#strings.isEmpty(form.distrito)}" th:value="*{distrito}" th:text="*{distrito}"></option>
+            </select>
+            <div class="text-danger small" th:errors="*{distrito}"></div>
         </div>
         <div class="col-md-6">
             <label class="form-label">Teléfono</label>
-            <input class="form-control" th:field="*{telefono}" maxlength="20" inputmode="tel"
-                   pattern="[0-9+() -]{0,20}" title="Use números y, si lo necesita, +, paréntesis o guiones">
+            <input type="tel" class="form-control" th:field="*{telefono}" maxlength="20" inputmode="tel"
+                   pattern="[0-9+\(\) \-]{0,20}" title="Use números y, si lo necesita, +, paréntesis o guiones">
         </div>
         <div class="col-md-6">
             <label class="form-label">Correo electrónico</label>

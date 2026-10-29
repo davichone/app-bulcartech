@@ -3,6 +3,7 @@ package com.bulcartech.web.services;
 import com.bulcartech.web.entities.seguridad.User;
 import com.bulcartech.web.repositories.UserRepository;
 import com.bulcartech.web.security.AuthenticatedUser;
+import com.bulcartech.web.security.BusinessRole;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -40,8 +41,6 @@ public class UserService implements UserDetailsService {
     }
 
     private String normalizeRole(String role) {
-        return role.trim()
-                .toUpperCase(Locale.ROOT)
-                .replace(' ', '_');
+        return BusinessRole.normalize(role);
     }
 }

@@ -15,9 +15,11 @@ public class GastoItemForm {
 
     @NotNull
     @DecimalMin("0.01")
+    @Digits(integer = 8, fraction = 2, message = "El valor admite hasta 8 enteros y 2 decimales")
     private BigDecimal cantidad = BigDecimal.ONE;
 
     @NotNull
     @DecimalMin("0.01")
+    @Digits(integer = 10, fraction = 2, message = "El valor admite hasta 10 enteros y 2 decimales")
     private BigDecimal importeTotalLinea;
 }

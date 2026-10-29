@@ -94,6 +94,7 @@ public class CompraService {
         c = compras.save(c);
         for (CompraItemForm i : f.getDetalles()) {
             Producto p = productos.findById(i.getProductoId()).orElseThrow(() -> new InventoryBusinessException("Producto inexistente"));
+            com.bulcartech.web.services.inventario.InventoryQuantityRules.validate(p, i.getCantidad());
             CompraDetalle d = new CompraDetalle();
             d.setCompra(c);
             d.setProducto(p);

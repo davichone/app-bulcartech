@@ -41,7 +41,7 @@
             <p class="text-muted small mb-0"
                th:text="${historial?'Historial general de compras':'Mostrando las 30 compras más recientes'}"></p></div>
         <div><a class="btn btn-outline-dark" th:href="@{/compras/devoluciones}">Devoluciones</a>
-            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#purchaseModal">Nueva compra</button>
+            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#purchaseModal" th:if="${access.can('PURCHASES_MANAGE')}">Nueva compra</button>
         </div>
     </div>
     <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
@@ -130,7 +130,7 @@
                             </button>
                             <th:block th:if="${c.estado=='pendiente'}">
                                 <button class="btn btn-success btn-sm" data-bs-toggle="modal"
-                                        th:data-bs-target="${'#receive-'+c.id}">Recibir
+                                        th:data-bs-target="${'#receive-'+c.id}" th:if="${access.can('PURCHASES_MANAGE')}">Recibir
                                 </button>
                                 <form class="d-inline" th:action="@{/compras/{id}/anular(id=${c.id})}" method="post">
                                     <button class="btn btn-outline-danger btn-sm" title="Anular"><i
@@ -140,7 +140,7 @@
                             <th:block th:if="${c.estado=='recibida'}"><a class="btn btn-outline-danger btn-sm"
                                                                          th:href="@{/compras/devoluciones/nueva(compraId=${c.id})}">Devolver</a>
                                 <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                                        th:data-bs-target="${'#cancel-received-'+c.id}" title="Anular"><i
+                                        th:data-bs-target="${'#cancel-received-'+c.id}" title="Anular" th:if="${access.can('PURCHASES_MANAGE')}"><i
                                         class="bi bi-x-lg"></i></button>
                             </th:block>
                         </div>
@@ -254,7 +254,7 @@
         </div>
     </div>
 
-    <div th:each="c:${compras.content}" th:if="${c.estado=='pendiente'}" class="modal fade" th:id="${'receive-'+c.id}">
+    <div th:each="c:${compras.content}" th:if="${(c.estado=='pendiente') and (access.can('PURCHASES_MANAGE'))}" class="modal fade" th:id="${'receive-'+c.id}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form th:action="@{/compras/{id}/recibir(id=${c.id})}" method="post">
@@ -284,7 +284,7 @@
         </div>
     </div>
 
-    <div th:each="c:${compras.content}" th:if="${c.estado=='recibida'}" class="modal fade"
+    <div th:each="c:${compras.content}" th:if="${(c.estado=='recibida') and (access.can('PURCHASES_MANAGE'))}" class="modal fade"
          th:id="${'cancel-received-'+c.id}">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -319,7 +319,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="purchaseModal">
+    <div class="modal fade" id="purchaseModal" th:if="${access.can('PURCHASES_MANAGE')}">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/compras/guardar}" th:object="${form}" method="post">
@@ -364,7 +364,7 @@
                                 <div class="col-6"><select class="form-select product"
                                                            th:field="*{detalles[__${s.index}__].productoId}" required>
                                     <option value="">Producto</option>
-                                    <option th:each="p:${productos}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                                    <option th:each="p:${productos}" th:value="${p.id}" th:text="${p.nombre}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                                 </select></div>
                                 <div class="col"><input type="number" step=".001" min=".001" class="form-control qty"
                                                         th:field="*{detalles[__${s.index}__].cantidad}"

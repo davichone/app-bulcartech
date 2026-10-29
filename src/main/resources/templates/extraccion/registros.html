@@ -78,7 +78,7 @@
             <p class="text-muted small mb-0"
                th:text="${historial ? 'Historial general de extracción' : 'Mostrando los 30 registros más recientes'}"></p>
         </div>
-        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#extractionModal"><i
+        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#extractionModal" th:if="${access.can('EXTRACTION_RECORD')}"><i
                 class="bi bi-plus-lg me-1"></i>Nueva extracción
         </button>
     </div>
@@ -150,7 +150,7 @@
                     agregado</label><select id="filterProducto" name="productoId" class="form-select form-select-sm">
                     <option value="">Todos los agregados</option>
                     <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}"
-                            th:selected="${p.id == productoId}"></option>
+                            th:selected="${p.id == productoId}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                 </select></div>
                 <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold" for="filterAlmacen">Almacén
                     destino</label><select id="filterAlmacen" name="almacenId" class="form-select form-select-sm">
@@ -311,7 +311,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="extractionModal" tabindex="-1">
+    <div class="modal fade" id="extractionModal" tabindex="-1" th:if="${access.can('EXTRACTION_RECORD')}">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <form th:action="@{/extraccion/registros/guardar}" th:object="${form}" method="post">
@@ -367,7 +367,7 @@
                                                             th:field="*{detalles[__${estado.index}__].productoId}" required>
                                     <option value="">Seleccione...</option>
                                     <option th:each="p : ${productos}" th:value="${p.id}"
-                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option>
+                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                                 </select></div>
                                 <div><label class="form-label small" th:for="|detalles${estado.index}.cantidad|">Cantidad</label><input
                                         type="number" min="0.001" max="99999999999.999" step="0.001"
@@ -383,7 +383,7 @@
                                                             id="detalles__INDEX__.productoId" required>
                                     <option value="">Seleccione...</option>
                                     <option th:each="p : ${productos}" th:value="${p.id}"
-                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option>
+                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                                 </select></div>
                                 <div><label class="form-label small"
                                             for="detalles__INDEX__.cantidad">Cantidad</label><input type="number"
@@ -411,7 +411,9 @@
     </div>
 </section>
 <script layout:fragment="script" th:inline="javascript">
+    (() => {
     const extractionLines = document.getElementById('extractionLines');
+    if (!extractionLines) return;
     const extractionTemplate = document.getElementById('extractionLineTemplate');
 
     function updateExtractionRemoveButtons() {
@@ -442,6 +444,7 @@
     });
     updateExtractionRemoveButtons();
     if (/*[[${openExtractionModal == true}]]*/ false) bootstrap.Modal.getOrCreateInstance(document.getElementById('extractionModal')).show();
+    })();
 </script>
 </body>
 </html>

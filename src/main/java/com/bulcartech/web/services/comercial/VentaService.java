@@ -353,6 +353,7 @@ public class VentaService {
                 throw new InventoryBusinessException("El producto " + producto.getNombre() + " está inactivo");
             if (!isSellable(producto))
                 throw new InventoryBusinessException(producto.getNombre() + " no es un bloque ni agregado vendible");
+            com.bulcartech.web.services.inventario.InventoryQuantityRules.validate(producto, item.getCantidad());
             return producto;
         }).toList();
     }

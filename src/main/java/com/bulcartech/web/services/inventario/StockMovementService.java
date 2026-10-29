@@ -32,6 +32,7 @@ public class StockMovementService {
         validate(command);
         Producto product = productoRepository.findByIdForUpdate(command.productoId())
                 .orElseThrow(() -> new InventoryBusinessException("El producto no existe"));
+        InventoryQuantityRules.validate(product, command.cantidad());
         Almacen warehouse = almacenRepository.findById(command.almacenId())
                 .orElseThrow(() -> new InventoryBusinessException("El almacén no existe"));
         if (!Boolean.TRUE.equals(product.getActivo()))
@@ -54,6 +55,8 @@ public class StockMovementService {
                 ? current.add(command.cantidad())
                 : current.subtract(command.cantidad());
         if (resulting.signum() < 0) throw new InventoryBusinessException("Stock insuficiente para realizar la salida");
+        if (resulting.compareTo(new BigDecimal("99999999999.999")) > 0)
+            throw new InventoryBusinessException("El saldo de inventario supera la capacidad permitida");
 
         stock.setCantidad(resulting);
         stockRepository.save(stock);
@@ -88,6 +91,7 @@ public class StockMovementService {
             throw new InventoryBusinessException("El tipo de movimiento es obligatorio");
         if (command.cantidad() == null || command.cantidad().signum() <= 0)
             throw new InventoryBusinessException("La cantidad debe ser mayor que cero");
+        InventoryQuantityRules.validatePrecision(command.cantidad());
         if (command.origenTabla() == null || command.origenTabla().isBlank() || command.origenId() == null)
             throw new InventoryBusinessException("El origen del movimiento es obligatorio");
     }

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Acceso restringido - Bulcar Tech</title></head>
+<body><section layout:fragment="content"><div class="card border-0 shadow-sm mx-auto mt-5" style="max-width:560px"><div class="card-body p-4">
+    <h2 class="h4 fw-bold">Acceso restringido</h2>
+    <p>Tu rol no permite realizar esta operación. Si necesitas este acceso, comunícate con el administrador.</p>
+    <a class="btn btn-primary" th:href="${access.homeUrl}">Volver a mi inicio</a>
+</div></div></section></body></html>

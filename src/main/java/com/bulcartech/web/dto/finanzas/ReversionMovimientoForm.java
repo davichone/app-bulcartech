@@ -1,7 +1,6 @@
 package com.bulcartech.web.dto.finanzas;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 

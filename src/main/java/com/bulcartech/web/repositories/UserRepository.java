@@ -10,11 +10,23 @@ import org.springframework.stereotype.Repository;
 import com.bulcartech.web.entities.seguridad.User;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    @EntityGraph(attributePaths = "role")
     Optional<User> findByUsername(String username);
+
+    @EntityGraph(attributePaths = "role")
+    List<User> findAllByOrderByUsernameAsc();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.id = :id")
+    Optional<User> findByIdForUpdate(@Param("id") Long id);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update User u set u.ultimoAcceso = :access, u.updatedAt = :access where u.id = :id")

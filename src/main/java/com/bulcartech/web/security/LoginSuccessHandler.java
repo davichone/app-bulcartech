@@ -11,14 +11,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 
 @Component
 public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
 
     private final UserRepository userRepository;
+    private final AccessPolicy accessPolicy;
 
-    public LoginSuccessHandler(UserRepository userRepository) {
+    public LoginSuccessHandler(UserRepository userRepository, AccessPolicy accessPolicy) {
         this.userRepository = userRepository;
+        this.accessPolicy = accessPolicy;
         setDefaultTargetUrl("/dashboard");
         setAlwaysUseDefaultTargetUrl(true);
     }
@@ -30,6 +33,8 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
         if (authentication.getPrincipal() instanceof AuthenticatedUser principal) {
             userRepository.updateLastAccess(principal.getId(), LocalDateTime.now());
         }
-        super.onAuthenticationSuccess(request, response, authentication);
+        new HttpSessionRequestCache().removeRequest(request, response);
+        clearAuthenticationAttributes(request);
+        getRedirectStrategy().sendRedirect(request, response, accessPolicy.home(authentication));
     }
 }

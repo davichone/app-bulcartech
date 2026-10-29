@@ -1,8 +1,6 @@
 package com.bulcartech.web.dto.extraccion;
 
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.math.BigDecimal;
@@ -11,6 +9,7 @@ import java.math.BigDecimal;
 @Setter
 public class ExtraccionDetalleForm {
     @NotNull(message = "Selecciona un producto")
+    @Positive(message = "Seleccione un registro válido")
     private Long productoId;
 
     @NotNull(message = "Ingresa la cantidad")

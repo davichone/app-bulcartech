@@ -1,0 +1,30 @@
+html { min-height: 100%; }
+body.login-page {
+    margin: 0; min-height: 100vh; min-height: 100svh;
+    display: grid; place-items: center; padding: 32px 16px;
+    font-family: Inter, system-ui, sans-serif;
+    background: linear-gradient(rgb(0 0 0 / 60%), rgb(0 0 0 / 60%)), url('/img/fondo.jpeg') center / cover no-repeat fixed;
+}
+.login-shell { width: min(100%, 380px); }
+.login-card {
+    padding: 36px 32px; border: 1px solid rgb(255 255 255 / 60%); border-radius: 16px;
+    background: rgb(237 234 234 / 94%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 20px 36px rgb(0 0 0 / 20%);
+}
+.brand-logo-container { text-align: center; margin-bottom: 28px; }
+.brand-logo { width: min(190px, 100%); height: 90px; object-fit: contain; margin-bottom: 16px; }
+.login-card h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; }
+.brand-subtitle { margin: 0; color: #475569; font-size: .875rem; }
+.login-card .form-label { font-size: .85rem; font-weight: 600; }
+.login-card .form-control { min-height: 46px; border-radius: 8px; font-size: .95rem; }
+.login-card .alert { font-size: .85rem; line-height: 1.5; }
+.password-field { position: relative; }
+.password-field input { padding-right: 82px; }
+.password-toggle {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    padding: 8px; background: transparent; border: 0; border-radius: 4px;
+    color: #334155; font-size: .8rem; font-weight: 600;
+}
+.login-submit { min-height: 46px; margin-top: 10px; font-weight: 600; border-radius: 8px; }
+.login-footer { margin-top: 24px; text-align: center; color: #fff; font-size: .8rem; }
+@media (max-width: 400px) { .login-card { padding: 28px 22px; } }

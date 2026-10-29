@@ -118,8 +118,8 @@
                         <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body p-4">
-                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small"
-                             th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                        <div th:if="${#fields.hasErrors()}" class="alert alert-danger py-2 small"
+                             th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6"><label class="form-label">Almacén de origen</label><select
                                     class="form-select" th:field="*{almacenOrigenId}">
@@ -151,7 +151,7 @@
                                                               th:field="*{detalles[__${stat.index}__].productoId}">
                                     <option value="">Seleccione un producto...</option>
                                     <option th:each="producto : ${productos}" th:value="${producto.id}"
-                                            th:text="${producto.codigo + ' · ' + producto.nombre + ' (' + producto.unidadMedida.codigo + ')'}"></option>
+                                            th:text="${producto.codigo + ' · ' + producto.nombre + ' (' + producto.unidadMedida.codigo + ')'}" th:data-quantity-step="${quantityRules.step(producto)}"></option>
                                 </select>
                                     <div class="text-danger small"
                                          th:errors="*{detalles[__${stat.index}__].productoId}"></div>

@@ -40,8 +40,8 @@
         <div><h3 class="fw-bold mb-1">Ventas</h3>
             <p class="text-muted small mb-0"
                th:text="${historial?'Historial general de ventas':'Mostrando las 30 ventas más recientes'}"></p></div>
-        <div><a class="btn btn-outline-dark" th:href="@{/ventas/devoluciones}">Devoluciones</a>
-            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createSaleModal">Nueva venta</button>
+        <div><a class="btn btn-outline-dark" th:href="@{/ventas/devoluciones}" th:if="${access.can('SALES_SUPERVISE')}">Devoluciones</a>
+            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createSaleModal" th:if="${access.can('SALES_WRITE')}">Nueva venta</button>
         </div>
     </div>
     <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
@@ -135,22 +135,22 @@
                                 <th:block th:with="pagoActual=${pagos[v.id]}, linkActivo=${pagoActual!=null and (pagoActual.statusMp=='pending' or pagoActual.statusMp=='in_process')}, ventaConIntento=${ventasConIntentoPago.contains(v.id)}, creacionEnCurso=${pagoActual!=null and pagoActual.statusMp=='creando'}">
                                     <a th:if="${linkActivo and pagoActual.initPoint!=null}"
                                        class="btn btn-primary btn-sm" th:href="${pagoActual.initPoint}" target="_blank" rel="noopener">Abrir checkout</a>
-                                    <button th:if="${!linkActivo}" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                    <button th:if="${(!linkActivo) and (access.can('SALES_WRITE'))}" class="btn btn-primary btn-sm" data-bs-toggle="modal"
                                             th:data-bs-target="${'#mp-link-'+v.id}"
                                             th:text="${creacionEnCurso?'Reintentar link':'Generar link'}">Generar link</button>
-                                    <button th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-success btn-sm" data-bs-toggle="modal"
+                                    <button th:if="${(!linkActivo and !creacionEnCurso and !ventaConIntento) and (access.can('SALES_WRITE'))}" class="btn btn-success btn-sm" data-bs-toggle="modal"
                                             th:data-bs-target="${'#issue-'+v.id}" title="Emitir venta">Emitir</button>
-                                    <a th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-outline-dark btn-sm"
+                                    <a th:if="${(!linkActivo and !creacionEnCurso and !ventaConIntento) and (access.can('SALES_WRITE'))}" class="btn btn-outline-dark btn-sm"
                                        th:href="@{/ventas/{id}/editar(id=${v.id})}">Editar</a>
-                                    <button th:if="${!linkActivo and !creacionEnCurso and !ventaConIntento}" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                                    <button th:if="${(!linkActivo and !creacionEnCurso and !ventaConIntento) and (access.can('SALES_WRITE'))}" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
                                             th:data-bs-target="${'#cancel-'+v.id}" title="Anular"><i class="bi bi-x-lg"></i>
                                     </button>
                                 </th:block>
                             </th:block>
                             <th:block th:if="${v.estado=='confirmada'}"><a class="btn btn-outline-danger btn-sm"
-                                                                           th:href="@{/ventas/devoluciones/nueva(ventaId=${v.id})}">D</a>
+                                                                           th:href="@{/ventas/devoluciones/nueva(ventaId=${v.id})}" th:if="${access.can('SALES_SUPERVISE')}">D</a>
                                 <button class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                                        th:data-bs-target="${'#cancel-confirmed-'+v.id}" title="Anular"><i
+                                        th:data-bs-target="${'#cancel-confirmed-'+v.id}" title="Anular" th:if="${access.can('SALES_SUPERVISE')}"><i
                                         class="bi bi-x-lg"></i></button>
                             </th:block>
                         </div>
@@ -268,7 +268,7 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process'))}" class="modal fade" th:id="${'mp-link-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${(v.estado=='pendiente' and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process'))) and (access.can('SALES_WRITE'))}" class="modal fade" th:id="${'mp-link-'+v.id}">
         <div class="modal-dialog"><div class="modal-content">
             <form th:action="@{/ventas/{id}/mercadopago/link(id=${v.id})}" method="post">
                 <div class="modal-header"><h5>Generar link Mercado Pago</h5>
@@ -289,7 +289,7 @@
         </div></div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))}" class="modal fade" th:id="${'issue-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${(v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))) and (access.can('SALES_WRITE'))}" class="modal fade" th:id="${'issue-'+v.id}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form th:action="@{/ventas/{id}/emitir(id=${v.id})}" method="post">
@@ -321,7 +321,7 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))}" class="modal fade" th:id="${'cancel-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${(v.estado=='pendiente' and !ventasConIntentoPago.contains(v.id) and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process' and pagos[v.id].statusMp!='creando'))) and (access.can('SALES_WRITE'))}" class="modal fade" th:id="${'cancel-'+v.id}">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form th:action="@{/ventas/{id}/anular(id=${v.id})}" method="post">
@@ -340,7 +340,7 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${v.estado=='confirmada'}" class="modal fade"
+    <div th:each="v:${ventas.content}" th:if="${(v.estado=='confirmada') and (access.can('SALES_SUPERVISE'))}" class="modal fade"
          th:id="${'cancel-confirmed-'+v.id}">
         <div class="modal-dialog">
             <div class="modal-content">
@@ -376,7 +376,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="createSaleModal">
+    <div class="modal fade" id="createSaleModal" th:if="${access.can('SALES_WRITE')}">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/ventas/guardar}" th:object="${form}" method="post">
@@ -457,7 +457,7 @@
                                                            th:field="*{detalles[__${s.index}__].productoId}" required>
                                     <option value="">Producto</option>
                                     <option th:each="p:${productos}" th:value="${p.id}"
-                                            th:text="${p.nombre+' · '+p.categoria.nombre}"></option>
+                                            th:text="${p.nombre+' · '+p.categoria.nombre}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                                 </select></div>
                                 <div class="col"><input type="number" step=".001" min=".001" class="form-control qty"
                                                         th:field="*{detalles[__${s.index}__].cantidad}"
@@ -483,7 +483,7 @@
         </div>
     </div>
 
-    <div th:if="${editForm!=null}" class="modal fade" id="editSaleModal">
+    <div th:if="${(editForm!=null) and (access.can('SALES_WRITE'))}" class="modal fade" id="editSaleModal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/ventas/{id}/actualizar(id=${editId})}" th:object="${editForm}" method="post">
@@ -547,7 +547,7 @@
                                                            th:field="*{detalles[__${s.index}__].productoId}" required>
                                     <option value="">Producto</option>
                                     <option th:each="p:${productos}" th:value="${p.id}"
-                                            th:text="${p.nombre+' · '+p.categoria.nombre}"></option>
+                                            th:text="${p.nombre+' · '+p.categoria.nombre}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                                 </select></div>
                                 <div class="col"><input type="number" step=".001" min=".001" class="form-control qty"
                                                         th:field="*{detalles[__${s.index}__].cantidad}" required></div>

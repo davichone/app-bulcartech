@@ -1,23 +1,24 @@
 package com.bulcartech.web.dto.terceros;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
 
 @Getter
 @Setter
+@com.bulcartech.web.validation.ValidForm
 public class PersonaForm {
+    @Positive(message = "Seleccione un registro válido")
     private Long personaId;
 
     @NotBlank(message = "Seleccione el tipo de persona")
+    @Pattern(regexp = "NATURAL|JURIDICA", message = "Seleccione persona natural o empresa")
     private String tipoPersona = "NATURAL";
 
     @NotBlank(message = "Seleccione el tipo de documento")
     @Size(max = 10)
+    @Pattern(regexp = "DNI|RUC|CE", message = "Seleccione DNI, RUC o CE")
     private String tipoDocumento;
 
     @NotBlank(message = "El número de documento es obligatorio")
@@ -26,6 +27,7 @@ public class PersonaForm {
     private String numeroDocumento;
 
     @Size(max = 150)
+    @Pattern(regexp = "[\\p{L}\\p{M} .’'\\-]*", message = "El nombre solo admite letras, espacios, apóstrofes, puntos y guiones")
     private String nombreCompleto;
 
     @Size(max = 200)

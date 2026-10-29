@@ -11,7 +11,7 @@
             <p class="text-secondary small mb-0">Directorio y gestión de clientes de la empresa</p>
         </div>
         <button class="btn btn-dark btn-sm px-3 py-2 shadow-sm" type="button" data-bs-toggle="modal"
-                data-bs-target="#createClientModal">
+                data-bs-target="#createClientModal" th:if="${access.can('CLIENTS_MANAGE')}">
             <i class="bi bi-plus-lg me-1"></i> Nuevo cliente
         </button>
     </div>
@@ -83,7 +83,7 @@
                     </td>
                     <td class="pe-4 text-end">
                         <a class="btn btn-sm btn-outline-secondary px-2 py-1"
-                           th:href="@{/clientes/{id}/editar(id=${cliente.id})}" title="Editar">
+                           th:href="@{/clientes/{id}/editar(id=${cliente.id})}" title="Editar" th:if="${access.can('CLIENTS_MANAGE')}">
                             <i class="bi bi-pencil"></i>
                         </a>
                     </td>
@@ -101,7 +101,7 @@
 
     <!-- Modal de Creación -->
     <div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel"
-         aria-hidden="true">
+         aria-hidden="true" th:if="${access.can('CLIENTS_MANAGE')}">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <form th:action="@{/clientes/guardar}" th:object="${form}" method="post"
@@ -117,8 +117,8 @@
                     <div class="modal-body p-3 p-md-4 overflow-auto" style="min-height: 0;">
                         <input type="hidden" th:field="*{clienteId}">
 
-                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3"
-                             th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                        <div th:if="${#fields.hasErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3"
+                             th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
 
                         <th:block th:replace="~{fragments/persona-form :: fields}"></th:block>
 

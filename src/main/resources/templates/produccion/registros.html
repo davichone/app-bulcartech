@@ -72,7 +72,7 @@
             <p class="text-muted small mb-0"
                th:text="${historial?'Historial general de producción':'Mostrando los 30 registros más recientes'}"></p>
         </div>
-        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#productionModal"><i
+        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#productionModal" th:if="${access.can('PRODUCTION_RECORD')}"><i
                 class="bi bi-plus-lg me-1"></i>Nueva producción
         </button>
     </div>
@@ -136,7 +136,7 @@
                         name="productoId" class="form-select form-select-sm">
                     <option value="">Todos los bloques</option>
                     <option th:each="p:${terminados}" th:value="${p.id}" th:selected="${p.id==productoId}"
-                            th:text="${p.nombre}"></option>
+                            th:text="${p.nombre}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                 </select></div>
                 <div class="col-lg-2"><label class="form-label small fw-semibold">Desde</label><input type="date"
                                                                                                       name="desde"
@@ -282,7 +282,7 @@
         </div>
     </div>
 
-    <div class="modal fade" id="productionModal">
+    <div class="modal fade" id="productionModal" th:if="${access.can('PRODUCTION_RECORD')}">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <form th:action="@{/produccion/registros/guardar}" th:object="${form}" method="post">
@@ -326,7 +326,7 @@
                                                                                              th:field="*{productoId}"
                                                                                              required>
                                 <option value="">Seleccione</option>
-                                <option th:each="p:${terminados}" th:value="${p.id}" th:text="${p.nombre}"></option>
+                                <option th:each="p:${terminados}" th:value="${p.id}" th:text="${p.nombre}" th:data-quantity-step="${quantityRules.step(p)}"></option>
                             </select></div>
                             <div><label class="form-label">Buenos</label><input type="number" min="0"
                                                                                 class="form-control"
@@ -353,8 +353,8 @@
                                                                                        required>
                                 <option value="">Seleccionar insumo</option>
                                 <option th:each="p:${insumos}" th:value="${p.id}"
-                                        th:text="${p.nombre+' ('+p.unidadMedida.codigo+')'}"></option>
-                            </select><input type="number" step=".0001" min=".0001" class="form-control qty"
+                                        th:text="${p.nombre+' ('+p.unidadMedida.codigo+')'}" th:data-quantity-step="${quantityRules.step(p)}"></option>
+                            </select><input type="number" step=".001" min=".001" class="form-control qty"
                                             th:field="*{consumos[__${s.index}__].cantidad}" placeholder="Cantidad"
                                             required>
                                 <button type="button" class="btn btn-outline-danger remove"><i class="bi bi-trash"></i>
@@ -373,7 +373,9 @@
         </div>
     </div>
 </section>
-<script layout:fragment="script" th:inline="javascript">const b = document.getElementById('consumptionItems');
+<script layout:fragment="script" th:inline="javascript">(() => {
+const b = document.getElementById('consumptionItems');
+if (!b) return;
 
 function ix() {
     b.querySelectorAll('.consumption').forEach((r, i) => {
@@ -395,6 +397,7 @@ b.onclick = e => {
         ix();
     }
 };
-if (/*[[${openProductionModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('productionModal')).show();</script>
+if (/*[[${openProductionModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('productionModal')).show();
+})();</script>
 </body>
 </html>
