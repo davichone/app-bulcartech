@@ -1,6 +1,7 @@
 package com.bulcartech.web.repositories;
 
 import com.bulcartech.web.entities.inventario.KardexInventario;
+import com.bulcartech.web.dao.KardexReadDao;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -8,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface KardexInventarioRepository extends JpaRepository<KardexInventario, Long> {
+public interface KardexInventarioRepository extends JpaRepository<KardexInventario, Long>, KardexReadDao {
     @EntityGraph(attributePaths = {"almacen", "producto", "producto.unidadMedida", "tipoMovimiento", "usuario"})
     @Query("""
             select k from KardexInventario k

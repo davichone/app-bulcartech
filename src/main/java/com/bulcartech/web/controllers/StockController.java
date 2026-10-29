@@ -1,6 +1,6 @@
 package com.bulcartech.web.controllers;
 
-import com.bulcartech.web.services.inventario.StockService;
+import com.bulcartech.web.services.inventario.StockQuery;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class StockController {
-    private final StockService stockService;
+    private final StockQuery stockService;
 
-    public StockController(StockService stockService) { this.stockService = stockService; }
+    public StockController(StockQuery stockService) { this.stockService = stockService; }
 
     @GetMapping("/inventario/stock")
     public String stock(@RequestParam(defaultValue = "") String search, Model model) {
