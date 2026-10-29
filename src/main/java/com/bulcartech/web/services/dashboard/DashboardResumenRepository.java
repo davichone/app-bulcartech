@@ -74,11 +74,11 @@ public class DashboardResumenRepository {
 
     public List<LocalDate> pendientes(YearMonth actual, int limite) {
         return jdbc.query("""
-                select periodo from reportes.dashboard_pendientes where periodo is not null
-                group by periodo
-                order by case when periodo=? then 0 when periodo=? then 1 else 2 end, min(id)
-                limit ?
-                """, (rs, row) -> rs.getObject(1, LocalDate.class),
+                        select periodo from reportes.dashboard_pendientes where periodo is not null
+                        group by periodo
+                        order by case when periodo=? then 0 when periodo=? then 1 else 2 end, min(id)
+                        limit ?
+                        """, (rs, row) -> rs.getObject(1, LocalDate.class),
                 actual.atDay(1), actual.minusMonths(1).atDay(1), limite);
     }
 

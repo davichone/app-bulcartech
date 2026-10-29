@@ -13,6 +13,7 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface TransferenciaAlmacenRepository extends JpaRepository<TransferenciaAlmacen, Long> {
+
     @EntityGraph(attributePaths = {"almacenOrigen", "almacenDestino", "usuario"})
     @Query("""
             select t from TransferenciaAlmacen t

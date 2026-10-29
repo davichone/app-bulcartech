@@ -9,6 +9,7 @@ import com.bulcartech.web.entities.terceros.Empleado;
 import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.inventario.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ProduccionService {
     public record Resumen(long buenos, long rechazados, BigDecimal horas, BigDecimal merma, BigDecimal productividad,
                           LocalDate desde, LocalDate hasta) {
@@ -38,16 +40,6 @@ public class ProduccionService {
     private final StockMovementService movimientos;
     private final CurrentUserService usuario;
 
-    public ProduccionService(RegistroProduccionRepository r, ProduccionDetalleRepository d, ProduccionConsumoRepository c, AlmacenRepository a, EmpleadoRepository e, ProductoRepository p, StockMovementService m, CurrentUserService u) {
-        registros = r;
-        detalles = d;
-        consumos = c;
-        almacenes = a;
-        empleados = e;
-        productos = p;
-        movimientos = m;
-        usuario = u;
-    }
 
     @Transactional(readOnly = true)
     public Data list(int page, Long productoId, LocalDate desde, LocalDate hasta) {

@@ -2,20 +2,17 @@ package com.bulcartech.web.controllers;
 
 import com.bulcartech.web.services.inventario.KardexService;
 import com.bulcartech.web.services.inventario.StockService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@RequiredArgsConstructor
 public class KardexController {
     private final KardexService kardexService;
     private final StockService stockService;
-
-    public KardexController(KardexService kardexService, StockService stockService) {
-        this.kardexService = kardexService;
-        this.stockService = stockService;
-    }
 
     @GetMapping("/inventario/kardex")
     public String kardex(@RequestParam(defaultValue = "") String search,

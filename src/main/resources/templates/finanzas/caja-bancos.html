@@ -1,12 +1,241 @@
-<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}"><body><section layout:fragment="content">
-<div class="d-flex justify-content-between align-items-center"><h3>Caja y bancos</h3><div><button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#transferModal">Transferir</button> <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#movementModal">Movimiento manual</button></div></div>
-<div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
-<div class="row g-3 my-2"><div class="col-md-4" th:each="c:${cuentas}"><div class="card h-100"><div class="card-body"><div class="d-flex justify-content-between"><strong th:text="${c.nombre}"></strong><span class="badge text-bg-secondary" th:text="${c.tipo}"></span></div><div class="fs-3 mt-2" th:text="${c.moneda+' '+c.saldoActual}"></div><small class="text-muted" th:text="${c.almacen!=null?c.almacen.nombre:'Cuenta global'}"></small><div th:if="${c.banco!=null}" class="small" th:text="${c.banco+' · '+(c.numeroCuenta?:'')}"></div></div></div></div></div>
-<form class="card card-body mb-3" method="get"><div class="row g-2"><div class="col"><select name="cuentaId" class="form-select"><option value="">Todas las cuentas</option><option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${filtro.cuentaId==c.id}"></option></select></div><div class="col"><select name="almacenId" class="form-select"><option value="">Todos los almacenes</option><option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}" th:selected="${filtro.almacenId==a.id}"></option></select></div><div class="col"><select name="tipo" class="form-select"><option value="">Ingresos y egresos</option><option value="ingreso" th:selected="${filtro.tipo=='ingreso'}">Ingresos</option><option value="egreso" th:selected="${filtro.tipo=='egreso'}">Egresos</option></select></div><div class="col"><input name="desde" type="date" class="form-control" th:value="${filtro.desde}"></div><div class="col"><input name="hasta" type="date" class="form-control" th:value="${filtro.hasta}"></div><div class="col"><input name="texto" class="form-control" placeholder="Concepto" th:value="${filtro.texto}"></div><div class="col-auto"><button class="btn btn-dark">Filtrar</button></div></div></form>
-<div class="row mb-3"><div class="col"><div class="alert alert-success mb-0">Ingresos filtrados: <strong th:text="${'S/ '+totalIngresos}"></strong></div></div><div class="col"><div class="alert alert-danger mb-0">Egresos filtrados: <strong th:text="${'S/ '+totalEgresos}"></strong></div></div><div class="col"><div class="alert alert-secondary mb-0">Flujo neto: <strong th:text="${'S/ '+totalIngresos.subtract(totalEgresos)}"></strong></div></div></div>
-<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Fecha</th><th>Cuenta</th><th>Almacén</th><th>Concepto</th><th>Tipo</th><th>Monto</th><th>Saldo anterior</th><th>Saldo posterior</th><th>Usuario</th><th></th></tr></thead><tbody><tr th:each="m:${movimientos.content}"><td th:text="${m.fecha}"></td><td th:text="${m.cuentaFinanciera.nombre}"></td><td th:text="${m.almacen.nombre}"></td><td><div th:text="${m.concepto}"></div><small class="text-muted" th:text="${m.observaciones}"></small></td><td><span class="badge" th:classappend="${m.tipoMovimiento=='ingreso'?'text-bg-success':'text-bg-danger'}" th:text="${m.tipoMovimiento}"></span></td><td th:text="${m.cuentaFinanciera.moneda+' '+m.monto}"></td><td th:text="${m.saldoAnterior!=null?m.saldoAnterior:'Histórico'}"></td><td th:text="${m.saldoPosterior!=null?m.saldoPosterior:'Histórico'}"></td><td th:text="${m.registradoPor!=null?m.registradoPor.username:'Sin usuario'}"></td><td><button th:if="${m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null}" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" th:data-bs-target="${'#reverse-'+m.id}">Revertir</button></td></tr><tr th:if="${movimientos.empty}"><td colspan="10" class="text-center text-muted">No existen movimientos con estos filtros.</td></tr></tbody></table></div>
-<nav th:if="${movimientos.totalPages>1}"><ul class="pagination"><li class="page-item" th:classappend="${movimientos.first?'disabled':''}"><a class="page-link" th:href="@{/finanzas/caja-bancos(page=${movimientos.number-1},cuentaId=${filtro.cuentaId},almacenId=${filtro.almacenId},tipo=${filtro.tipo},desde=${filtro.desde},hasta=${filtro.hasta},texto=${filtro.texto})}">Anterior</a></li><li class="page-item disabled"><span class="page-link" th:text="${(movimientos.number+1)+' / '+movimientos.totalPages}"></span></li><li class="page-item" th:classappend="${movimientos.last?'disabled':''}"><a class="page-link" th:href="@{/finanzas/caja-bancos(page=${movimientos.number+1},cuentaId=${filtro.cuentaId},almacenId=${filtro.almacenId},tipo=${filtro.tipo},desde=${filtro.desde},hasta=${filtro.hasta},texto=${filtro.texto})}">Siguiente</a></li></ul></nav>
-<div class="modal fade" id="movementModal"><div class="modal-dialog"><div class="modal-content"><form th:action="@{/finanzas/caja-bancos/movimiento}" method="post"><div class="modal-header"><h5>Movimiento manual</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label">Cuenta</label><select name="cuentaFinancieraId" class="form-select" required><option value="">Seleccione</option><option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"></option></select><label class="form-label mt-2">Almacén responsable</label><select name="almacenId" class="form-select" required><option value="">Seleccione</option><option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option></select><div class="row mt-2"><div class="col"><label class="form-label">Tipo</label><select name="tipoMovimiento" class="form-select" required><option value="ingreso">Ingreso</option><option value="egreso">Egreso</option></select></div><div class="col"><label class="form-label">Monto</label><input name="monto" type="number" step=".01" min=".01" class="form-control" required></div><div class="col"><label class="form-label">Fecha</label><input name="fecha" type="date" class="form-control" required></div></div><label class="form-label mt-2">Concepto</label><input name="concepto" maxlength="200" class="form-control" required><label class="form-label mt-2">Observaciones</label><textarea name="observaciones" class="form-control"></textarea></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-dark">Registrar</button></div></form></div></div></div>
-<div class="modal fade" id="transferModal"><div class="modal-dialog"><div class="modal-content"><form th:action="@{/finanzas/caja-bancos/transferencia}" method="post"><div class="modal-header"><h5>Transferir entre cuentas</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label">Cuenta origen</label><select name="cuentaOrigenId" class="form-select" required><option value="">Seleccione</option><option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"></option></select><label class="form-label mt-2">Cuenta destino</label><select name="cuentaDestinoId" class="form-select" required><option value="">Seleccione</option><option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre+' · '+c.moneda}"></option></select><label class="form-label mt-2">Almacén responsable</label><select name="almacenId" class="form-select" required><option value="">Seleccione</option><option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option></select><div class="row mt-2"><div class="col"><label class="form-label">Monto</label><input name="monto" type="number" step=".01" min=".01" class="form-control" required></div><div class="col"><label class="form-label">Fecha</label><input name="fecha" type="date" class="form-control" required></div></div><label class="form-label mt-2">Observaciones</label><textarea name="observaciones" class="form-control"></textarea></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-dark">Transferir</button></div></form></div></div></div>
-<div th:each="m:${movimientos.content}" th:if="${m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null}" class="modal fade" th:id="${'reverse-'+m.id}"><div class="modal-dialog"><div class="modal-content"><form th:action="@{/finanzas/caja-bancos/movimientos/{id}/revertir(id=${m.id})}" method="post"><div class="modal-header"><h5>Revertir movimiento</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p th:text="${m.concepto+' · '+m.cuentaFinanciera.moneda+' '+m.monto}"></p><div class="alert alert-warning">Se creará el movimiento contrario. El registro original permanecerá en el historial.</div><label class="form-label">Motivo de la reversión</label><textarea name="observaciones" class="form-control" required></textarea></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-danger">Confirmar reversión</button></div></form></div></div></div>
-</section></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<body>
+<section layout:fragment="content">
+    <div class="d-flex justify-content-between align-items-center"><h3>Caja y bancos</h3>
+        <div>
+            <button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#transferModal">Transferir
+            </button>
+            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#movementModal">Movimiento manual
+            </button>
+        </div>
+    </div>
+    <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+    <div class="row g-3 my-2">
+        <div class="col-md-4" th:each="c:${cuentas}">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between"><strong th:text="${c.nombre}"></strong><span
+                            class="badge text-bg-secondary" th:text="${c.tipo}"></span></div>
+                    <div class="fs-3 mt-2" th:text="${c.moneda+' '+c.saldoActual}"></div>
+                    <small class="text-muted" th:text="${c.almacen!=null?c.almacen.nombre:'Cuenta global'}"></small>
+                    <div th:if="${c.banco!=null}" class="small" th:text="${c.banco+' · '+(c.numeroCuenta?:'')}"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form class="card card-body mb-3" method="get">
+        <div class="row g-2">
+            <div class="col"><select name="cuentaId" class="form-select">
+                <option value="">Todas las cuentas</option>
+                <option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre}"
+                        th:selected="${filtro.cuentaId==c.id}"></option>
+            </select></div>
+            <div class="col"><select name="almacenId" class="form-select">
+                <option value="">Todos los almacenes</option>
+                <option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"
+                        th:selected="${filtro.almacenId==a.id}"></option>
+            </select></div>
+            <div class="col"><select name="tipo" class="form-select">
+                <option value="">Ingresos y egresos</option>
+                <option value="ingreso" th:selected="${filtro.tipo=='ingreso'}">Ingresos</option>
+                <option value="egreso" th:selected="${filtro.tipo=='egreso'}">Egresos</option>
+            </select></div>
+            <div class="col"><input name="desde" type="date" class="form-control" th:value="${filtro.desde}"></div>
+            <div class="col"><input name="hasta" type="date" class="form-control" th:value="${filtro.hasta}"></div>
+            <div class="col"><input name="texto" class="form-control" placeholder="Concepto" th:value="${filtro.texto}">
+            </div>
+            <div class="col-auto">
+                <button class="btn btn-dark">Filtrar</button>
+            </div>
+        </div>
+    </form>
+    <div class="row mb-3">
+        <div class="col">
+            <div class="alert alert-success mb-0">Ingresos filtrados: <strong th:text="${'S/ '+totalIngresos}"></strong>
+            </div>
+        </div>
+        <div class="col">
+            <div class="alert alert-danger mb-0">Egresos filtrados: <strong th:text="${'S/ '+totalEgresos}"></strong>
+            </div>
+        </div>
+        <div class="col">
+            <div class="alert alert-secondary mb-0">Flujo neto: <strong
+                    th:text="${'S/ '+totalIngresos.subtract(totalEgresos)}"></strong></div>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Cuenta</th>
+                <th>Almacén</th>
+                <th>Concepto</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Saldo anterior</th>
+                <th>Saldo posterior</th>
+                <th>Usuario</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="m:${movimientos.content}">
+                <td th:text="${m.fecha}"></td>
+                <td th:text="${m.cuentaFinanciera.nombre}"></td>
+                <td th:text="${m.almacen.nombre}"></td>
+                <td>
+                    <div th:text="${m.concepto}"></div>
+                    <small class="text-muted" th:text="${m.observaciones}"></small></td>
+                <td><span class="badge"
+                          th:classappend="${m.tipoMovimiento=='ingreso'?'text-bg-success':'text-bg-danger'}"
+                          th:text="${m.tipoMovimiento}"></span></td>
+                <td th:text="${m.cuentaFinanciera.moneda+' '+m.monto}"></td>
+                <td th:text="${m.saldoAnterior!=null?m.saldoAnterior:'Histórico'}"></td>
+                <td th:text="${m.saldoPosterior!=null?m.saldoPosterior:'Histórico'}"></td>
+                <td th:text="${m.registradoPor!=null?m.registradoPor.username:'Sin usuario'}"></td>
+                <td>
+                    <button th:if="${m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null}"
+                            class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                            th:data-bs-target="${'#reverse-'+m.id}">Revertir
+                    </button>
+                </td>
+            </tr>
+            <tr th:if="${movimientos.empty}">
+                <td colspan="10" class="text-center text-muted">No existen movimientos con estos filtros.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:if="${movimientos.totalPages>1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${movimientos.first?'disabled':''}"><a class="page-link"
+                                                                                         th:href="@{/finanzas/caja-bancos(page=${movimientos.number-1},cuentaId=${filtro.cuentaId},almacenId=${filtro.almacenId},tipo=${filtro.tipo},desde=${filtro.desde},hasta=${filtro.hasta},texto=${filtro.texto})}">Anterior</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link"
+                                                 th:text="${(movimientos.number+1)+' / '+movimientos.totalPages}"></span>
+            </li>
+            <li class="page-item" th:classappend="${movimientos.last?'disabled':''}"><a class="page-link"
+                                                                                        th:href="@{/finanzas/caja-bancos(page=${movimientos.number+1},cuentaId=${filtro.cuentaId},almacenId=${filtro.almacenId},tipo=${filtro.tipo},desde=${filtro.desde},hasta=${filtro.hasta},texto=${filtro.texto})}">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+    <div class="modal fade" id="movementModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/finanzas/caja-bancos/movimiento}" method="post">
+                    <div class="modal-header"><h5>Movimiento manual</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body"><label class="form-label">Cuenta</label><select name="cuentaFinancieraId"
+                                                                                            class="form-select"
+                                                                                            required>
+                        <option value="">Seleccione</option>
+                        <option th:each="c:${cuentas}" th:value="${c.id}"
+                                th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"></option>
+                    </select><label class="form-label mt-2">Almacén responsable</label><select name="almacenId"
+                                                                                               class="form-select"
+                                                                                               required>
+                        <option value="">Seleccione</option>
+                        <option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option>
+                    </select>
+                        <div class="row mt-2">
+                            <div class="col"><label class="form-label">Tipo</label><select name="tipoMovimiento"
+                                                                                           class="form-select" required>
+                                <option value="ingreso">Ingreso</option>
+                                <option value="egreso">Egreso</option>
+                            </select></div>
+                            <div class="col"><label class="form-label">Monto</label><input name="monto" type="number"
+                                                                                           step=".01" min=".01"
+                                                                                           class="form-control"
+                                                                                           required></div>
+                            <div class="col"><label class="form-label">Fecha</label><input name="fecha" type="date"
+                                                                                           class="form-control"
+                                                                                           required></div>
+                        </div>
+                        <label class="form-label mt-2">Concepto</label><input name="concepto" maxlength="200"
+                                                                              class="form-control" required><label
+                                class="form-label mt-2">Observaciones</label><textarea name="observaciones"
+                                                                                       class="form-control"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-dark">Registrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="transferModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/finanzas/caja-bancos/transferencia}" method="post">
+                    <div class="modal-header"><h5>Transferir entre cuentas</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body"><label class="form-label">Cuenta origen</label><select name="cuentaOrigenId"
+                                                                                                   class="form-select"
+                                                                                                   required>
+                        <option value="">Seleccione</option>
+                        <option th:each="c:${cuentas}" th:value="${c.id}"
+                                th:text="${c.nombre+' · '+c.moneda+' '+c.saldoActual}"></option>
+                    </select><label class="form-label mt-2">Cuenta destino</label><select name="cuentaDestinoId"
+                                                                                          class="form-select" required>
+                        <option value="">Seleccione</option>
+                        <option th:each="c:${cuentas}" th:value="${c.id}" th:text="${c.nombre+' · '+c.moneda}"></option>
+                    </select><label class="form-label mt-2">Almacén responsable</label><select name="almacenId"
+                                                                                               class="form-select"
+                                                                                               required>
+                        <option value="">Seleccione</option>
+                        <option th:each="a:${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option>
+                    </select>
+                        <div class="row mt-2">
+                            <div class="col"><label class="form-label">Monto</label><input name="monto" type="number"
+                                                                                           step=".01" min=".01"
+                                                                                           class="form-control"
+                                                                                           required></div>
+                            <div class="col"><label class="form-label">Fecha</label><input name="fecha" type="date"
+                                                                                           class="form-control"
+                                                                                           required></div>
+                        </div>
+                        <label class="form-label mt-2">Observaciones</label><textarea name="observaciones"
+                                                                                      class="form-control"></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-dark">Transferir</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div th:each="m:${movimientos.content}"
+         th:if="${m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null}" class="modal fade"
+         th:id="${'reverse-'+m.id}">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form th:action="@{/finanzas/caja-bancos/movimientos/{id}/revertir(id=${m.id})}" method="post">
+                    <div class="modal-header"><h5>Revertir movimiento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body"><p th:text="${m.concepto+' · '+m.cuentaFinanciera.moneda+' '+m.monto}"></p>
+                        <div class="alert alert-warning">Se creará el movimiento contrario. El registro original
+                            permanecerá en el historial.
+                        </div>
+                        <label class="form-label">Motivo de la reversión</label><textarea name="observaciones"
+                                                                                          class="form-control"
+                                                                                          required></textarea></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-danger">Confirmar reversión</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

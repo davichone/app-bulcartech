@@ -1,6 +1,9 @@
 package com.bulcartech.web.entities.comercial;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Cliente;
+import com.bulcartech.web.entities.terceros.Empleado;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,11 +29,11 @@ public class Venta {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cliente_id", nullable = false)
-    private com.bulcartech.web.entities.terceros.Cliente cliente;
+    private Cliente cliente;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @Column(name = "tipo_venta", nullable = false, length = 20)
     private String tipoVenta;
@@ -67,7 +70,7 @@ public class Venta {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vendedor_id", nullable = true)
-    private com.bulcartech.web.entities.terceros.Empleado vendedor;
+    private Empleado vendedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")

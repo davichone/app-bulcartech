@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ExtraccionDetalleRepository extends JpaRepository<ExtraccionDetalle, Long> {
+
     @EntityGraph(attributePaths = {"registro", "producto", "producto.unidadMedida"})
     List<ExtraccionDetalle> findAllByRegistroIdInOrderByIdAsc(List<Long> registroIds);
 }

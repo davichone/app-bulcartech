@@ -10,6 +10,7 @@ import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.*;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +20,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class CompraService {
     public record Data(Page<Compra> compras, Map<Long, List<CompraDetalle>> detalles) {
     }
@@ -32,18 +34,6 @@ public class CompraService {
     private final StockMovementService movimientos;
     private final CurrentUserService usuario;
     private final FinanzasService finanzas;
-
-    public CompraService(CompraRepository c, CompraDetalleRepository d, ProveedorRepository p, AlmacenRepository a, EmpleadoRepository e, ProductoRepository pr, StockMovementService m, CurrentUserService u, FinanzasService f) {
-        compras = c;
-        detalles = d;
-        proveedores = p;
-        almacenes = a;
-        empleados = e;
-        productos = pr;
-        movimientos = m;
-        usuario = u;
-        finanzas = f;
-    }
 
     @Transactional(readOnly = true)
     public Data list(int page, Long almacenId, String tipoProducto, java.time.LocalDate desde, java.time.LocalDate hasta) {

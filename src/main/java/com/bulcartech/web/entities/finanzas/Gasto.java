@@ -1,10 +1,14 @@
 package com.bulcartech.web.entities.finanzas;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Empleado;
+import com.bulcartech.web.entities.terceros.Proveedor;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -26,11 +30,11 @@ public class Gasto {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "categoria_gasto_id", nullable = false)
-    private com.bulcartech.web.entities.finanzas.CategoriaGasto categoriaGasto;
+    private CategoriaGasto categoriaGasto;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "registrado_por_id")
-    private com.bulcartech.web.entities.terceros.Empleado registradoPor;
+    private Empleado registradoPor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "usuario_id")
@@ -38,11 +42,11 @@ public class Gasto {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proveedor_id", nullable = true)
-    private com.bulcartech.web.entities.terceros.Proveedor proveedor;
+    private Proveedor proveedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacen;
+    private Almacen almacen;
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
@@ -81,5 +85,7 @@ public class Gasto {
     }
 
     @PreUpdate
-    void preUpdate() { updatedAt = LocalDateTime.now(); }
+    void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

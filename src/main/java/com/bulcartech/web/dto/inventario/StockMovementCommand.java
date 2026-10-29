@@ -11,4 +11,5 @@ public record StockMovementCommand(
         String origenTabla,
         Long origenId,
         String observaciones
-) {}
+) {
+}

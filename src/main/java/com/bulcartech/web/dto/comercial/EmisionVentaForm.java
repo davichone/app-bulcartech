@@ -5,7 +5,8 @@ import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
 import java.time.LocalDate;
 
-@Getter @Setter
+@Getter
+@Setter
 public class EmisionVentaForm {
     private Long cuentaFinancieraId;
 

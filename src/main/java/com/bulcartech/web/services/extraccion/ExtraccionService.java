@@ -20,6 +20,7 @@ import com.bulcartech.web.repositories.RegistroExtraccionRepository;
 import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.bulcartech.web.services.inventario.StockMovementService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -37,11 +38,15 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ExtraccionService {
     public record Resumen(BigDecimal volumenM3, long registros, long productos, long canteras,
-                          LocalDate desde, LocalDate hasta) {}
+                          LocalDate desde, LocalDate hasta) {
+    }
+
     public record Data(Page<RegistroExtraccion> registros, Map<Long, List<ExtraccionDetalle>> detalles,
-                       Resumen resumen) {}
+                       Resumen resumen) {
+    }
 
     private final RegistroExtraccionRepository registros;
     private final ExtraccionDetalleRepository detalles;
@@ -53,20 +58,6 @@ public class ExtraccionService {
     private final StockMovementService movimientos;
     private final CurrentUserService usuario;
 
-    public ExtraccionService(RegistroExtraccionRepository registros, ExtraccionDetalleRepository detalles,
-                            CanteraRepository canteras, AlmacenRepository almacenes, ProductoRepository productos,
-                            EmpleadoRepository empleados, MaquinaRepository maquinas,
-                            StockMovementService movimientos, CurrentUserService usuario) {
-        this.registros = registros;
-        this.detalles = detalles;
-        this.canteras = canteras;
-        this.almacenes = almacenes;
-        this.productos = productos;
-        this.empleados = empleados;
-        this.maquinas = maquinas;
-        this.movimientos = movimientos;
-        this.usuario = usuario;
-    }
 
     @Transactional(readOnly = true)
     public Data search(LocalDate desde, LocalDate hasta, Long canteraId, Long almacenId,
@@ -77,7 +68,7 @@ public class ExtraccionService {
         List<Long> ids = result.getContent().stream().map(RegistroExtraccion::getId).toList();
         Map<Long, List<ExtraccionDetalle>> porRegistro = ids.isEmpty() ? Map.of()
                 : detalles.findAllByRegistroIdInOrderByIdAsc(ids).stream()
-                        .collect(Collectors.groupingBy(detalle -> detalle.getRegistro().getId()));
+                .collect(Collectors.groupingBy(detalle -> detalle.getRegistro().getId()));
         LocalDate resumenHasta = hasta == null ? LocalDate.now() : hasta;
         LocalDate resumenDesde = desde == null
                 ? resumenHasta.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) : desde;
@@ -89,16 +80,28 @@ public class ExtraccionService {
         return new Data(result, porRegistro, resumen);
     }
 
-    public List<Cantera> canteras() { return canteras.findAllByActivoTrueOrderByNombreAsc(); }
-    public List<Almacen> almacenes() { return almacenes.findAllByActivoTrueOrderByNombreAsc(); }
+    public List<Cantera> canteras() {
+        return canteras.findAllByActivoTrueOrderByNombreAsc();
+    }
+
+    public List<Almacen> almacenes() {
+        return almacenes.findAllByActivoTrueOrderByNombreAsc();
+    }
+
     @Transactional(readOnly = true)
     public List<Producto> productos() {
         return productos.findAllByActivoTrueAndCategoriaTipoOrderByNombreAsc("agregado").stream()
                 .filter(p -> p.getUnidadMedida() != null && "M3".equalsIgnoreCase(p.getUnidadMedida().getCodigo()))
                 .toList();
     }
-    public List<Empleado> operadores() { return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc(); }
-    public List<Maquina> maquinas() { return maquinas.findAllByActivoTrueOrderByCodigoAsc(); }
+
+    public List<Empleado> operadores() {
+        return empleados.findAllByActivoTrueOrderByPersonaNombreMostradoAsc();
+    }
+
+    public List<Maquina> maquinas() {
+        return maquinas.findAllByActivoTrueOrderByCodigoAsc();
+    }
 
     @Transactional
     public void create(ExtraccionForm form) {

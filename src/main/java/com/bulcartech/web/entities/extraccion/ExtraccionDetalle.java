@@ -22,6 +22,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Table(name = "extraccion_detalle", schema = "extraccion")
 public class ExtraccionDetalle {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)

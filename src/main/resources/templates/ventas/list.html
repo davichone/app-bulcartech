@@ -131,7 +131,8 @@
                                 <button class="btn btn-success btn-sm" data-bs-toggle="modal"
                                         th:data-bs-target="${'#issue-'+v.id}">E
                                 </button>
-                                <a class="btn btn-outline-dark btn-sm" th:href="@{/ventas/{id}/editar(id=${v.id})}">ED</a>
+                                <a class="btn btn-outline-dark btn-sm"
+                                   th:href="@{/ventas/{id}/editar(id=${v.id})}">ED</a>
                                 <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
                                         th:data-bs-target="${'#cancel-'+v.id}" title="Anular"><i class="bi bi-x-lg"></i>
                                 </button>

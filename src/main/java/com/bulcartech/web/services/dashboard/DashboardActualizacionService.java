@@ -1,5 +1,6 @@
 package com.bulcartech.web.services.dashboard;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,12 +8,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 @Service
+@RequiredArgsConstructor
 public class DashboardActualizacionService {
     private final JdbcTemplate jdbc;
-
-    public DashboardActualizacionService(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
 
     // Cada resumen confirma por separado. Un fallo deja sus avisos para el siguiente intento.
     @Transactional(timeout = 45)

@@ -6,27 +6,25 @@ import com.bulcartech.web.services.comercial.DevolucionVentaService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
 import java.util.*;
 import java.time.LocalDate;
+
 import org.springframework.format.annotation.DateTimeFormat;
 
 @Controller
 @RequestMapping("/ventas")
+@RequiredArgsConstructor
 public class VentaController {
     private final VentaService service;
     private final FinanzasService finanzas;
     private final DevolucionVentaService devoluciones;
-
-    public VentaController(VentaService service, FinanzasService finanzas, DevolucionVentaService devoluciones) {
-        this.service = service;
-        this.finanzas = finanzas;
-        this.devoluciones = devoluciones;
-    }
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page,

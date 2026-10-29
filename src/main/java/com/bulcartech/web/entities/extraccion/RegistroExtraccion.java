@@ -1,10 +1,16 @@
 package com.bulcartech.web.entities.extraccion;
 
+import com.bulcartech.web.entities.general.Almacen;
+import com.bulcartech.web.entities.general.Cantera;
+import com.bulcartech.web.entities.maquinaria.Maquina;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Empleado;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -22,19 +28,19 @@ public class RegistroExtraccion {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cantera_id", nullable = false)
-    private com.bulcartech.web.entities.general.Cantera cantera;
+    private Cantera cantera;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_destino_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacenDestino;
+    private Almacen almacenDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "operador_id", nullable = true)
-    private com.bulcartech.web.entities.terceros.Empleado operador;
+    private Empleado operador;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "maquina_id", nullable = true)
-    private com.bulcartech.web.entities.maquinaria.Maquina maquina;
+    private Maquina maquina;
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;

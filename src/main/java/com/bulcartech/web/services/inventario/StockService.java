@@ -10,6 +10,7 @@ import com.bulcartech.web.repositories.StockAlmacenRepository;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.Table;
 import org.apache.commons.lang3.StringUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,17 +20,11 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@RequiredArgsConstructor
 public class StockService implements StockQuery {
     private final AlmacenRepository almacenRepository;
     private final ProductoRepository productoRepository;
     private final StockAlmacenRepository stockRepository;
-
-    public StockService(AlmacenRepository almacenRepository, ProductoRepository productoRepository,
-                        StockAlmacenRepository stockRepository) {
-        this.almacenRepository = almacenRepository;
-        this.productoRepository = productoRepository;
-        this.stockRepository = stockRepository;
-    }
 
     @Transactional(readOnly = true)
     public List<Almacen> activeWarehouses() {

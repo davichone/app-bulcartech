@@ -7,6 +7,7 @@ import com.bulcartech.web.entities.inventario.Producto;
 import com.bulcartech.web.repositories.CategoriaProductoRepository;
 import com.bulcartech.web.repositories.ProductoRepository;
 import com.bulcartech.web.repositories.UnidadMedidaRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,18 +15,12 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 public class ProductoService {
+
     private final ProductoRepository productoRepository;
     private final CategoriaProductoRepository categoriaRepository;
     private final UnidadMedidaRepository unidadRepository;
-
-    public ProductoService(ProductoRepository productoRepository,
-                           CategoriaProductoRepository categoriaRepository,
-                           UnidadMedidaRepository unidadRepository) {
-        this.productoRepository = productoRepository;
-        this.categoriaRepository = categoriaRepository;
-        this.unidadRepository = unidadRepository;
-    }
 
     @Transactional(readOnly = true)
     public List<Producto> search(String search) {

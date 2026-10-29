@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.rrhh;
 
+import com.bulcartech.web.entities.terceros.Empleado;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,7 +24,7 @@ public class AdelantoSueldo {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "empleado_id", nullable = false)
-    private com.bulcartech.web.entities.terceros.Empleado empleado;
+    private Empleado empleado;
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
@@ -38,7 +40,7 @@ public class AdelantoSueldo {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "planilla_detalle_id", nullable = true)
-    private com.bulcartech.web.entities.rrhh.PlanillaDetalle planillaDetalle;
+    private PlanillaDetalle planillaDetalle;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;

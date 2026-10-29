@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.terceros.ClienteForm;
 import com.bulcartech.web.services.terceros.BusinessRuleException;
 import com.bulcartech.web.services.terceros.ClienteService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,12 +18,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/clientes")
+@RequiredArgsConstructor
+
 public class ClienteController {
     private final ClienteService clienteService;
-
-    public ClienteController(ClienteService clienteService) {
-        this.clienteService = clienteService;
-    }
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String search, Model model) {
@@ -37,7 +36,7 @@ public class ClienteController {
         model.addAttribute("openCreateModal", true);
         return "clientes/list";
     }
-    //      /clientes/guardar
+
     @PostMapping("/guardar")
     public String save(@Valid @ModelAttribute("form") ClienteForm form,
                        BindingResult result, Model model, RedirectAttributes redirect) {

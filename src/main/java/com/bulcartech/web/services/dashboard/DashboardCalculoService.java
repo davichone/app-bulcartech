@@ -1,6 +1,7 @@
 package com.bulcartech.web.services.dashboard;
 
 import com.bulcartech.web.dto.dashboard.DashboardMensual;
+import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,12 +13,11 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 
 @Service
+@RequiredArgsConstructor
 public class DashboardCalculoService {
+
     private final JdbcTemplate jdbc;
 
-    public DashboardCalculoService(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public DashboardMensual mensual(YearMonth periodo) {

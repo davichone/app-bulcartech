@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.finanzas;
 
+import com.bulcartech.web.entities.comercial.Venta;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,7 +24,7 @@ public class CuentaPorCobrar {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "venta_id", nullable = false)
-    private com.bulcartech.web.entities.comercial.Venta venta;
+    private Venta venta;
 
     @Column(name = "monto_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal montoTotal;
@@ -52,5 +54,7 @@ public class CuentaPorCobrar {
     }
 
     @PreUpdate
-    void preUpdate() { updatedAt = LocalDateTime.now(); }
+    void preUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 }

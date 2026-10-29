@@ -10,13 +10,15 @@
             <h3 class="fw-bold text-dark mb-1">Clientes</h3>
             <p class="text-secondary small mb-0">Directorio y gestión de clientes de la empresa</p>
         </div>
-        <button class="btn btn-dark btn-sm px-3 py-2 shadow-sm" type="button" data-bs-toggle="modal" data-bs-target="#createClientModal">
+        <button class="btn btn-dark btn-sm px-3 py-2 shadow-sm" type="button" data-bs-toggle="modal"
+                data-bs-target="#createClientModal">
             <i class="bi bi-plus-lg me-1"></i> Nuevo cliente
         </button>
     </div>
 
     <!-- Alerta de éxito -->
-    <div th:if="${success}" class="alert alert-success alert-dismissible fade show rounded-3 small py-2 mb-3 shadow-sm" role="alert">
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show rounded-3 small py-2 mb-3 shadow-sm"
+         role="alert">
         <i class="bi bi-check-circle me-1"></i> <span th:text="${success}"></span>
         <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
@@ -30,7 +32,8 @@
                 <div class="col-md">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-white text-secondary border-end-0"><i class="bi bi-search"></i></span>
-                        <input class="form-control border-start-0 ps-0" name="search" th:value="${search}" placeholder="Buscar por documento, nombre o código...">
+                        <input class="form-control border-start-0 ps-0" name="search" th:value="${search}"
+                               placeholder="Buscar por documento, nombre o código...">
                     </div>
                 </div>
                 <div class="col-auto">
@@ -59,7 +62,8 @@
                 <tr th:each="cliente : ${clientes}">
                     <td class="ps-4 font-monospace small text-muted" th:text="${cliente.codigoCliente ?: '-'}"></td>
                     <td>
-                        <span class="badge bg-light text-dark border small" th:text="${cliente.persona.tipoDocumento}"></span>
+                        <span class="badge bg-light text-dark border small"
+                              th:text="${cliente.persona.tipoDocumento}"></span>
                         <span class="fw-medium" th:text="${cliente.persona.numeroDocumento}"></span>
                     </td>
                     <td>
@@ -67,14 +71,19 @@
                         <div class="small text-secondary" th:text="${cliente.persona.nombreComercial}"></div>
                     </td>
                     <td>
-                        <div class="small text-dark"><i class="bi bi-telephone text-muted me-1"></i> <span th:text="${cliente.persona.telefono ?: '-'}"></span></div>
-                        <div class="small text-secondary"><i class="bi bi-envelope text-muted me-1"></i> <span th:text="${cliente.persona.email}"></span></div>
+                        <div class="small text-dark"><i class="bi bi-telephone text-muted me-1"></i> <span
+                                th:text="${cliente.persona.telefono ?: '-'}"></span></div>
+                        <div class="small text-secondary"><i class="bi bi-envelope text-muted me-1"></i> <span
+                                th:text="${cliente.persona.email}"></span></div>
                     </td>
                     <td>
-                        <span class="badge rounded-pill px-2 py-1" th:classappend="${cliente.persona.activo} ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'" th:text="${cliente.persona.activo} ? 'Activo' : 'Inactivo'"></span>
+                        <span class="badge rounded-pill px-2 py-1"
+                              th:classappend="${cliente.persona.activo} ? 'bg-success-subtle text-success border border-success-subtle' : 'bg-secondary-subtle text-secondary border border-secondary-subtle'"
+                              th:text="${cliente.persona.activo} ? 'Activo' : 'Inactivo'"></span>
                     </td>
                     <td class="pe-4 text-end">
-                        <a class="btn btn-sm btn-outline-secondary px-2 py-1" th:href="@{/clientes/{id}/editar(id=${cliente.id})}" title="Editar">
+                        <a class="btn btn-sm btn-outline-secondary px-2 py-1"
+                           th:href="@{/clientes/{id}/editar(id=${cliente.id})}" title="Editar">
                             <i class="bi bi-pencil"></i>
                         </a>
                     </td>
@@ -91,7 +100,8 @@
     </div>
 
     <!-- Modal de Creación -->
-    <div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel" aria-hidden="true">
+    <div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel"
+         aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                 <form th:action="@{/clientes/guardar}" th:object="${form}" method="post">
@@ -106,7 +116,8 @@
                     <div class="modal-body p-4">
                         <input type="hidden" th:field="*{clienteId}">
 
-                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+                        <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3"
+                             th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
 
                         <th:block th:replace="~{fragments/persona-form :: fields}"></th:block>
 
@@ -115,15 +126,21 @@
                         <div class="row g-3">
                             <div class="col-md-5">
                                 <label class="form-label small fw-semibold text-muted">Código de cliente</label>
-                                <input class="form-control form-control-sm" th:field="*{codigoCliente}" maxlength="20" placeholder="Se generará automáticamente">
-                                <div class="form-text text-muted" style="font-size: .72rem;">Puede dejarlo vacío para generarlo automáticamente.</div>
+                                <input class="form-control form-control-sm" th:field="*{codigoCliente}" maxlength="20"
+                                       placeholder="Se generará automáticamente">
+                                <div class="form-text text-muted" style="font-size: .72rem;">Puede dejarlo vacío para
+                                    generarlo automáticamente.
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer bg-light px-4 py-3 border-0">
-                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
                         <button class="btn btn-dark btn-sm px-4" type="submit"
-                                th:text="${form.clienteId == null ? 'Crear cliente' : 'Guardar cambios'}">Guardar</button>
+                                th:text="${form.clienteId == null ? 'Crear cliente' : 'Guardar cambios'}">Guardar
+                        </button>
                     </div>
                 </form>
             </div>
@@ -132,12 +149,14 @@
 </section>
 <script layout:fragment="script" th:inline="javascript">
     const typeSelect = document.getElementById('tipoPersona');
+
     function togglePersonType() {
         if (!typeSelect) return;
         const company = typeSelect.value === 'JURIDICA';
         document.querySelectorAll('.company-field').forEach(e => e.style.display = company ? '' : 'none');
         document.querySelectorAll('.natural-field').forEach(e => e.style.display = company ? 'none' : '');
     }
+
     if (typeSelect) {
         typeSelect.addEventListener('change', togglePersonType);
         togglePersonType();

@@ -1,2 +1,18 @@
-package com.bulcartech.web.dto.produccion; import jakarta.validation.constraints.*; import java.math.BigDecimal;
-public class ConsumoForm{@NotNull private Long productoId;@NotNull @DecimalMin("0.0001") private BigDecimal cantidad;public Long getProductoId(){return productoId;}public void setProductoId(Long v){productoId=v;}public BigDecimal getCantidad(){return cantidad;}public void setCantidad(BigDecimal v){cantidad=v;}}
+package com.bulcartech.web.dto.produccion;
+
+import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+public class ConsumoForm {
+    @NotNull
+    private Long productoId;
+    @NotNull
+    @DecimalMin("0.0001")
+    private BigDecimal cantidad;
+
+}

@@ -3,17 +3,16 @@ package com.bulcartech.web.services.terceros;
 import com.bulcartech.web.dto.terceros.PersonaForm;
 import com.bulcartech.web.entities.terceros.Persona;
 import com.bulcartech.web.repositories.PersonaRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 public class PersonaService {
-    private final PersonaRepository personaRepository;
 
-    public PersonaService(PersonaRepository personaRepository) {
-        this.personaRepository = personaRepository;
-    }
+    private final PersonaRepository personaRepository;
 
     public Persona resolveAndUpdate(PersonaForm form) {
         String tipoDocumento = normalize(form.getTipoDocumento());

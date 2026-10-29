@@ -9,10 +9,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+
 import jakarta.persistence.LockModeType;
 
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
+
     boolean existsByCodigoIgnoreCase(String codigo);
+
     boolean existsByCodigoIgnoreCaseAndIdNot(String codigo, Long id);
 
     @EntityGraph(attributePaths = {"categoria", "unidadMedida"})

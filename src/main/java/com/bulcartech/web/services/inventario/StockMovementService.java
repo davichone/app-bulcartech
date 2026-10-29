@@ -8,6 +8,7 @@ import com.bulcartech.web.entities.inventario.StockAlmacen;
 import com.bulcartech.web.entities.inventario.TipoMovimientoInventario;
 import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,26 +17,15 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
+@RequiredArgsConstructor
 public class StockMovementService {
+
     private final AlmacenRepository almacenRepository;
     private final ProductoRepository productoRepository;
     private final StockAlmacenRepository stockRepository;
     private final TipoMovimientoInventarioRepository movementTypeRepository;
     private final KardexInventarioRepository kardexRepository;
     private final CurrentUserService currentUserService;
-
-    public StockMovementService(AlmacenRepository almacenRepository, ProductoRepository productoRepository,
-                                StockAlmacenRepository stockRepository,
-                                TipoMovimientoInventarioRepository movementTypeRepository,
-                                KardexInventarioRepository kardexRepository,
-                                CurrentUserService currentUserService) {
-        this.almacenRepository = almacenRepository;
-        this.productoRepository = productoRepository;
-        this.stockRepository = stockRepository;
-        this.movementTypeRepository = movementTypeRepository;
-        this.kardexRepository = kardexRepository;
-        this.currentUserService = currentUserService;
-    }
 
     @Transactional
     public KardexInventario register(StockMovementCommand command) {
@@ -44,8 +34,10 @@ public class StockMovementService {
                 .orElseThrow(() -> new InventoryBusinessException("El producto no existe"));
         Almacen warehouse = almacenRepository.findById(command.almacenId())
                 .orElseThrow(() -> new InventoryBusinessException("El almacén no existe"));
-        if (!Boolean.TRUE.equals(product.getActivo())) throw new InventoryBusinessException("El producto está inactivo");
-        if (!Boolean.TRUE.equals(warehouse.getActivo())) throw new InventoryBusinessException("El almacén está inactivo");
+        if (!Boolean.TRUE.equals(product.getActivo()))
+            throw new InventoryBusinessException("El producto está inactivo");
+        if (!Boolean.TRUE.equals(warehouse.getActivo()))
+            throw new InventoryBusinessException("El almacén está inactivo");
 
         TipoMovimientoInventario movementType = movementTypeRepository
                 .findByCodigoIgnoreCase(command.tipoMovimientoCodigo().trim())

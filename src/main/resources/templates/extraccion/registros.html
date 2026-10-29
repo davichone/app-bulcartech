@@ -1,18 +1,73 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
 <head>
     <title>Extracción - Bulcar Tech</title>
     <style>
-        .metric-card { border: 0; border-radius: 1rem; box-shadow: 0 .25rem 1rem rgba(31,45,61,.07); height: 100%; }
-        .metric-icon { width: 2.7rem; height: 2.7rem; display: grid; place-items: center; border-radius: .8rem; font-size: 1.2rem; flex: none; }
-        .metric-value { font-size: 1.5rem; font-weight: 750; }
-        .filter-card { border: 0; border-radius: 1rem; box-shadow: 0 .25rem 1rem rgba(31,45,61,.07); }
-        .extraction-table { font-size: .88rem; }
-        .extraction-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .035em; color: #6b7785; white-space: nowrap; padding: .8rem; }
-        .extraction-table td { padding: .72rem .8rem; }
-        .extraction-product + .extraction-product { border-top: 1px solid #edf0f2; margin-top: .4rem; padding-top: .4rem; }
-        .extraction-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(115px, 160px) 38px; gap: .75rem; align-items: end; }
-        @media (max-width: 576px) { .extraction-line { grid-template-columns: minmax(0, 1fr) 110px 38px; gap: .4rem; } }
+        .metric-card {
+            border: 0;
+            border-radius: 1rem;
+            box-shadow: 0 .25rem 1rem rgba(31, 45, 61, .07);
+            height: 100%;
+        }
+
+        .metric-icon {
+            width: 2.7rem;
+            height: 2.7rem;
+            display: grid;
+            place-items: center;
+            border-radius: .8rem;
+            font-size: 1.2rem;
+            flex: none;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 750;
+        }
+
+        .filter-card {
+            border: 0;
+            border-radius: 1rem;
+            box-shadow: 0 .25rem 1rem rgba(31, 45, 61, .07);
+        }
+
+        .extraction-table {
+            font-size: .88rem;
+        }
+
+        .extraction-table th {
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .035em;
+            color: #6b7785;
+            white-space: nowrap;
+            padding: .8rem;
+        }
+
+        .extraction-table td {
+            padding: .72rem .8rem;
+        }
+
+        .extraction-product + .extraction-product {
+            border-top: 1px solid #edf0f2;
+            margin-top: .4rem;
+            padding-top: .4rem;
+        }
+
+        .extraction-line {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(115px, 160px) 38px;
+            gap: .75rem;
+            align-items: end;
+        }
+
+        @media (max-width: 576px) {
+            .extraction-line {
+                grid-template-columns: minmax(0, 1fr) 110px 38px;
+                gap: .4rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -20,127 +75,350 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h3 class="fw-bold mb-1">Extracción de agregados</h3>
-            <p class="text-muted small mb-0" th:text="${historial ? 'Historial general de extracción' : 'Mostrando los 30 registros más recientes'}"></p>
+            <p class="text-muted small mb-0"
+               th:text="${historial ? 'Historial general de extracción' : 'Mostrando los 30 registros más recientes'}"></p>
         </div>
-        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#extractionModal"><i class="bi bi-plus-lg me-1"></i>Nueva extracción</button>
+        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#extractionModal"><i
+                class="bi bi-plus-lg me-1"></i>Nueva extracción
+        </button>
     </div>
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
 
     <div class="d-flex justify-content-between align-items-center mb-2">
         <h6 class="fw-bold mb-0">Resumen del período</h6>
-        <small class="text-muted" th:text="${#temporals.format(resumen.desde, 'dd/MM/yyyy') + ' al ' + #temporals.format(resumen.hasta, 'dd/MM/yyyy')}"></small>
+        <small class="text-muted"
+               th:text="${#temporals.format(resumen.desde, 'dd/MM/yyyy') + ' al ' + #temporals.format(resumen.hasta, 'dd/MM/yyyy')}"></small>
     </div>
     <div class="row g-3 mb-4">
-        <div class="col-xl-3 col-md-6"><div class="card metric-card"><div class="card-body d-flex align-items-center gap-3"><div class="metric-icon bg-info-subtle text-info"><i class="bi bi-layers"></i></div><div><div class="metric-value" th:text="${#numbers.formatDecimal(resumen.volumenM3, 1, 'COMMA', 3, 'POINT')}">0</div><small class="text-muted">Volumen extraído (m³)</small></div></div></div></div>
-        <div class="col-xl-3 col-md-6"><div class="card metric-card"><div class="card-body d-flex align-items-center gap-3"><div class="metric-icon bg-success-subtle text-success"><i class="bi bi-clipboard-check"></i></div><div><div class="metric-value" th:text="${resumen.registros}">0</div><small class="text-muted">Extracciones registradas</small></div></div></div></div>
-        <div class="col-xl-3 col-md-6"><div class="card metric-card"><div class="card-body d-flex align-items-center gap-3"><div class="metric-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div><div><div class="metric-value" th:text="${resumen.productos}">0</div><small class="text-muted">Tipos de agregado</small></div></div></div></div>
-        <div class="col-xl-3 col-md-6"><div class="card metric-card"><div class="card-body d-flex align-items-center gap-3"><div class="metric-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-geo-alt"></i></div><div><div class="metric-value" th:text="${resumen.canteras}">0</div><small class="text-muted">Canteras con actividad</small></div></div></div></div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="metric-icon bg-info-subtle text-info"><i class="bi bi-layers"></i></div>
+                    <div>
+                        <div class="metric-value"
+                             th:text="${#numbers.formatDecimal(resumen.volumenM3, 1, 'COMMA', 3, 'POINT')}">0
+                        </div>
+                        <small class="text-muted">Volumen extraído (m³)</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="metric-icon bg-success-subtle text-success"><i class="bi bi-clipboard-check"></i></div>
+                    <div>
+                        <div class="metric-value" th:text="${resumen.registros}">0</div>
+                        <small class="text-muted">Extracciones registradas</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="metric-icon bg-primary-subtle text-primary"><i class="bi bi-box-seam"></i></div>
+                    <div>
+                        <div class="metric-value" th:text="${resumen.productos}">0</div>
+                        <small class="text-muted">Tipos de agregado</small></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card metric-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="metric-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-geo-alt"></i></div>
+                    <div>
+                        <div class="metric-value" th:text="${resumen.canteras}">0</div>
+                        <small class="text-muted">Canteras con actividad</small></div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="card filter-card mb-3"><div class="card-body">
-        <form method="get" th:action="@{/extraccion/registros}" class="row g-2 align-items-end">
-            <input type="hidden" name="historial" th:value="${historial}">
-            <div class="col-xl-3 col-md-4"><label class="form-label small fw-semibold" for="filterCantera">Cantera</label><select id="filterCantera" name="canteraId" class="form-select form-select-sm"><option value="">Todas las canteras</option><option th:each="c : ${canteras}" th:value="${c.id}" th:text="${c.nombre}" th:selected="${c.id == canteraId}"></option></select></div>
-            <div class="col-xl-3 col-md-4"><label class="form-label small fw-semibold" for="filterProducto">Tipo de agregado</label><select id="filterProducto" name="productoId" class="form-select form-select-sm"><option value="">Todos los agregados</option><option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}" th:selected="${p.id == productoId}"></option></select></div>
-            <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold" for="filterAlmacen">Almacén destino</label><select id="filterAlmacen" name="almacenId" class="form-select form-select-sm"><option value="">Todos los almacenes</option><option th:each="a : ${almacenes}" th:value="${a.id}" th:text="${a.nombre}" th:selected="${a.id == almacenId}"></option></select></div>
-            <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold" for="filterDesde">Desde</label><input id="filterDesde" type="date" name="desde" class="form-control form-control-sm" th:value="${desde}"></div>
-            <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold" for="filterHasta">Hasta</label><input id="filterHasta" type="date" name="hasta" class="form-control form-control-sm" th:value="${hasta}"></div>
-            <div class="col-12 d-flex justify-content-end gap-2"><button class="btn btn-dark btn-sm"><i class="bi bi-funnel me-1"></i>Filtrar</button><a class="btn btn-outline-secondary btn-sm" th:href="${historial} ? @{/extraccion/registros(historial=true)} : @{/extraccion/registros}">Limpiar</a></div>
-        </form>
-    </div></div>
+    <div class="card filter-card mb-3">
+        <div class="card-body">
+            <form method="get" th:action="@{/extraccion/registros}" class="row g-2 align-items-end">
+                <input type="hidden" name="historial" th:value="${historial}">
+                <div class="col-xl-3 col-md-4"><label class="form-label small fw-semibold"
+                                                      for="filterCantera">Cantera</label><select id="filterCantera"
+                                                                                                 name="canteraId"
+                                                                                                 class="form-select form-select-sm">
+                    <option value="">Todas las canteras</option>
+                    <option th:each="c : ${canteras}" th:value="${c.id}" th:text="${c.nombre}"
+                            th:selected="${c.id == canteraId}"></option>
+                </select></div>
+                <div class="col-xl-3 col-md-4"><label class="form-label small fw-semibold" for="filterProducto">Tipo de
+                    agregado</label><select id="filterProducto" name="productoId" class="form-select form-select-sm">
+                    <option value="">Todos los agregados</option>
+                    <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre}"
+                            th:selected="${p.id == productoId}"></option>
+                </select></div>
+                <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold" for="filterAlmacen">Almacén
+                    destino</label><select id="filterAlmacen" name="almacenId" class="form-select form-select-sm">
+                    <option value="">Todos los almacenes</option>
+                    <option th:each="a : ${almacenes}" th:value="${a.id}" th:text="${a.nombre}"
+                            th:selected="${a.id == almacenId}"></option>
+                </select></div>
+                <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold"
+                                                      for="filterDesde">Desde</label><input id="filterDesde" type="date"
+                                                                                            name="desde"
+                                                                                            class="form-control form-control-sm"
+                                                                                            th:value="${desde}"></div>
+                <div class="col-xl-2 col-md-4"><label class="form-label small fw-semibold"
+                                                      for="filterHasta">Hasta</label><input id="filterHasta" type="date"
+                                                                                            name="hasta"
+                                                                                            class="form-control form-control-sm"
+                                                                                            th:value="${hasta}"></div>
+                <div class="col-12 d-flex justify-content-end gap-2">
+                    <button class="btn btn-dark btn-sm"><i class="bi bi-funnel me-1"></i>Filtrar</button>
+                    <a class="btn btn-outline-secondary btn-sm"
+                       th:href="${historial} ? @{/extraccion/registros(historial=true)} : @{/extraccion/registros}">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
         <small class="text-muted" th:text="|${registros.totalElements} registro(s) encontrados|"></small>
-        <a th:if="${!historial}" class="btn btn-outline-primary btn-sm" th:href="@{/extraccion/registros(historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}"><i class="bi bi-clock-history me-1"></i>Mostrar historial</a>
-        <a th:if="${historial}" class="btn btn-outline-secondary btn-sm" th:href="@{/extraccion/registros(canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Volver a recientes</a>
+        <a th:if="${!historial}" class="btn btn-outline-primary btn-sm"
+           th:href="@{/extraccion/registros(historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}"><i
+                class="bi bi-clock-history me-1"></i>Mostrar historial</a>
+        <a th:if="${historial}" class="btn btn-outline-secondary btn-sm"
+           th:href="@{/extraccion/registros(canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Volver
+            a recientes</a>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden"><div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 extraction-table">
-            <thead class="table-light"><tr><th>Fecha</th><th>Cantera / Destino</th><th>Material extraído</th><th>Operación</th><th>Registrado por</th><th></th></tr></thead>
-            <tbody>
-            <tr th:each="r : ${registros.content}">
-                <td class="text-nowrap"><strong th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}"></strong><div class="small text-muted" th:text="|Extracción #${r.id}|"></div></td>
-                <td><div class="fw-semibold" th:text="${r.cantera.nombre}"></div><div class="small text-muted"><i class="bi bi-arrow-right me-1"></i><span th:text="${r.almacenDestino.nombre}"></span></div></td>
-                <td><div class="extraction-product" th:each="d : ${detallesPorRegistro[r.id]}"><div class="fw-semibold" th:text="${d.producto.nombre}"></div><div class="small text-muted"><span th:text="${d.cantidadExtraida}"></span> <span th:text="${d.producto.unidadMedida.codigo}"></span></div></div></td>
-                <td><div th:text="${r.operador?.persona?.nombreMostrado ?: 'Sin operador'}"></div><small class="text-muted" th:text="${r.maquina?.codigo ?: 'Sin máquina'}"></small></td>
-                <td><span class="badge bg-light text-dark border" th:text="${r.usuario.username}"></span></td>
-                <td><button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" th:data-bs-target="${'#extraction-detail-' + r.id}"><i class="bi bi-eye me-1"></i>Detalle</button></td>
-            </tr>
-            <tr th:if="${registros.empty}"><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>No se encontraron registros de extracción.</td></tr>
-            </tbody>
-        </table>
-    </div></div>
-    <nav class="mt-3" aria-label="Páginas del historial" th:if="${historial and registros.totalPages > 1}"><ul class="pagination pagination-sm">
-        <li class="page-item" th:if="${registros.hasPrevious()}"><a class="page-link" th:href="@{/extraccion/registros(page=${registros.number - 1},historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Anterior</a></li>
-        <li class="page-item disabled" th:unless="${registros.hasPrevious()}"><span class="page-link">Anterior</span></li>
-        <li class="page-item disabled"><span class="page-link" th:text="|${registros.number + 1} / ${registros.totalPages}|"></span></li>
-        <li class="page-item" th:if="${registros.hasNext()}"><a class="page-link" th:href="@{/extraccion/registros(page=${registros.number + 1},historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Siguiente</a></li>
-        <li class="page-item disabled" th:unless="${registros.hasNext()}"><span class="page-link">Siguiente</span></li>
-    </ul></nav>
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 extraction-table">
+                <thead class="table-light">
+                <tr>
+                    <th>Fecha</th>
+                    <th>Cantera / Destino</th>
+                    <th>Material extraído</th>
+                    <th>Operación</th>
+                    <th>Registrado por</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${registros.content}">
+                    <td class="text-nowrap"><strong th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}"></strong>
+                        <div class="small text-muted" th:text="|Extracción #${r.id}|"></div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold" th:text="${r.cantera.nombre}"></div>
+                        <div class="small text-muted"><i class="bi bi-arrow-right me-1"></i><span
+                                th:text="${r.almacenDestino.nombre}"></span></div>
+                    </td>
+                    <td>
+                        <div class="extraction-product" th:each="d : ${detallesPorRegistro[r.id]}">
+                            <div class="fw-semibold" th:text="${d.producto.nombre}"></div>
+                            <div class="small text-muted"><span th:text="${d.cantidadExtraida}"></span> <span
+                                    th:text="${d.producto.unidadMedida.codigo}"></span></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div th:text="${r.operador?.persona?.nombreMostrado ?: 'Sin operador'}"></div>
+                        <small class="text-muted" th:text="${r.maquina?.codigo ?: 'Sin máquina'}"></small></td>
+                    <td><span class="badge bg-light text-dark border" th:text="${r.usuario.username}"></span></td>
+                    <td>
+                        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal"
+                                th:data-bs-target="${'#extraction-detail-' + r.id}"><i class="bi bi-eye me-1"></i>Detalle
+                        </button>
+                    </td>
+                </tr>
+                <tr th:if="${registros.empty}">
+                    <td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox d-block fs-3 mb-2"></i>No
+                        se encontraron registros de extracción.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <nav class="mt-3" aria-label="Páginas del historial" th:if="${historial and registros.totalPages > 1}">
+        <ul class="pagination pagination-sm">
+            <li class="page-item" th:if="${registros.hasPrevious()}"><a class="page-link"
+                                                                        th:href="@{/extraccion/registros(page=${registros.number - 1},historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Anterior</a>
+            </li>
+            <li class="page-item disabled" th:unless="${registros.hasPrevious()}"><span
+                    class="page-link">Anterior</span></li>
+            <li class="page-item disabled"><span class="page-link"
+                                                 th:text="|${registros.number + 1} / ${registros.totalPages}|"></span>
+            </li>
+            <li class="page-item" th:if="${registros.hasNext()}"><a class="page-link"
+                                                                    th:href="@{/extraccion/registros(page=${registros.number + 1},historial=true,canteraId=${canteraId},productoId=${productoId},almacenId=${almacenId},desde=${desde},hasta=${hasta})}">Siguiente</a>
+            </li>
+            <li class="page-item disabled" th:unless="${registros.hasNext()}"><span class="page-link">Siguiente</span>
+            </li>
+        </ul>
+    </nav>
 
     <div th:each="r : ${registros.content}" class="modal fade" th:id="${'extraction-detail-' + r.id}" tabindex="-1">
-        <div class="modal-dialog modal-lg"><div class="modal-content">
-            <div class="modal-header"><div><h5 class="mb-0">Detalle de extracción</h5><small class="text-muted" th:text="|Extracción #${r.id} · ${#temporals.format(r.fecha, 'dd/MM/yyyy')}|"></small></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-            <div class="modal-body">
-                <div class="row g-3 mb-3">
-                    <div class="col-sm-6 col-lg-4"><div class="small text-muted">Cantera</div><strong th:text="${r.cantera.nombre}"></strong></div>
-                    <div class="col-sm-6 col-lg-4"><div class="small text-muted">Almacén destino</div><strong th:text="${r.almacenDestino.nombre}"></strong></div>
-                    <div class="col-sm-6 col-lg-4"><div class="small text-muted">Operador</div><strong th:text="${r.operador?.persona?.nombreMostrado ?: 'Sin operador'}"></strong></div>
-                    <div class="col-sm-6 col-lg-4"><div class="small text-muted">Máquina</div><strong th:text="${r.maquina?.codigo ?: 'Sin máquina'}"></strong></div>
-                    <div class="col-sm-6 col-lg-4"><div class="small text-muted">Registrado por</div><strong th:text="${r.usuario.username}"></strong></div>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div><h5 class="mb-0">Detalle de extracción</h5><small class="text-muted"
+                                                                           th:text="|Extracción #${r.id} · ${#temporals.format(r.fecha, 'dd/MM/yyyy')}|"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <h6 class="small text-muted text-uppercase">Productos extraídos</h6>
-                <div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Producto</th><th>Código</th><th class="text-end">Cantidad</th></tr></thead><tbody><tr th:each="d : ${detallesPorRegistro[r.id]}"><td class="fw-semibold" th:text="${d.producto.nombre}"></td><td th:text="${d.producto.codigo}"></td><td class="text-end" th:text="|${d.cantidadExtraida} ${d.producto.unidadMedida.codigo}|"></td></tr></tbody></table></div>
-                <div th:if="${r.observaciones != null}" class="alert alert-light border mb-0"><small class="text-muted d-block">Observaciones</small><span th:text="${r.observaciones}"></span></div>
+                <div class="modal-body">
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="small text-muted">Cantera</div>
+                            <strong th:text="${r.cantera.nombre}"></strong></div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="small text-muted">Almacén destino</div>
+                            <strong th:text="${r.almacenDestino.nombre}"></strong></div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="small text-muted">Operador</div>
+                            <strong th:text="${r.operador?.persona?.nombreMostrado ?: 'Sin operador'}"></strong></div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="small text-muted">Máquina</div>
+                            <strong th:text="${r.maquina?.codigo ?: 'Sin máquina'}"></strong></div>
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="small text-muted">Registrado por</div>
+                            <strong th:text="${r.usuario.username}"></strong></div>
+                    </div>
+                    <h6 class="small text-muted text-uppercase">Productos extraídos</h6>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Código</th>
+                                <th class="text-end">Cantidad</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="d : ${detallesPorRegistro[r.id]}">
+                                <td class="fw-semibold" th:text="${d.producto.nombre}"></td>
+                                <td th:text="${d.producto.codigo}"></td>
+                                <td class="text-end"
+                                    th:text="|${d.cantidadExtraida} ${d.producto.unidadMedida.codigo}|"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${r.observaciones != null}" class="alert alert-light border mb-0"><small
+                            class="text-muted d-block">Observaciones</small><span th:text="${r.observaciones}"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
             </div>
-            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button></div>
-        </div></div>
+        </div>
     </div>
 
     <div class="modal fade" id="extractionModal" tabindex="-1">
-        <div class="modal-dialog modal-lg"><div class="modal-content">
-            <form th:action="@{/extraccion/registros/guardar}" th:object="${form}" method="post">
-                <div class="modal-header"><div><h5 class="mb-0">Nueva extracción</h5><small class="text-muted">Origen, destino y materiales extraídos</small></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
-                <div class="modal-body p-4">
-                    <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger"><div th:each="e : ${#fields.allErrors()}" th:text="${e}"></div></div>
-                    <h6 class="small text-muted text-uppercase">Datos generales</h6>
-                    <div class="row g-3">
-                        <div class="col-md-6"><label for="canteraId">Cantera</label><select class="form-select" th:field="*{canteraId}"><option value="">Seleccione...</option><option th:each="c : ${canteras}" th:value="${c.id}" th:text="${c.nombre}"></option></select></div>
-                        <div class="col-md-6"><label for="almacenDestinoId">Almacén destino</label><select class="form-select" th:field="*{almacenDestinoId}"><option value="">Seleccione...</option><option th:each="a : ${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option></select></div>
-                        <div class="col-md-6"><label for="fecha">Fecha</label><input type="date" class="form-control" th:field="*{fecha}"></div>
-                        <div class="col-md-6"><label for="operadorId">Operador (opcional)</label><select class="form-select" th:field="*{operadorId}"><option value="">Sin asignar</option><option th:each="o : ${operadores}" th:value="${o.id}" th:text="${o.persona.nombreMostrado}"></option></select></div>
-                        <div class="col-md-6"><label for="maquinaId">Máquina (opcional)</label><select class="form-select" th:field="*{maquinaId}"><option value="">Sin asignar</option><option th:each="m : ${maquinas}" th:value="${m.id}" th:text="${m.codigo + ' · ' + m.tipoMaquina.nombre}"></option></select></div>
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form th:action="@{/extraccion/registros/guardar}" th:object="${form}" method="post">
+                    <div class="modal-header">
+                        <div><h5 class="mb-0">Nueva extracción</h5><small class="text-muted">Origen, destino y
+                            materiales extraídos</small></div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
-                    <hr>
-                    <div class="d-flex justify-content-between align-items-center mb-2"><h6 class="small text-muted text-uppercase mb-0">Productos extraídos</h6><button type="button" class="btn btn-outline-secondary btn-sm" id="addExtractionLine"><i class="bi bi-plus-lg me-1"></i>Agregar</button></div>
-                    <div id="extractionLines">
-                        <div class="extraction-line mb-2" data-extraction-line th:each="linea, estado : *{detalles}">
-                            <div><label class="form-label small" th:for="|detalles${estado.index}.productoId|">Producto agregado</label><select class="form-select" th:field="*{detalles[__${estado.index}__].productoId}"><option value="">Seleccione...</option><option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option></select></div>
-                            <div><label class="form-label small" th:for="|detalles${estado.index}.cantidad|">Cantidad</label><input type="number" min="0.001" max="99999999999.999" step="0.001" class="form-control" th:field="*{detalles[__${estado.index}__].cantidad}"></div>
-                            <button type="button" class="btn btn-outline-danger" data-remove-extraction-line aria-label="Quitar producto"><i class="bi bi-trash"></i></button>
+                    <div class="modal-body p-4">
+                        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
+                            <div th:each="e : ${#fields.allErrors()}" th:text="${e}"></div>
                         </div>
+                        <h6 class="small text-muted text-uppercase">Datos generales</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6"><label for="canteraId">Cantera</label><select class="form-select"
+                                                                                                th:field="*{canteraId}">
+                                <option value="">Seleccione...</option>
+                                <option th:each="c : ${canteras}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                            </select></div>
+                            <div class="col-md-6"><label for="almacenDestinoId">Almacén destino</label><select
+                                    class="form-select" th:field="*{almacenDestinoId}">
+                                <option value="">Seleccione...</option>
+                                <option th:each="a : ${almacenes}" th:value="${a.id}" th:text="${a.nombre}"></option>
+                            </select></div>
+                            <div class="col-md-6"><label for="fecha">Fecha</label><input type="date"
+                                                                                         class="form-control"
+                                                                                         th:field="*{fecha}"></div>
+                            <div class="col-md-6"><label for="operadorId">Operador (opcional)</label><select
+                                    class="form-select" th:field="*{operadorId}">
+                                <option value="">Sin asignar</option>
+                                <option th:each="o : ${operadores}" th:value="${o.id}"
+                                        th:text="${o.persona.nombreMostrado}"></option>
+                            </select></div>
+                            <div class="col-md-6"><label for="maquinaId">Máquina (opcional)</label><select
+                                    class="form-select" th:field="*{maquinaId}">
+                                <option value="">Sin asignar</option>
+                                <option th:each="m : ${maquinas}" th:value="${m.id}"
+                                        th:text="${m.codigo + ' · ' + m.tipoMaquina.nombre}"></option>
+                            </select></div>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-2"><h6
+                                class="small text-muted text-uppercase mb-0">Productos extraídos</h6>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="addExtractionLine"><i
+                                    class="bi bi-plus-lg me-1"></i>Agregar
+                            </button>
+                        </div>
+                        <div id="extractionLines">
+                            <div class="extraction-line mb-2" data-extraction-line
+                                 th:each="linea, estado : *{detalles}">
+                                <div><label class="form-label small" th:for="|detalles${estado.index}.productoId|">Producto
+                                    agregado</label><select class="form-select"
+                                                            th:field="*{detalles[__${estado.index}__].productoId}">
+                                    <option value="">Seleccione...</option>
+                                    <option th:each="p : ${productos}" th:value="${p.id}"
+                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option>
+                                </select></div>
+                                <div><label class="form-label small" th:for="|detalles${estado.index}.cantidad|">Cantidad</label><input
+                                        type="number" min="0.001" max="99999999999.999" step="0.001"
+                                        class="form-control" th:field="*{detalles[__${estado.index}__].cantidad}"></div>
+                                <button type="button" class="btn btn-outline-danger" data-remove-extraction-line
+                                        aria-label="Quitar producto"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </div>
+                        <template id="extractionLineTemplate">
+                            <div class="extraction-line mb-2" data-extraction-line>
+                                <div><label class="form-label small" for="detalles__INDEX__.productoId">Producto
+                                    agregado</label><select class="form-select" name="detalles[__INDEX__].productoId"
+                                                            id="detalles__INDEX__.productoId">
+                                    <option value="">Seleccione...</option>
+                                    <option th:each="p : ${productos}" th:value="${p.id}"
+                                            th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option>
+                                </select></div>
+                                <div><label class="form-label small"
+                                            for="detalles__INDEX__.cantidad">Cantidad</label><input type="number"
+                                                                                                    min="0.001"
+                                                                                                    max="99999999999.999"
+                                                                                                    step="0.001"
+                                                                                                    class="form-control"
+                                                                                                    name="detalles[__INDEX__].cantidad"
+                                                                                                    id="detalles__INDEX__.cantidad">
+                                </div>
+                                <button type="button" class="btn btn-outline-danger" data-remove-extraction-line
+                                        aria-label="Quitar producto"><i class="bi bi-trash"></i></button>
+                            </div>
+                        </template>
+                        <label for="observaciones" class="form-label mt-2">Observaciones</label><textarea
+                            class="form-control" th:field="*{observaciones}" maxlength="1000"></textarea>
                     </div>
-                    <template id="extractionLineTemplate">
-                        <div class="extraction-line mb-2" data-extraction-line>
-                            <div><label class="form-label small" for="detalles__INDEX__.productoId">Producto agregado</label><select class="form-select" name="detalles[__INDEX__].productoId" id="detalles__INDEX__.productoId"><option value="">Seleccione...</option><option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.nombre + ' (' + p.unidadMedida.codigo + ')'}"></option></select></div>
-                            <div><label class="form-label small" for="detalles__INDEX__.cantidad">Cantidad</label><input type="number" min="0.001" max="99999999999.999" step="0.001" class="form-control" name="detalles[__INDEX__].cantidad" id="detalles__INDEX__.cantidad"></div>
-                            <button type="button" class="btn btn-outline-danger" data-remove-extraction-line aria-label="Quitar producto"><i class="bi bi-trash"></i></button>
-                        </div>
-                    </template>
-                    <label for="observaciones" class="form-label mt-2">Observaciones</label><textarea class="form-control" th:field="*{observaciones}" maxlength="1000"></textarea>
-                </div>
-                <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-dark">Registrar extracción</button></div>
-            </form>
-        </div></div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-dark">Registrar extracción</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </section>
 <script layout:fragment="script" th:inline="javascript">
     const extractionLines = document.getElementById('extractionLines');
     const extractionTemplate = document.getElementById('extractionLineTemplate');
+
     function updateExtractionRemoveButtons() {
         const buttons = extractionLines.querySelectorAll('[data-remove-extraction-line]');
         buttons.forEach(button => button.disabled = buttons.length === 1);
     }
+
     function reindexExtractionLines() {
         extractionLines.querySelectorAll('[data-extraction-line]').forEach((row, index) => {
             row.querySelectorAll('[name]').forEach(field => field.name = field.name.replace(/detalles\[\d+\]/, `detalles[${index}]`));
@@ -149,6 +427,7 @@
         });
         updateExtractionRemoveButtons();
     }
+
     document.getElementById('addExtractionLine').addEventListener('click', () => {
         const index = extractionLines.querySelectorAll('[data-extraction-line]').length;
         extractionLines.insertAdjacentHTML('beforeend', extractionTemplate.innerHTML.replaceAll('__INDEX__', index));
@@ -156,7 +435,10 @@
     });
     extractionLines.addEventListener('click', event => {
         const button = event.target.closest('[data-remove-extraction-line]');
-        if (button) { button.closest('[data-extraction-line]').remove(); reindexExtractionLines(); }
+        if (button) {
+            button.closest('[data-extraction-line]').remove();
+            reindexExtractionLines();
+        }
     });
     updateExtractionRemoveButtons();
     if (/*[[${openExtractionModal == true}]]*/ false) bootstrap.Modal.getOrCreateInstance(document.getElementById('extractionModal')).show();

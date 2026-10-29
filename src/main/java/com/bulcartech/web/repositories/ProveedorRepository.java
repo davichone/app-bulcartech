@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
+
     boolean existsByPersonaId(Long personaId);
 
     @EntityGraph(attributePaths = "persona")

@@ -10,17 +10,21 @@ import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.repositories.*;
 import com.bulcartech.web.security.CurrentUserService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
 
 @Service
+@RequiredArgsConstructor
 public class FinanzasService {
     public record CajaBancoData(Page<MovimientoCajaBanco> movimientos,
-                                BigDecimal totalIngresos, BigDecimal totalEgresos) {}
+                                BigDecimal totalIngresos, BigDecimal totalEgresos) {
+    }
 
     private final CuentaFinancieraRepository cuentas;
     private final CuentaPorPagarRepository deudas;
@@ -29,17 +33,6 @@ public class FinanzasService {
     private final AlmacenRepository almacenes;
     private final CurrentUserService currentUser;
 
-    public FinanzasService(CuentaFinancieraRepository cuentas, CuentaPorPagarRepository deudas,
-                            CuentaPorCobrarRepository cuentasPorCobrar,
-                            MovimientoCajaBancoRepository movimientos, AlmacenRepository almacenes,
-                            CurrentUserService currentUser) {
-        this.cuentas = cuentas;
-        this.deudas = deudas;
-        this.cuentasPorCobrar = cuentasPorCobrar;
-        this.movimientos = movimientos;
-        this.almacenes = almacenes;
-        this.currentUser = currentUser;
-    }
 
     @Transactional(readOnly = true)
     public List<CuentaFinanciera> cuentasActivas() {
@@ -225,7 +218,8 @@ public class FinanzasService {
         if (bloqueadas.size() != 2) throw new InventoryBusinessException("Una de las cuentas no existe");
         CuentaFinanciera origen = bloqueadas.stream().filter(x -> x.getId().equals(form.getCuentaOrigenId())).findFirst().orElseThrow();
         CuentaFinanciera destino = bloqueadas.stream().filter(x -> x.getId().equals(form.getCuentaDestinoId())).findFirst().orElseThrow();
-        validarCuenta(origen); validarCuenta(destino);
+        validarCuenta(origen);
+        validarCuenta(destino);
         if (!origen.getMoneda().equalsIgnoreCase(destino.getMoneda()))
             throw new InventoryBusinessException("Solo se puede transferir entre cuentas de la misma moneda");
         UUID operacion = UUID.randomUUID();
@@ -275,11 +269,20 @@ public class FinanzasService {
         cuenta.setSaldoActual(posterior);
         cuentas.save(cuenta);
         MovimientoCajaBanco m = new MovimientoCajaBanco();
-        m.setCuentaFinanciera(cuenta); m.setAlmacen(almacen); m.setTipoMovimiento(tipo);
-        m.setConcepto(concepto); m.setMonto(monto); m.setFecha(fecha == null ? LocalDate.now() : fecha);
-        m.setOrigenTabla(origenTabla); m.setOrigenId(origenId); m.setRegistradoPor(currentUser.requireCurrentUser());
-        m.setSaldoAnterior(anterior); m.setSaldoPosterior(posterior); m.setObservaciones(observaciones);
-        m.setOperacionUuid(operacion); m.setMovimientoReversion(reversion);
+        m.setCuentaFinanciera(cuenta);
+        m.setAlmacen(almacen);
+        m.setTipoMovimiento(tipo);
+        m.setConcepto(concepto);
+        m.setMonto(monto);
+        m.setFecha(fecha == null ? LocalDate.now() : fecha);
+        m.setOrigenTabla(origenTabla);
+        m.setOrigenId(origenId);
+        m.setRegistradoPor(currentUser.requireCurrentUser());
+        m.setSaldoAnterior(anterior);
+        m.setSaldoPosterior(posterior);
+        m.setObservaciones(observaciones);
+        m.setOperacionUuid(operacion);
+        m.setMovimientoReversion(reversion);
         movimientos.save(m);
     }
 
@@ -287,12 +290,17 @@ public class FinanzasService {
         if (!Boolean.TRUE.equals(cuenta.getActivo())) throw new InventoryBusinessException("La cuenta está inactiva");
         if (cuenta.getSaldoActual() == null) throw new InventoryBusinessException("La cuenta no tiene saldo inicial");
     }
+
     private Almacen almacen(Long id) {
         if (id == null) throw new InventoryBusinessException("Seleccione el almacén responsable");
         return almacenes.findById(id).orElseThrow(() -> new InventoryBusinessException("Almacén inexistente"));
     }
+
     private void positive(BigDecimal value, String message) {
         if (value == null || value.signum() <= 0) throw new InventoryBusinessException(message);
     }
-    private String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+
+    private String clean(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
 }

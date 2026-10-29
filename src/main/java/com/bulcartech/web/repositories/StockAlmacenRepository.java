@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface StockAlmacenRepository extends JpaRepository<StockAlmacen, Long> {
+
     @EntityGraph(attributePaths = {"almacen", "producto"})
     List<StockAlmacen> findAllByProductoIdIn(Collection<Long> productIds);
 

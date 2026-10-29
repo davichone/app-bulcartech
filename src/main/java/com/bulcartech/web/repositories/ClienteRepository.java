@@ -10,8 +10,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
+
     boolean existsByPersonaId(Long personaId);
+
     boolean existsByCodigoClienteIgnoreCase(String codigoCliente);
+
     boolean existsByCodigoClienteIgnoreCaseAndIdNot(String codigoCliente, Long id);
 
     @EntityGraph(attributePaths = "persona")

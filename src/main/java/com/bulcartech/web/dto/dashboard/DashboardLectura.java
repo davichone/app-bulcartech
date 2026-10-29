@@ -10,6 +10,11 @@ public record DashboardLectura(
         LocalDateTime actualizadoAnterior,
         LocalDateTime actualizadoFinanciero) {
     public static DashboardLectura directo(DashboardMensual resumen) {
-        return new DashboardLectura(resumen, false, false, null, null, null);
+        return new DashboardLectura(resumen,
+                false,
+                false,
+                null,
+                null,
+                null);
     }
 }

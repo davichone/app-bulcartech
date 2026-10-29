@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 
 @Component
 public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
+
     private final UserRepository userRepository;
 
     public LoginSuccessHandler(UserRepository userRepository) {

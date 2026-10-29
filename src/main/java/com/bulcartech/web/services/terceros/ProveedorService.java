@@ -4,20 +4,19 @@ import com.bulcartech.web.dto.terceros.ProveedorForm;
 import com.bulcartech.web.entities.terceros.Persona;
 import com.bulcartech.web.entities.terceros.Proveedor;
 import com.bulcartech.web.repositories.ProveedorRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ProveedorService {
+
     private final ProveedorRepository proveedorRepository;
     private final PersonaService personaService;
 
-    public ProveedorService(ProveedorRepository proveedorRepository, PersonaService personaService) {
-        this.proveedorRepository = proveedorRepository;
-        this.personaService = personaService;
-    }
 
     @Transactional(readOnly = true)
     public List<Proveedor> search(String search) {

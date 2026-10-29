@@ -4,10 +4,21 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Esta clase no tiene inpacto alguno en el sistema actual,
+ * ya que no abarca su respectiva area de negocio : Alquiler de maquinaria pesada.
+ * <p>
+ * Representa la maquinaria pesada manejada por la empresa desde volquetes hasta retroexcvadoras.
+ *
+ * @author David Rolando.
+ * @version beta
+ * @since 2026
+ */
 @Entity
 @Getter
 @Setter
@@ -25,7 +36,7 @@ public class Maquina {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "tipo_maquina_id", nullable = false)
-    private com.bulcartech.web.entities.maquinaria.TipoMaquina tipoMaquina;
+    private TipoMaquina tipoMaquina;
 
     @Column(name = "marca", length = 50)
     private String marca;

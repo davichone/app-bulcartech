@@ -1,6 +1,7 @@
 package com.bulcartech.web.dto.inventario;
 
 import com.bulcartech.web.entities.inventario.Producto;
+
 import java.math.BigDecimal;
 import java.util.Map;
 

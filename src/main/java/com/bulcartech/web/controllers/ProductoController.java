@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.inventario.ProductoForm;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.bulcartech.web.services.inventario.ProductoService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -12,10 +13,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/inventario/productos")
+@RequiredArgsConstructor
 public class ProductoController {
-    private final ProductoService productoService;
 
-    public ProductoController(ProductoService productoService) { this.productoService = productoService; }
+    private final ProductoService productoService;
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String search, Model model) {

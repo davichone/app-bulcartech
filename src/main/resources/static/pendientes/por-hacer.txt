@@ -1,0 +1,10 @@
+
+
+modificar codigo despues de la revision general:
+    - LoginController contiene enlaces para ver el inventario : reubicar
+    - entities/MovimientoCajaBanco tiene un UUID: revisar el porque, si es nesesario : eliminar
+
+
+Urgente :
+    - Cambiar Java version 26 -> 21 LTS
+    - Revisar alertas de segurida en pom.xml (dependencias transitivas)

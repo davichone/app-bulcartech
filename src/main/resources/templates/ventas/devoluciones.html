@@ -1,2 +1,99 @@
-<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}"><body><section layout:fragment="content"><div class="d-flex justify-content-between"><h3>Devoluciones de ventas</h3><a class="btn btn-outline-dark" th:href="@{/ventas}">Volver a ventas</a></div><div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div><table class="table mt-3"><thead><tr><th>Código</th><th>Venta</th><th>Cliente</th><th>Fecha</th><th>Productos</th><th>Total</th><th>Aplicado a deuda</th><th>Reembolsado</th><th>Usuario</th></tr></thead><tbody><tr th:each="d:${devoluciones.content}"><td th:text="${d.codigo}"></td><td th:text="${d.venta.codigo}"></td><td th:text="${d.venta.cliente.persona.nombreMostrado}"></td><td th:text="${d.fecha}"></td><td><div th:each="x:${detalles[d.id]}" th:text="${x.producto.nombre+' · '+x.cantidad}"></div></td><td th:text="${'S/ '+d.montoTotal}"></td><td th:text="${'S/ '+d.montoAplicadoCxc}"></td><td th:text="${'S/ '+d.montoReembolsado}"></td><td th:text="${d.usuario!=null?d.usuario.username:'Histórico'}"></td></tr><tr th:if="${devoluciones.empty}"><td colspan="9" class="text-center text-muted">No existen devoluciones.</td></tr></tbody></table>
-<div th:if="${openModal==true}" class="modal fade" id="returnModal"><div class="modal-dialog modal-lg"><div class="modal-content"><form th:action="@{/ventas/devoluciones/guardar}" th:object="${form}" method="post"><input type="hidden" th:field="*{ventaId}"><div class="modal-header"><h5 th:text="${'Devolver productos de '+ventaSeleccionada.codigo}"></h5><a class="btn-close" th:href="@{/ventas}"></a></div><div class="modal-body"><div class="alert alert-info">El sistema calculará cuánto reduce la deuda y cuánto debe reembolsarse.</div><div class="row g-2"><div class="col"><label>Fecha</label><input type="date" class="form-control" th:field="*{fecha}" required></div><div class="col"><label>Motivo</label><input class="form-control" th:field="*{motivo}" maxlength="200" required></div></div><hr><div class="row fw-bold"><div class="col-5">Producto</div><div class="col">Vendido</div><div class="col">Ya devuelto</div><div class="col">Disponible</div><div class="col">A devolver</div></div><div class="row g-2 mt-1" th:each="line,s:${lineas}"><input type="hidden" th:field="*{detalles[__${s.index}__].ventaDetalleId}"><div class="col-5" th:text="${line.detalle.producto.nombre}"></div><div class="col" th:text="${line.detalle.cantidad}"></div><div class="col" th:text="${line.devuelto}"></div><div class="col" th:text="${line.disponible}"></div><div class="col"><input type="number" step=".001" min="0" th:max="${line.disponible}" class="form-control" th:field="*{detalles[__${s.index}__].cantidad}"></div></div><hr><label>Cuenta para reembolso (obligatoria si existe dinero ya cobrado)</label><select class="form-select" th:field="*{cuentaFinancieraId}"><option value="">Sin reembolso</option><option th:each="c:${cuentasFinancieras}" th:value="${c.id}" th:text="${c.nombre+' · S/ '+c.saldoActual}" th:disabled="${c.moneda!='PEN'}"></option></select><label class="mt-2">Observaciones</label><textarea class="form-control" th:field="*{observaciones}"></textarea></div><div class="modal-footer"><a class="btn btn-secondary" th:href="@{/ventas}">Cancelar</a><button class="btn btn-danger">Registrar devolución</button></div></form></div></div></div></section><script layout:fragment="script" th:inline="javascript">if(/*[[${openModal==true}]]*/false)bootstrap.Modal.getOrCreateInstance(document.getElementById('returnModal')).show();</script></body></html>
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<body>
+<section layout:fragment="content">
+    <div class="d-flex justify-content-between"><h3>Devoluciones de ventas</h3><a class="btn btn-outline-dark"
+                                                                                  th:href="@{/ventas}">Volver a
+        ventas</a></div>
+    <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+    <table class="table mt-3">
+        <thead>
+        <tr>
+            <th>Código</th>
+            <th>Venta</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Productos</th>
+            <th>Total</th>
+            <th>Aplicado a deuda</th>
+            <th>Reembolsado</th>
+            <th>Usuario</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="d:${devoluciones.content}">
+            <td th:text="${d.codigo}"></td>
+            <td th:text="${d.venta.codigo}"></td>
+            <td th:text="${d.venta.cliente.persona.nombreMostrado}"></td>
+            <td th:text="${d.fecha}"></td>
+            <td>
+                <div th:each="x:${detalles[d.id]}" th:text="${x.producto.nombre+' · '+x.cantidad}"></div>
+            </td>
+            <td th:text="${'S/ '+d.montoTotal}"></td>
+            <td th:text="${'S/ '+d.montoAplicadoCxc}"></td>
+            <td th:text="${'S/ '+d.montoReembolsado}"></td>
+            <td th:text="${d.usuario!=null?d.usuario.username:'Histórico'}"></td>
+        </tr>
+        <tr th:if="${devoluciones.empty}">
+            <td colspan="9" class="text-center text-muted">No existen devoluciones.</td>
+        </tr>
+        </tbody>
+    </table>
+    <div th:if="${openModal==true}" class="modal fade" id="returnModal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form th:action="@{/ventas/devoluciones/guardar}" th:object="${form}" method="post"><input type="hidden"
+                                                                                                           th:field="*{ventaId}">
+                    <div class="modal-header"><h5 th:text="${'Devolver productos de '+ventaSeleccionada.codigo}"></h5><a
+                            class="btn-close" th:href="@{/ventas}"></a></div>
+                    <div class="modal-body">
+                        <div class="alert alert-info">El sistema calculará cuánto reduce la deuda y cuánto debe
+                            reembolsarse.
+                        </div>
+                        <div class="row g-2">
+                            <div class="col"><label>Fecha</label><input type="date" class="form-control"
+                                                                        th:field="*{fecha}" required></div>
+                            <div class="col"><label>Motivo</label><input class="form-control" th:field="*{motivo}"
+                                                                         maxlength="200" required></div>
+                        </div>
+                        <hr>
+                        <div class="row fw-bold">
+                            <div class="col-5">Producto</div>
+                            <div class="col">Vendido</div>
+                            <div class="col">Ya devuelto</div>
+                            <div class="col">Disponible</div>
+                            <div class="col">A devolver</div>
+                        </div>
+                        <div class="row g-2 mt-1" th:each="line,s:${lineas}"><input type="hidden"
+                                                                                    th:field="*{detalles[__${s.index}__].ventaDetalleId}">
+                            <div class="col-5" th:text="${line.detalle.producto.nombre}"></div>
+                            <div class="col" th:text="${line.detalle.cantidad}"></div>
+                            <div class="col" th:text="${line.devuelto}"></div>
+                            <div class="col" th:text="${line.disponible}"></div>
+                            <div class="col"><input type="number" step=".001" min="0" th:max="${line.disponible}"
+                                                    class="form-control"
+                                                    th:field="*{detalles[__${s.index}__].cantidad}"></div>
+                        </div>
+                        <hr>
+                        <label>Cuenta para reembolso (obligatoria si existe dinero ya cobrado)</label><select
+                            class="form-select" th:field="*{cuentaFinancieraId}">
+                        <option value="">Sin reembolso</option>
+                        <option th:each="c:${cuentasFinancieras}" th:value="${c.id}"
+                                th:text="${c.nombre+' · S/ '+c.saldoActual}" th:disabled="${c.moneda!='PEN'}"></option>
+                    </select><label class="mt-2">Observaciones</label><textarea class="form-control"
+                                                                                th:field="*{observaciones}"></textarea>
+                    </div>
+                    <div class="modal-footer"><a class="btn btn-secondary" th:href="@{/ventas}">Cancelar</a>
+                        <button class="btn btn-danger">Registrar devolución</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+<script layout:fragment="script"
+        th:inline="javascript">if (/*[[${openModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('returnModal')).show();</script>
+</body>
+</html>

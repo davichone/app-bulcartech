@@ -1,9 +1,11 @@
 package com.bulcartech.web.entities.terceros;
 
+import com.bulcartech.web.entities.rrhh.Cargo;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,11 +24,11 @@ public class Empleado {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "persona_id", nullable = false)
-    private com.bulcartech.web.entities.terceros.Persona persona;
+    private Persona persona;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "cargo_id", nullable = true)
-    private com.bulcartech.web.entities.rrhh.Cargo cargo;
+    private Cargo cargo;
 
     @Column(name = "fecha_ingreso")
     private LocalDate fechaIngreso;

@@ -3,9 +3,11 @@ package com.bulcartech.web.dto.finanzas;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
+
 import java.math.BigDecimal;
 
-@Getter @Setter
+@Getter
+@Setter
 public class GastoItemForm {
     @NotBlank
     @Size(max = 200)

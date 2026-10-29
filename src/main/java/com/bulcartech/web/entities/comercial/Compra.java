@@ -1,6 +1,9 @@
 package com.bulcartech.web.entities.comercial;
 
+import com.bulcartech.web.entities.general.Almacen;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Empleado;
+import com.bulcartech.web.entities.terceros.Proveedor;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,15 +31,15 @@ public class Compra {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "proveedor_id", nullable = false)
-    private com.bulcartech.web.entities.terceros.Proveedor proveedor;
+    private Proveedor proveedor;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "almacen_destino_id", nullable = false)
-    private com.bulcartech.web.entities.general.Almacen almacenDestino;
+    private Almacen almacenDestino;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "comprador_id", nullable = false)
-    private com.bulcartech.web.entities.terceros.Empleado comprador;
+    private Empleado comprador;
 
     @Column(name = "fecha", nullable = false)
     private LocalDate fecha;
