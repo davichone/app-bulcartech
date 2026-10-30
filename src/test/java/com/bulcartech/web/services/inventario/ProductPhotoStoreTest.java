@@ -2,7 +2,6 @@ package com.bulcartech.web.services.inventario;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.mock.web.MockMultipartFile;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -10,7 +9,12 @@ import java.io.ByteArrayOutputStream;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.boot.test.context.SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
+@org.springframework.transaction.annotation.Transactional
 class ProductPhotoStoreTest {
+    @org.springframework.beans.factory.annotation.Autowired
+    private JdbcTemplate jdbc;
     private final ProductPhotoStore photos = new ProductPhotoStore(null);
 
     private byte[] image(String format, int width) throws Exception {
@@ -45,8 +49,6 @@ class ProductPhotoStoreTest {
     }
 
     @Test void persistsReplacesAndRetainsPhotoAcrossStoreInstances() throws Exception {
-        var jdbc = new JdbcTemplate(new DriverManagerDataSource("jdbc:h2:mem:photos" + UUID.randomUUID() + ";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", ""));
-        jdbc.execute("create schema inventario");
         var store = new ProductPhotoStore(jdbc);
         store.initialize();
         var first = store.prepare(new MockMultipartFile("imagen", "a.png", "image/png", image("png", 8)));

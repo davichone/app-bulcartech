@@ -3,16 +3,15 @@ package com.bulcartech.web.security;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.springframework.boot.test.context.SpringBootTest
+@org.springframework.test.context.ActiveProfiles("test")
+@org.springframework.transaction.annotation.Transactional
 class LoginAttemptServiceTest {
-    private final org.springframework.jdbc.core.JdbcTemplate jdbc = database();
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final MutableClock clock = new MutableClock();
     private LoginAttemptService service() {
         var service = new LoginAttemptService(jdbc, clock); service.initialize(); return service;
-    }
-    private static org.springframework.jdbc.core.JdbcTemplate database() {
-        var jdbc = new org.springframework.jdbc.core.JdbcTemplate(new org.springframework.jdbc.datasource.DriverManagerDataSource(
-                "jdbc:h2:mem:login-"+java.util.UUID.randomUUID()+";MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "sa", ""));
-        jdbc.execute("create schema seguridad"); return jdbc;
     }
     private static class MutableClock extends java.time.Clock {
         java.time.Instant now = java.time.Instant.parse("2026-10-29T12:00:00Z");
