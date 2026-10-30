@@ -62,7 +62,9 @@ public class ExtraccionService {
     @Transactional(readOnly = true)
     public Data search(LocalDate desde, LocalDate hasta, Long canteraId, Long almacenId,
                        Long productoId, int page, boolean historial) {
-        Page<RegistroExtraccion> result = registros.search(desde, hasta, canteraId, almacenId, productoId,
+        LocalDate consultaDesde = desde == null ? LocalDate.of(1, 1, 1) : desde;
+        LocalDate consultaHasta = hasta == null ? LocalDate.of(9999, 12, 31) : hasta;
+        Page<RegistroExtraccion> result = registros.search(consultaDesde, consultaHasta, canteraId, almacenId, productoId,
                 PageRequest.of(historial ? Math.max(page, 0) : 0, 30,
                         Sort.by(Sort.Order.desc("fecha"), Sort.Order.desc("id"))));
         List<Long> ids = result.getContent().stream().map(RegistroExtraccion::getId).toList();

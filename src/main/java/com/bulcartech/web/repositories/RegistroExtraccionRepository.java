@@ -14,8 +14,8 @@ import java.util.List;
 public interface RegistroExtraccionRepository extends JpaRepository<RegistroExtraccion, Long> {
 
     @EntityGraph(attributePaths = {"cantera", "almacenDestino", "operador", "operador.persona", "maquina", "usuario"})
-    @Query("select r from RegistroExtraccion r where (:desde is null or r.fecha >= :desde) "
-            + "and (:hasta is null or r.fecha <= :hasta) "
+    @Query("select r from RegistroExtraccion r where r.fecha >= :desde "
+            + "and r.fecha <= :hasta "
             + "and (:canteraId is null or r.cantera.id = :canteraId) "
             + "and (:almacenId is null or r.almacenDestino.id = :almacenId) "
             + "and (:productoId is null or exists (select d.id from ExtraccionDetalle d "

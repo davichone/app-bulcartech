@@ -19,8 +19,10 @@ public class ProductoController {
     private final ProductoService productoService;
 
     @GetMapping
-    public String list(@RequestParam(defaultValue = "") String search, Model model) {
+    public String list(@RequestParam(defaultValue = "") String search,
+                       @RequestParam(defaultValue = "false") boolean nuevo, Model model) {
         prepareList(model, search);
+        model.addAttribute("openProductModal", nuevo);
         return "inventario/productos";
     }
 

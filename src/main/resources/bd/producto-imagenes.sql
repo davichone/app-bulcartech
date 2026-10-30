@@ -1,7 +1,0 @@
-CREATE TABLE IF NOT EXISTS inventario.producto_imagenes (
-    producto_id BIGINT PRIMARY KEY,
-    token VARCHAR(36) NOT NULL,
-    mime VARCHAR(20) NOT NULL,
-    contenido BYTEA NOT NULL,
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
-);

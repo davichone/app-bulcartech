@@ -40,7 +40,11 @@ public class CargarOperaciones {
     void record(String type,long id,String state,String sql) {String code=sql==null?"":db.queryForObject(sql,String.class,id);report.append(type).append('\t').append(id).append('\t').append(code).append('\t').append(state).append('\n');}
     long unit(String code,String name) {var ids=db.queryForList("select id from general.unidades_medida where upper(codigo)=? order by id",Long.class,code);return ids.isEmpty()?insert("general.unidades_medida","codigo,nombre",code,name):ids.getFirst();}
     long category(String name,String type) {return insert("inventario.categorias_producto","nombre,tipo",name,type);}
-    long product(String code,String name,long category,long unit) {long id=insert("inventario.productos","codigo,nombre,categoria_id,unidad_medida_id",code,name,category,unit);products.put(code,id);return id;}
+    long product(String code,String name,long category,long unit) {
+        var existing=db.queryForList("select id from inventario.productos where upper(codigo)=upper(?)",Long.class,code);
+        long id=existing.isEmpty()?insert("inventario.productos","codigo,nombre,categoria_id,unidad_medida_id",code,name,category,unit):existing.getFirst();
+        products.put(code,id);return id;
+    }
     String ruc(int index) {String prefix="2098765"+String.format("%03d",index);int[] weights={5,4,3,2,7,6,5,4,3,2};int sum=0;for(int i=0;i<10;i++)sum+=(prefix.charAt(i)-'0')*weights[i];int check=11-sum%11;check=check==10?0:check==11?1:check;return prefix+check;}
     long person(String name,String document,boolean company,int index) {
         if(db.queryForObject("select count(*) from terceros.personas where numero_documento=?",Integer.class,document)>0)throw new IllegalStateException("Documento ya existente; se cancela sin modificarlo");
@@ -56,7 +60,9 @@ public class CargarOperaciones {
             else if(existing.stream().anyMatch(nature->!nature.equalsIgnoreCase(type[2])))throw new IllegalStateException("Naturaleza incompatible para "+type[0]);
         }
         if(db.queryForObject("select count(*) from general.almacenes where codigo in ('PLANTA-CHILCA','CANTERA-CHILCA','DESPACHO-SUR')",Integer.class)>0)throw new IllegalStateException("Los almacenes de esta carga ya existen. No se duplicarán ni se modificarán.");
-        company=db.queryForObject("select id from general.empresas where activo=true order by id limit 1",Long.class);
+        var companies=db.queryForList("select id from general.empresas where activo=true order by id limit 1",Long.class);
+        company=companies.isEmpty()?insert("general.empresas","ruc,razon_social,nombre_comercial,direccion_fiscal,email",
+                ruc(1),"Bulcartech Demostracion SAC","Bulcartech Demo","Av. Industrial 120, Chilca","demo@example.com"):companies.getFirst();
         warehouses.add(insert("general.almacenes","empresa_id,codigo,nombre,direccion",company,"PLANTA-CHILCA","Planta de bloques de Chilca","Carretera Panamericana Sur km 64, Chilca"));
         warehouses.add(insert("general.almacenes","empresa_id,codigo,nombre,direccion",company,"CANTERA-CHILCA","Patio de agregados de Chilca","Quebrada Las Salinas, Chilca"));
         warehouses.add(insert("general.almacenes","empresa_id,codigo,nombre,direccion",company,"DESPACHO-SUR","Almacén de despacho sur","Av. Industrial 480, Chilca"));
@@ -129,6 +135,15 @@ public class CargarOperaciones {
     }
     void adjustments() {
         for(int i=0;i<2;i++){var f=new AjusteForm();f.setAlmacenId(warehouses.get(0));f.setMotivo(i==0?"Rotura de bloques durante manipulación interna":"Diferencia favorable en conteo de bolsas de cemento");var line=new AjusteItemForm();line.setProductoId(products.get(i==0?"BLQ-V12-2026":"CEM-I-2026"));line.setNaturaleza(i==0?"salida":"entrada");line.setCantidad(n(i==0?"4":"2"));f.setDetalles(List.of(line));context.getBean(AjusteInventarioService.class).create(valid(f));}
+        // Tambien dejar existencias de ejemplo en los productos del catalogo inicial.
+        var opening=new AjusteForm();opening.setAlmacenId(warehouses.get(0));opening.setMotivo("Existencias iniciales de demostracion del catalogo local");
+        var openingLines=new ArrayList<AjusteItemForm>();
+        for(String[] item:new String[][]{{"B-AD","1500"},{"B-10","1200"},{"B-12","1000"},{"A01","80"}}) {
+            var ids=db.queryForList("select id from inventario.productos where upper(codigo)=? and activo=true",Long.class,item[0]);
+            if(ids.isEmpty())continue;
+            var line=new AjusteItemForm();line.setProductoId(ids.getFirst());line.setNaturaleza("entrada");line.setCantidad(n(item[1]));openingLines.add(line);
+        }
+        if(!openingLines.isEmpty()){opening.setDetalles(openingLines);context.getBean(AjusteInventarioService.class).create(valid(opening));}
     }
     void check() {
         String ids=warehouses.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(","));
@@ -141,12 +156,15 @@ public class CargarOperaciones {
         System.setProperty("spring.devtools.restart.enabled","false");
         boolean apply=Arrays.asList(args).contains("--aplicar");
         try(var context=SpringApplication.run(WebApplication.class,"--server.port=0","--dashboard.resumen.enabled=false","--spring.devtools.restart.enabled=false","--spring.datasource.hikari.data-source-properties.prepareThreshold=0","--logging.level.root=WARN","--logging.level.org.springframework=WARN","--logging.level.org.hibernate.SQL=OFF","--debug=false")){
+            String url=context.getEnvironment().getProperty("spring.datasource.url", "");
+            if(!url.matches("jdbc:postgresql://(?:localhost|127\\.0\\.0\\.1):5432/bulcartech(?:\\?.*)?"))
+                throw new IllegalStateException("Este cargador de demostracion solo puede ejecutarse en PostgreSQL local:5432/bulcartech");
             var loader=new CargarOperaciones(context);long user=loader.db.queryForObject("select id from seguridad.usuarios where activo=true and username='admin'",Long.class);
             var principal=new AuthenticatedUser(user,"admin","","DEVELOPER",true);SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(principal,null,principal.getAuthorities()));
             var transaction=new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
             transaction.executeWithoutResult(status->{loader.masters();System.out.println("MAESTROS PREPARADOS");loader.purchases();System.out.println("COMPRAS PREPARADAS");loader.operations();System.out.println("EXTRACCIÓN Y PRODUCCIÓN PREPARADAS");loader.sales();System.out.println("VENTAS PREPARADAS");loader.expensesAndBalances();loader.returns();loader.adjustments();context.getBean(com.bulcartech.web.repositories.UserRepository.class).flush();loader.check();if(!apply)status.setRollbackOnly();});
             SecurityContextHolder.clearContext();
-            if(apply){Files.createDirectories(Path.of(".datos-locales"));Files.writeString(Path.of(".datos-locales/operaciones-cargadas.tsv"),loader.report);System.out.println("CARGA CONFIRMADA: 3 almacenes, 9 productos, 12 clientes, 6 proveedores, 8 empleados, 10 compras, 15 ventas, 12 producciones, 9 extracciones, 7 gastos y devoluciones.");}
+            if(apply){Files.createDirectories(Path.of(".datos-locales"));Files.writeString(Path.of(".datos-locales/operaciones-cargadas.tsv"),loader.report);System.out.println("CARGA CONFIRMADA: 3 almacenes, 9 productos operativos y el catalogo previo, 12 clientes, 6 proveedores, 8 empleados, 10 compras, 15 ventas, 12 producciones, 9 extracciones, 7 gastos y devoluciones.");}
             else System.out.println("VERIFICACION COMPLETA: transacción revertida; no se guardaron operaciones.");
         }
     }

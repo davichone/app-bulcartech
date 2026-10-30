@@ -20,6 +20,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RoleHttpAccessTest {
     @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
+    @ParameterizedTest
+    @CsvSource({
+        "desde,2026-10-01", "hasta,2026-10-30"
+    })
+    void extractionDateFiltersRenderWithEitherBound(String field, String date) throws Exception {
+        MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build()
+                .perform(get("/extraccion/registros").param(field, date)
+                        .with(user("cantera").roles("ASISTENTE_CANTERA")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void extractionDateRangeRendersInCurrentViewAndHistory() throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        for (String history : new String[]{"true", "false"}) {
+            mvc.perform(get("/extraccion/registros").param("desde", "2026-10-01")
+                            .param("hasta", "2026-10-30").param("historial", history)
+                            .with(user("cantera").roles("ASISTENTE_CANTERA")))
+                    .andExpect(status().isOk());
+        }
+    }
+
     @Test
     @org.springframework.transaction.annotation.Transactional
     void productUploadIsProtectedAndAppearsInBothCatalogs() throws Exception {
@@ -50,6 +72,28 @@ class RoleHttpAccessTest {
                 assertTrue(html.contains("multipart/form-data"));
                 assertTrue(html.contains("/js/product-photo-upload.js"));
             }
+        }
+        // Editar los datos sin adjuntar otra foto conserva la imagen existente.
+        mvc.perform(multipart("/inventario/productos/guardar")
+                .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque actualizado")
+                .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
+                .with(user("editor").roles("ALMACENERO")).with(csrf()))
+                .andExpect(redirectedUrl("/inventario/productos"));
+        assertEquals("Bloque actualizado", jdbc.queryForObject("select nombre from inventario.productos where id=98002", String.class));
+        assertEquals(token, jdbc.queryForObject("select token from inventario.producto_imagenes where producto_id=98002", String.class));
+        // Reemplazar la foto genera una URL nueva para ambos catalogos.
+        mvc.perform(multipart("/inventario/productos/guardar").file(file)
+                .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque actualizado")
+                .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
+                .with(user("editor").roles("JEFE_ALMACEN")).with(csrf()))
+                .andExpect(redirectedUrl("/inventario/productos"));
+        String replacement = jdbc.queryForObject("select token from inventario.producto_imagenes where producto_id=98002", String.class);
+        assertNotEquals(token, replacement);
+        for (String page : new String[]{"/inventario/productos", "/inventario/stock"}) {
+            String html = mvc.perform(get(page).with(user("editor").roles("JEFE_ALMACEN")))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            assertTrue(html.contains("/img/productos/cargadas/98002/" + replacement));
+            assertTrue(html.contains("Bloque actualizado"));
         }
     }
 
