@@ -18,8 +18,10 @@ target/
 
 .env
 .env.local
+.env.docker
 .credenciales-locales/
 .datos-locales/
+VERSION-ORIGEN.txt
 
 ~$*
 
