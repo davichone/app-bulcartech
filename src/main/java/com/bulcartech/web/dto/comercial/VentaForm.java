@@ -21,7 +21,7 @@ public class VentaForm {
     @Positive(message = "Seleccione un registro válido")
     private Long almacenId;
 
-    // this is an optional: la auditoría real se toma del usuario autenticado.
+
     @Positive(message = "Seleccione un registro válido")
     private Long vendedorId;
 
@@ -50,7 +50,7 @@ public class VentaForm {
     @Size(max = 1000, message = "El campo admite hasta 1000 caracteres")
     private String observaciones;
 
-    // se emite por defecto y el usuario puede conservarla como borrador pendiente.
+
     private boolean guardarPendiente;
 
     @Positive(message = "Seleccione un registro válido")

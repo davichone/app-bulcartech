@@ -75,7 +75,7 @@ public class UserRoleManagementService {
         if (user.getRole() != null && Objects.equals(user.getRole().getId(), roleId)) return;
         user.setRole(role); user.setUpdatedAt(LocalDateTime.now());
         users.saveAndFlush(user);
-        // Revoke old sessions only after the database change has committed successfully.
+
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override public void afterCommit() { expireSessions(userId, user.getUsername()); }

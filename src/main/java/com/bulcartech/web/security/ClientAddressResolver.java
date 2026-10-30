@@ -8,7 +8,7 @@ import java.net.InetAddress;
 import java.util.Arrays;
 import java.util.List;
 
-/** Trust forwarded addresses only when every traversed proxy is explicitly configured. */
+
 @Component
 public class ClientAddressResolver {
     private final List<IpAddressMatcher> trusted;

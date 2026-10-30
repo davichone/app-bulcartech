@@ -13,7 +13,7 @@ import java.math.RoundingMode;
 import java.util.Objects;
 import java.util.stream.Stream;
 
-/** Rules involving several fields; errors are attached to the relevant input. */
+
 public class FormRulesValidator implements ConstraintValidator<ValidForm, Object> {
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {

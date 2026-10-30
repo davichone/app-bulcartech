@@ -340,7 +340,7 @@ if (pending && payment && cash && credit && submit) {
     payment.onchange = mode;
     mode();
 }
-if (/*[[${openCreateModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('expenseModal')).show();
-if (/*[[${openEditModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('editExpenseModal')).show();</script>
+if ([[${openCreateModal==true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('expenseModal')).show();
+if ([[${openEditModal==true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('editExpenseModal')).show();</script>
 </body>
 </html>

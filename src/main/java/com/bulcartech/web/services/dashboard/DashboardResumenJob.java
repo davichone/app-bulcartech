@@ -28,7 +28,7 @@ public class DashboardResumenJob {
         this.lote = Math.max(1, Math.min(lote, 120));
     }
 
-    // Primer intento al arrancar; fixedDelay espera a que termine el lote antes de contar el intervalo.
+
     @Scheduled(initialDelayString = "${dashboard.resumen.initial-delay-ms:5000}",
             fixedDelayString = "${dashboard.resumen.refresh-delay-ms:60000}")
     public void actualizar() {
@@ -43,7 +43,7 @@ public class DashboardResumenJob {
             migracionReportada = false;
             YearMonth hoy = YearMonth.now(DashboardService.ZONA);
             resumen.solicitarFaltantes(hoy);
-            // Finanzas se revisa siempre, incluso si no hay avisos, por el cambio de día.
+
             try {
                 actualizacion.financiero();
             } catch (RuntimeException ex) {

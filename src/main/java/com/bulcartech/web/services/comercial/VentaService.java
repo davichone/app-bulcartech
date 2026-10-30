@@ -263,7 +263,7 @@ public class VentaService {
         List<VentaDetalle> items = detalles.findAllByVentaIdOrderByProductoNombreAsc(venta.getId());
         if (items.isEmpty()) throw new InventoryBusinessException("La venta no tiene productos");
 
-        // La salida valida y bloquea cada existencia. Cualquier fallo revierte toda la emisión.
+
         for (VentaDetalle item : items) {
             if (item.getProducto() == null)
                 throw new InventoryBusinessException("La venta contiene un detalle sin producto");

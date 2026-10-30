@@ -29,7 +29,7 @@ public class DashboardService {
         this.habilitado = habilitado;
     }
 
-    // Sin transacción exterior: un fallo SQL del resumen no debe abortar el cálculo de respaldo.
+
     public DashboardLectura consultar(YearMonth periodo) {
         if (habilitado) {
             try {

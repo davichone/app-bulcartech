@@ -70,7 +70,7 @@ public class CompraService {
     @Transactional
     public void create(CompraForm f) {
         validate(f);
-        // Serialize document checks for the same supplier, including concurrent submissions.
+
         Proveedor prov = proveedores.findByIdForUpdate(f.getProveedorId()).orElseThrow(() -> new InventoryBusinessException("Proveedor inexistente"));
         String numero = clean(f.getNumeroDocumento());
         if (numero != null && compras.existsDocumento(prov.getId(), documentPart(f.getTipoDocumento()), documentPart(f.getSerieDocumento()), numero))

@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.*;
 
-/** Offline snapshot published by INEI/MINSA on the national open-data platform. */
+
 public final class GeographyCatalog {
     public record Place(String ubigeo, String departamento, String provincia, String distrito) { }
     private static final GeographyCatalog INSTANCE = new GeographyCatalog();

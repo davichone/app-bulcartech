@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-/** Un intento de pago de Checkout Pro asociado a una venta. */
+
 @Entity
 @Getter
 @Setter

@@ -6,10 +6,10 @@ import org.springframework.security.authentication.event.AuthenticationFailureBa
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.stereotype.Component;
 
-/**
- * Listener de eventos de autenticación de Spring Security.
- * Registra accesos exitosos y fallidos para el servicio de prevención de fuerza bruta.
- */
+
+
+
+
 @Component
 public class AuthenticationEventsListener {
 

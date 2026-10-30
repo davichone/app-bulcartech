@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.*;
 import static com.bulcartech.web.security.Permission.*;
 
-/** One permission matrix shared by HTTP authorization, navigation and administration. */
+
 @Component
 public class AccessPolicy {
     private static final Map<BusinessRole, Set<Permission>> MATRIX;

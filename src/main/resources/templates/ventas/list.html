@@ -76,8 +76,8 @@
                 </div>
                 <div class="col-lg-3 d-flex gap-1">
                     <button class="btn btn-dark btn-sm flex-grow-1"><i class="bi bi-funnel me-1"></i>Filtrar</button>
-                    <a class="btn btn-outline-secondary btn-sm"
-                       th:href="${historial} ? @{/ventas(historial=true)} : @{/ventas}">Limpiar</a></div>
+                    <a class="btn btn-outline-secondary filter-clear btn-sm"
+                       th:href="${historial} ? @{/ventas(historial=true)} : @{/ventas}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Limpiar</a></div>
             </form>
         </div>
     </div>
@@ -608,7 +608,7 @@
     setupItems('createItems', 'addCreateItem', 'createTotal');
     setupItems('editItems', 'addEditItem', 'editTotal');
 
-    const stockUrl = /*[[@{/ventas/stock-disponible}]]*/ '/ventas/stock-disponible';
+    const stockUrl = [[@{/ventas/stock-disponible}]];
     function setupStockWarnings(containerId, warehouseId) {
         const box = document.getElementById(containerId), warehouse = document.getElementById(warehouseId);
         if (!box || !warehouse) return;
@@ -669,8 +669,8 @@
     }
 
     setupCreationMode();
-    if (/*[[${openCreateModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('createSaleModal')).show();
-    if (/*[[${openEditModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('editSaleModal')).show();
+    if ([[${openCreateModal==true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('createSaleModal')).show();
+    if ([[${openEditModal==true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('editSaleModal')).show();
 </script>
 </body>
 </html>

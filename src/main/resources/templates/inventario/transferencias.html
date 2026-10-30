@@ -36,7 +36,7 @@
                 <div class="col-auto">
                     <button class="btn btn-outline-dark btn-sm">Filtrar</button>
                 </div>
-                <div class="col-auto"><a class="btn btn-link btn-sm" th:href="@{/inventario/transferencias}">Limpiar</a>
+                <div class="col-auto"><a class="btn btn-outline-secondary filter-clear btn-sm" th:href="@{/inventario/transferencias}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Limpiar</a>
                 </div>
             </form>
         </div>
@@ -209,7 +209,7 @@
         if (items.querySelectorAll('.transfer-item').length > 1) button.closest('.transfer-item').remove();
         reindexItems();
     });
-    if (/*[[${openTransferModal == true}]]*/ false) bootstrap.Modal.getOrCreateInstance(document.getElementById('transferModal')).show();
+    if ([[${openTransferModal == true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('transferModal')).show();
 </script>
 </body>
 </html>

@@ -31,6 +31,7 @@
             box-shadow: 0 .55rem 1.4rem rgba(31, 45, 61, .1);
         }
 
+
         .product-code {
             font-size: .76rem;
             letter-spacing: .06em;
@@ -87,7 +88,7 @@
                         <option th:each="almacen:${almacenes}" th:value="${almacen.id}" th:text="${almacen.nombre}"></option>
                     </select>
                 </div>
-                <div class="col-lg-3 text-lg-end" th:if="${!#strings.isEmpty(search)}"><a class="btn btn-outline-secondary" th:href="@{/inventario/stock}"><i class="bi bi-x-lg me-1"></i>Limpiar búsqueda</a></div>
+                <div class="col-lg-3 text-lg-end" th:if="${!#strings.isEmpty(search)}"><a class="btn btn-outline-secondary filter-clear" th:href="@{/inventario/stock}"><i class="bi bi-x-lg me-1"></i>Limpiar búsqueda</a></div>
             </div>
         </div>
     </div>
@@ -106,7 +107,8 @@
 
     <div id="productGrid" class="row g-3">
         <div class="col-xxl-3 col-xl-4 col-md-6 stock-product" th:each="fila:${filas}" th:attr="data-total=${fila.total}">
-            <article class="card product-card">
+            <article class="card product-card" th:with="productImage=${@productImages.path(fila.producto)}">
+                <img class="product-image" th:classappend="${@productImages.packaged(fila.producto) ? 'product-image--packaged' : ''}" th:src="@{${productImage}}" th:alt="${'Fotografía referencial de '+fila.producto.nombre}" th:title="${'Fotografía referencial de '+fila.producto.nombre}" width="640" height="360" loading="lazy" decoding="async">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                         <div><div class="product-code font-monospace" th:text="${fila.producto.codigo}"></div><h5 class="fw-bold mb-0 mt-1" th:text="${fila.producto.nombre}"></h5></div>
@@ -129,6 +131,7 @@
         </div>
     </div>
 
+    <p class="small text-muted mt-3"><a class="text-secondary" th:href="@{/img/productos/fotos/creditos.html}" target="_blank" rel="noopener">Fuentes y créditos de las fotografías</a></p>
     <div th:if="${#lists.isEmpty(filas)}" class="card border-0 shadow-sm rounded-4">
         <div class="card-body text-center py-5"><i class="bi bi-inboxes fs-1 text-muted"></i><h5 class="mt-3">No se
             encontraron productos</h5>

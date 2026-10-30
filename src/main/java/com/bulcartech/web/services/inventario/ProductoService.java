@@ -21,6 +21,7 @@ public class ProductoService {
     private final ProductoRepository productoRepository;
     private final CategoriaProductoRepository categoriaRepository;
     private final UnidadMedidaRepository unidadRepository;
+    private final ProductPhotoStore photos;
 
     @Transactional(readOnly = true)
     public List<Producto> search(String search) {
@@ -57,7 +58,8 @@ public class ProductoService {
 
     @Transactional
     public Producto save(ProductoForm form) {
-        Producto product = form.getId() == null ? new Producto() : find(form.getId());
+        Producto product = form.getId() == null ? new Producto() : productoRepository.findByIdForUpdate(form.getId())
+                .orElseThrow(() -> new InventoryBusinessException("El producto no existe"));
         String code = form.getCodigo().trim().toUpperCase(Locale.ROOT);
         validateCode(code, product.getId());
 
@@ -69,12 +71,15 @@ public class ProductoService {
         CategoriaProducto category = categoriaRepository.findById(form.getCategoriaId())
                 .orElseThrow(() -> new InventoryBusinessException("La categoría no existe"));
 
+        ProductPhotoStore.Photo photo=photos.prepare(form.getImagen());
         product.setCodigo(code);
         product.setNombre(form.getNombre().trim());
         product.setCategoria(category);
         product.setUnidadMedida(unit);
         product.setActivo(Boolean.TRUE.equals(form.getActivo()));
-        return productoRepository.save(product);
+        Producto saved=productoRepository.saveAndFlush(product);
+        photos.save(saved.getId(),photo);
+        return saved;
     }
 
     private Producto find(Long id) {

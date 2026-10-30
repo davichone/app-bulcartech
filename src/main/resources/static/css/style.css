@@ -45,6 +45,27 @@ body { background-color: var(--brand-background); }
 .table { --bs-table-bg: #fff; --bs-table-hover-bg: #f1f5f9; }
 .pagination { --bs-pagination-active-bg: #0f172a; --bs-pagination-active-border-color: #0f172a; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.detail-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .4rem .75rem; border-radius: 8px; text-decoration: none; white-space: nowrap; font-weight: 600; }
+.product-image { display: block; width: 100%; height: 210px; object-fit: cover; object-position: center; background: #fff; border-bottom: 1px solid #e7ebee; border-radius: 1rem 1rem 0 0; }
+.product-image--packaged { object-fit: contain; padding: 12px; }
+.filter-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    white-space: nowrap;
+    text-decoration: none;
+    border-radius: 6px;
+    --bs-btn-color: #475569;
+    --bs-btn-bg: #fff;
+    --bs-btn-border-color: #cbd5e1;
+    --bs-btn-hover-color: #0f172a;
+    --bs-btn-hover-bg: #f1f5f9;
+    --bs-btn-hover-border-color: #94a3b8;
+    --bs-btn-active-color: #0f172a;
+    --bs-btn-active-bg: #e2e8f0;
+    --bs-btn-active-border-color: #94a3b8;
+}
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }

@@ -17,7 +17,7 @@ public class VentaItemForm {
     @Digits(integer = 9, fraction = 3, message = "El valor admite hasta 9 enteros y 3 decimales")
     private BigDecimal cantidad;
 
-    // Precio final unitario, incluido IGV.
+
     @NotNull
     @DecimalMin("0.01")
     @Digits(integer = 8, fraction = 2, message = "El valor admite hasta 8 enteros y 2 decimales")

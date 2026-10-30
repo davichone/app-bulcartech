@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-/** Characterization tests for existing financial and inventory interactions. */
+
 class ComercialRegressionTest {
     private final VentaRepository sales = mock(VentaRepository.class);
     private final VentaDetalleRepository saleItems = mock(VentaDetalleRepository.class);

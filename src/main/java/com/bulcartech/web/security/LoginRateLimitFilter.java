@@ -9,11 +9,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Filtro de seguridad que intercepta peticiones al endpoint de login.
- * Si la dirección IP cliente se encuentra bloqueada por exceso de intentos fallidos,
- * se deniega el intento inmediatamente antes de consultar la base de datos o ejecutar algoritmos de hash.
- */
+
+
+
+
+
 @Component
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 

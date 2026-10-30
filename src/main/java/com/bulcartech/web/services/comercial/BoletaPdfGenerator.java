@@ -153,7 +153,7 @@ public class BoletaPdfGenerator {
             float scale = Math.min(maxWidth / logo.getWidth(), maxHeight / logo.getHeight());
             stream.drawImage(logo, LEFT, 735, logo.getWidth() * scale, logo.getHeight() * scale);
         } catch (IOException | RuntimeException ignored) {
-            // El comprobante sigue siendo legible cuando el logo no está disponible.
+
         }
     }
 

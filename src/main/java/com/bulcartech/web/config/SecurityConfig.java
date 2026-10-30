@@ -32,10 +32,10 @@ public class SecurityConfig {
             LoginRateLimitFilter loginRateLimitFilter, AccessPolicy policy, SessionRegistry sessions) throws Exception {
 
         http
-                // 1. Filtro de protección contra fuerza bruta y ataques de diccionario en login
+
                 .addFilterBefore(loginRateLimitFilter, UsernamePasswordAuthenticationFilter.class)
 
-                // 2. Cabeceras de seguridad HTTP (Hardening defensivo contra Clickjacking, MIME sniffing, HSTS)
+
                 .headers(headers -> headers
                         .frameOptions(frame -> frame.deny())
                         .contentTypeOptions(Customizer.withDefaults())
@@ -45,9 +45,9 @@ public class SecurityConfig {
                         )
                 )
 
-                // 3. Control de acceso y autorización basada en roles (RBAC)
+
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas estáticas y públicas
+
                         .requestMatchers("/", "/login", "/error", "/health", "/css/**", "/js/**", "/img/**",
                                 "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
                                 "/pagos/pendiente", "/pagos/error").permitAll()
@@ -83,14 +83,14 @@ public class SecurityConfig {
                         .anyRequest().denyAll()
                 )
 
-                // 4. Formulario de Login seguro
+
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler(loginSuccessHandler)
                         .permitAll()
                 )
 
-                // 5. Configuración de Logout seguro
+
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/pagos/webhook"))
                 .exceptionHandling(errors -> errors.accessDeniedPage("/acceso-denegado"))
                 .sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(sessions).expiredUrl("/login?expired"))

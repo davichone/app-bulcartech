@@ -20,7 +20,7 @@ public class DashboardResumenRepository {
         this.jdbc = jdbc;
     }
 
-    // Los dos meses, finanzas y sus avisos se leen en una sola fotografía SQL.
+
     public Optional<DashboardLectura> buscar(YearMonth periodo) {
         List<DashboardLectura> filas = jdbc.query("""
                 select m.*,
@@ -62,7 +62,7 @@ public class DashboardResumenRepository {
         return filas.stream().findFirst();
     }
 
-    // Sólo avisa si falta el resumen; no recalcula el historial desde una petición HTTP.
+
     public void solicitarFaltantes(YearMonth periodo) {
         jdbc.update("""
                 insert into reportes.dashboard_pendientes(periodo)

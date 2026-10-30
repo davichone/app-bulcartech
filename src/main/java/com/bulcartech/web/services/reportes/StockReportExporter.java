@@ -6,7 +6,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.List;
 
-/** Report formats can be added without changing inventory calculations. */
+
 public interface StockReportExporter {
     void write(List<Almacen> warehouses, List<StockViewRow> rows, OutputStream output) throws IOException;
 }

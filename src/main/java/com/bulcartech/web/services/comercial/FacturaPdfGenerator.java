@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
-/** Genera la representación imprimible de una factura de venta. */
+
 @Component
 public class FacturaPdfGenerator {
     private final BoletaPdfGenerator comprobantePdf;

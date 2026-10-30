@@ -15,7 +15,7 @@ import java.lang.reflect.ParameterizedType;
 import java.math.BigDecimal;
 import java.util.*;
 
-/** Publishes input constraints from the same annotations used on POST requests. */
+
 @ControllerAdvice(basePackages = "com.bulcartech.web.controllers")
 public class FormValidationAdvice {
     public record QuantityPresentation() {

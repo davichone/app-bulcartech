@@ -12,7 +12,7 @@ import java.time.LocalDate;
 public class DashboardActualizacionService {
     private final JdbcTemplate jdbc;
 
-    // Cada resumen confirma por separado. Un fallo deja sus avisos para el siguiente intento.
+
     @Transactional(timeout = 45)
     public boolean mensual(LocalDate periodo) {
         return Boolean.TRUE.equals(jdbc.queryForObject("select reportes.actualizar_dashboard_mes(?)", Boolean.class, periodo));

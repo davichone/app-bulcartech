@@ -16,7 +16,7 @@ import java.sql.Timestamp;
 import java.time.*;
 import java.util.HexFormat;
 
-/** Persistent, expiring counters shared by application instances. Raw IPs are not stored. */
+
 @Service
 @DependsOnDatabaseInitialization
 @DependsOn("entityManagerFactory")

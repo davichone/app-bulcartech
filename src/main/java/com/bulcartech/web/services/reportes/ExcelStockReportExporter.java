@@ -27,7 +27,7 @@ public class ExcelStockReportExporter implements StockReportExporter {
                 text(row, 0, stock.producto().getCodigo());
                 text(row, 1, stock.producto().getNombre());
                 text(row, 2, stock.producto().getUnidadMedida().getCodigo());
-                // Excel numbers have only 15 significant digits. Text preserves the exact inventory quantity.
+
                 for (int i = 0; i < warehouses.size(); i++) {
                     text(row, 3 + i, stock.cantidadEn(warehouses.get(i).getId()).toPlainString());
                 }
@@ -42,7 +42,7 @@ public class ExcelStockReportExporter implements StockReportExporter {
     }
 
     private void text(Row row, int column, String value) {
-        // Never interpret product names/codes as spreadsheet formulas.
+
         row.createCell(column).setCellValue(value == null ? "" : value);
     }
 }

@@ -35,12 +35,13 @@
         </button>
     </div>
 
+    <div th:if="${error}" class="alert alert-danger py-2 small" role="alert" th:text="${error}"></div>
     <div th:if="${success}" class="alert alert-success alert-dismissible fade show py-2 small">
         <span th:text="${success}"></span>
         <button class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <!-- Filtro de búsqueda -->
+
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
         <div class="card-body bg-light p-3">
             <form method="get" class="row g-2">
@@ -52,16 +53,17 @@
                     <button class="btn btn-outline-dark btn-sm">Buscar</button>
                 </div>
                 <div class="col-auto" th:if="${!#strings.isEmpty(search)}">
-                    <a class="btn btn-link btn-sm text-decoration-none" th:href="@{/inventario/productos}">Limpiar</a>
+                    <a class="btn btn-outline-secondary filter-clear btn-sm" th:href="@{/inventario/productos}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Limpiar</a>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Cuadrícula de tarjetas de productos -->
+
     <div class="row g-3 mb-4" th:if="${!#lists.isEmpty(productos)}">
         <div class="col-xxl-3 col-xl-4 col-md-6" th:each="producto : ${productos}">
-            <article class="card product-card">
+            <article class="card product-card" th:with="productImage=${@productImages.path(producto)}">
+                <img class="product-image" th:classappend="${@productImages.packaged(producto) ? 'product-image--packaged' : ''}" th:src="@{${productImage}}" th:alt="${'Fotografía referencial de '+producto.nombre}" th:title="${'Fotografía referencial de '+producto.nombre}" width="640" height="360" loading="lazy" decoding="async">
                 <div class="card-body d-flex flex-column">
                     <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
                         <div>
@@ -96,7 +98,8 @@
         </div>
     </div>
 
-    <!-- Mensaje cuando no hay productos -->
+
+    <p class="small text-muted mt-3"><a class="text-secondary" th:href="@{/img/productos/fotos/creditos.html}" target="_blank" rel="noopener">Fuentes y créditos de las fotografías</a></p>
     <div th:if="${#lists.isEmpty(productos)}" class="card border-0 shadow-sm rounded-4">
         <div class="card-body text-center py-5">
             <i class="bi bi-inboxes fs-1 text-muted"></i>
@@ -105,11 +108,11 @@
         </div>
     </div>
 
-    <!-- Modal de Registro / Edición -->
+
     <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content border-0 shadow">
-                <form th:action="@{/inventario/productos/guardar}" th:object="${form}" method="post">
+                <form th:action="@{/inventario/productos/guardar}" th:object="${form}" method="post" enctype="multipart/form-data">
                     <div class="modal-header bg-light"><h5 class="modal-title fw-bold"
                                                            th:text="${form.id == null ? 'Nuevo producto' : 'Editar producto'}"></h5>
                         <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
@@ -119,6 +122,14 @@
                         <div th:if="${#fields.hasErrors()}" class="alert alert-danger py-2 small"
                              th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
                         <div class="row g-3">
+                            <div class="col-12" th:with="preview=${@productImages.pathForForm(form)}">
+                                <label for="productPhoto" class="form-label">Fotografía</label>
+                                <div class="d-flex flex-wrap align-items-center gap-3">
+                                    <img id="productPhotoPreview" th:src="@{${preview}}" th:hidden="${form.id==null}" alt="Fotografía del producto" style="width:160px;height:120px;object-fit:contain;background:#f8fafc;border:1px solid #dee4ed;border-radius:8px">
+                                    <input id="productPhoto" name="imagen" type="file" accept="image/jpeg,image/png" class="form-control" style="max-width:360px" aria-label="Seleccionar fotografía JPG o PNG">
+                                </div>
+                                <div id="productPhotoError" class="alert alert-danger mt-2 mb-0 py-2 small" role="alert" hidden></div>
+                            </div>
                             <div class="col-md-4"><label class="form-label">Código</label><input class="form-control"
                                                                                                  th:field="*{codigo}"
                                                                                                  maxlength="30">
@@ -163,8 +174,11 @@
         </div>
     </div>
 </section>
-<script layout:fragment="script" th:inline="javascript">
-    if (/*[[${openProductModal == true}]]*/ false) bootstrap.Modal.getOrCreateInstance(document.getElementById('productModal')).show();
+<th:block layout:fragment="script">
+<script th:src="@{/js/product-photo-upload.js}" defer></script>
+<script th:inline="javascript">
+    if ([[${openProductModal == true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('productModal')).show();
 </script>
+</th:block>
 </body>
 </html>

@@ -23,7 +23,7 @@ import java.time.*;
 import java.nio.file.*;
 import java.util.*;
 
-/** Explicit, transactional population. Without --aplicar the entire load is rolled back. */
+
 public class CargarOperaciones {
     final ConfigurableApplicationContext context;
     final JdbcTemplate db;
@@ -110,7 +110,7 @@ public class CargarOperaciones {
     void sales() {
         var service=context.getBean(VentaService.class);
         for(int i=0;i<14;i++){var f=new VentaForm();f.setClienteId(customers.get(i%customers.size()));f.setAlmacenId(warehouses.get(0));f.setVendedorId(employees.get(6));f.setFecha(today.minusDays(7-i%8));f.setTipoDocumento(i%customers.size()<8?"FACTURA":"BOLETA");f.setSerieDocumento(i%customers.size()<8?"F027":"B027");f.setNumeroDocumento(String.valueOf(84001+i));f.setFormaPago(i%3==0?"credito":"contado");f.setGuardarPendiente(i>=9);f.setCuentaFinancieraId(accounts.get(0));f.setFechaVencimiento(f.getFecha().plusDays(i==0?5:30));f.setObservaciones("Suministro para obra de albañilería en el corredor sur");var line=new VentaItemForm();line.setProductoId(products.get(new String[]{"BLQ-V12-2026","BLQ-V14-2026","BLQ-V19-2026"}[i%3]));line.setCantidad(n(String.valueOf(80+i*5)));line.setPrecioFinalUnitario(n(new String[]{"2.40","2.80","3.60"}[i%3]));f.setDetalles(List.of(line));long id=service.create(valid(f));if(i==13)service.cancel(id);record("Venta",id,i<9?"confirmada":i==13?"anulada":"pendiente","select codigo from comercial.ventas where id=?");}
-        // A pending aggregate order exercises fractional quantities and quarry dispatch.
+
         var f=new VentaForm();f.setClienteId(customers.get(2));f.setAlmacenId(warehouses.get(1));f.setVendedorId(employees.get(0));f.setFecha(today);f.setGuardarPendiente(true);f.setTipoDocumento("FACTURA");f.setSerieDocumento("F027");f.setNumeroDocumento("84020");var line=new VentaItemForm();line.setProductoId(products.get("AGR-AG-2026"));line.setCantidad(n("12.500"));line.setPrecioFinalUnitario(n("58.00"));f.setDetalles(List.of(line));long id=service.create(valid(f));record("Venta",id,"pendiente","select codigo from comercial.ventas where id=?");
     }
     void expensesAndBalances() {

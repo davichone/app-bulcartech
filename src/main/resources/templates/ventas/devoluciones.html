@@ -94,6 +94,6 @@
     </div>
 </section>
 <script layout:fragment="script"
-        th:inline="javascript">if (/*[[${openModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('returnModal')).show();</script>
+        th:inline="javascript">if ([[${openModal==true}]]) bootstrap.Modal.getOrCreateInstance(document.getElementById('returnModal')).show();</script>
 </body>
 </html>

@@ -8,7 +8,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Adds the role catalog without assigning users or changing existing roles. */
+
 @Component
 public class RoleCatalogInitializer implements ApplicationRunner {
     private final RoleRepository roles;

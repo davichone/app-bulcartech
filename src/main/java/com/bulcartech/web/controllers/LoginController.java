@@ -22,12 +22,12 @@ public class LoginController {
 
     @GetMapping({"/", "/login"})
     public String mostrarLogin() {
-        // obtener conexto de seguridad
+
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
-        // validación de cortesía: Si ya está autenticado, lo mandamos directo al
-        // dashboard.
-        // spring Security llama "anonymousUser" a los visitantes sin loguear.
+
+
+
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
             return "redirect:" + policy.home(auth);
         }

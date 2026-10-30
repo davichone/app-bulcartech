@@ -1,5 +1,5 @@
 (() => {
-    // Decimal arithmetic mirrors BigDecimal HALF_UP for non-negative line amounts.
+
     const decimal = value => {
         const text = String(value ?? '').trim();
         if (text.length > 32 || !/^[0-9]+(?:\.[0-9]+)?$/.test(text)) return [0n, 1n];

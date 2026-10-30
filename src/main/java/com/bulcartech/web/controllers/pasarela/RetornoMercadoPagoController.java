@@ -19,7 +19,7 @@ public class RetornoMercadoPagoController {
     private static final Logger log = LoggerFactory.getLogger(RetornoMercadoPagoController.class);
     private final MercadoPagoService mercadoPago;
 
-    /** El retorno del navegador solo lleva al usuario de vuelta; no confirma el pago. */
+
     @GetMapping("/api/pagos/retorno")
     public String retornoComprador(@RequestParam(name = "resultado", required = false) String resultado) {
         if ("pagado".equalsIgnoreCase(resultado)) return "redirect:/pagos/pagado";
@@ -65,7 +65,7 @@ public class RetornoMercadoPagoController {
             mercadoPago.procesarNotificacion(dataId);
             return ResponseEntity.ok().build();
         } catch (InventoryBusinessException ex) {
-            // Datos válidamente firmados pero incompatibles con una venta se registran y no se reintentan.
+
             log.warn("Notificación de Mercado Pago no aplicada: {}", ex.getMessage());
             return ResponseEntity.ok().build();
         } catch (RuntimeException ex) {

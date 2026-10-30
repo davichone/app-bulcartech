@@ -1,10 +1,6 @@
 target/
 *.log
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
-### STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -13,21 +9,17 @@ target/
 .springBeans
 .sts4-cache
 
-### IntelliJ IDEA ###
 .idea/
 *.iws
 *.iml
 *.ipr
 
-### Visual Studio Code ###
 .vscode/
 
-### Secrets and Environment ###
 .env
 .env.local
 .credenciales-locales/
 .datos-locales/
 
-### Documentos temporales ###
 ~$*
 

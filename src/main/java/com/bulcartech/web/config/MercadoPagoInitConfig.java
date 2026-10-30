@@ -11,8 +11,8 @@ public class MercadoPagoInitConfig {
     @Value("${mercadopago.access-token:}")
     private String accessToken;
 
-    //  execute metodo de forma automatica, despues de que el contenedor
-    // de spring cree el bean y inyectado las dependencias.
+
+
     @PostConstruct
     public void init() {
         if (accessToken != null && !accessToken.isBlank()) MercadoPagoConfig.setAccessToken(accessToken);

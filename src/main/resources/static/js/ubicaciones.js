@@ -22,7 +22,7 @@
             function refresh(previousProvince = '', previousDistrict = '') {
                 options(province, places.filter(p => p.departamento === department.value).map(p => p.provincia), previousProvince);
                 options(district, places.filter(p => p.departamento === department.value && p.provincia === province.value).map(p => p.distrito), previousDistrict);
-                // Empty location is optional; a partially selected location must be completed.
+
                 province.required = !!department.value; district.required = !!department.value;
                 province.disabled = !department.value; district.disabled = !province.value;
             }
@@ -42,6 +42,6 @@
             form.querySelector('[data-geo="department"]').parentElement.append(error);
         }
     });
-    // A failed or pending optional catalog must not prevent saving unrelated fields.
-    // The original selected options remain available and the server validates any submitted tuple.
+
+
 })();

@@ -2,9 +2,9 @@
      class="sidebar-modern d-flex flex-column">
 
     <style>
-        /* =====================================================
-           SIDEBAR PRINCIPAL
-        ===================================================== */
+
+
+
         .sidebar-modern {
             --sidebar-bg: #111827;
             --sidebar-text: #e1dfdf;
@@ -22,8 +22,8 @@
             overflow-x: hidden;
             color: var(--sidebar-text);
             background-color: #0b2949;
-            /*radial-gradient(circle at top left, rgba(59, 130, 246, 0.11), transparent 28%),*/
-            /*var(--sidebar-bg);*/
+
+
             border-right: 1px solid var(--sidebar-border);
             box-shadow: 8px 0 24px rgba(15, 23, 42, 0.08);
             z-index: 1000;
@@ -44,9 +44,9 @@
             border-radius: 10px;
         }
 
-        /* =====================================================
-           LOGO CENTRADO
-        ===================================================== */
+
+
+
         .sidebar-brand {
             display: flex;
             align-items: center;
@@ -80,9 +80,9 @@
             transform: translateY(-1px);
         }
 
-        /* =====================================================
-           TÍTULOS DE SECCIÓN
-        ===================================================== */
+
+
+
         .sidebar-section-title {
             margin: 7px 10px 6px;
             color: #526179;
@@ -100,9 +100,9 @@
             width: 100%;
         }
 
-        /* =====================================================
-           ENLACES PRINCIPALES
-        ===================================================== */
+
+
+
         .sidebar-modern .nav-link {
             position: relative;
             display: flex;
@@ -155,9 +155,9 @@
             color: #cbd5e1;
         }
 
-        /* =====================================================
-           OPCIÓN PRINCIPAL ACTIVA
-        ===================================================== */
+
+
+
         .sidebar-modern .nav-link.active-item {
             color: #ffffff;
             background: linear-gradient(90deg, rgba(59, 130, 246, 0.22), rgba(59, 130, 246, 0.10));
@@ -181,9 +181,9 @@
             color: #60a5fa;
         }
 
-        /* =====================================================
-           FLECHAS Y SUBMENÚS
-        ===================================================== */
+
+
+
         .sidebar-modern .chevron-icon {
             color: #64748b;
             font-size: 0.67rem;
@@ -253,9 +253,9 @@
             box-shadow: 0 0 7px rgba(96, 165, 250, 0.65);
         }
 
-        /* =====================================================
-           PIE DEL SIDEBAR
-        ===================================================== */
+
+
+
         .sidebar-footer {
             margin-top: 16px;
             padding-top: 13px;
@@ -282,9 +282,9 @@
             color: #fca5a5;
         }
 
-        /* =====================================================
-           LAPTOPS PEQUEÑAS
-        ===================================================== */
+
+
+
         @media (max-width: 1366px) {
             .sidebar-modern {
                 width: 240px;
@@ -318,7 +318,7 @@
         }
     </style>
 
-    <!-- Logo de la empresa -->
+
     <a th:href="${access.homeUrl}"
        class="sidebar-brand"
        aria-label="Ir al panel principal">
@@ -328,7 +328,7 @@
              class="sidebar-logo">
     </a>
 
-    <!-- Navegación -->
+
     <ul class="nav flex-column mb-auto">
         <li class="sidebar-section-title" th:if="${access.can('DASHBOARD_VIEW')}">General</li>
 
@@ -546,7 +546,7 @@
         </li>
     </ul>
 
-    <!-- Cerrar sesión -->
+
     <div class="sidebar-footer">
         <div class="px-2 pb-2 small fw-semibold" th:text="${access.roleLabel}"></div>
         <form th:action="@{/logout}" method="post" class="m-0">

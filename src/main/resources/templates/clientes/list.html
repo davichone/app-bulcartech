@@ -4,7 +4,7 @@
 <head><title>Clientes - Bulcar Tech</title></head>
 <body>
 <section layout:fragment="content">
-    <!-- Encabezado de la página -->
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-dark mb-1">Clientes</h3>
@@ -16,17 +16,17 @@
         </button>
     </div>
 
-    <!-- Alerta de éxito -->
+
     <div th:if="${success}" class="alert alert-success alert-dismissible fade show rounded-3 small py-2 mb-3 shadow-sm"
          role="alert">
         <i class="bi bi-check-circle me-1"></i> <span th:text="${success}"></span>
         <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 
-    <!-- Contenedor principal / Tabla -->
+
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
 
-        <!-- Barra de búsqueda -->
+
         <div class="card-body bg-light bg-opacity-50 border-bottom p-3">
             <form method="get" class="row g-2 align-items-center">
                 <div class="col-md">
@@ -40,12 +40,12 @@
                     <button class="btn btn-dark btn-sm px-3" type="submit">Buscar</button>
                 </div>
                 <div class="col-auto" th:if="${!#strings.isEmpty(search)}">
-                    <a class="btn btn-outline-secondary btn-sm" th:href="@{/clientes}">Limpiar</a>
+                    <a class="btn btn-outline-secondary filter-clear btn-sm" th:href="@{/clientes}"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Limpiar</a>
                 </div>
             </form>
         </div>
 
-        <!-- Tabla -->
+
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light text-uppercase text-secondary fw-semibold" style="font-size: 0.75rem;">
@@ -99,7 +99,7 @@
         </div>
     </div>
 
-    <!-- Modal de Creación -->
+
     <div class="modal fade" id="createClientModal" tabindex="-1" aria-labelledby="createClientModalLabel"
          aria-hidden="true" th:if="${access.can('CLIENTS_MANAGE')}">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
@@ -231,7 +231,7 @@
             }
         });
     }
-    if (/*[[${openCreateModal == true}]]*/ false) {
+    if ([[${openCreateModal == true}]]) {
         bootstrap.Modal.getOrCreateInstance(document.getElementById('createClientModal')).show();
     }
 </script>

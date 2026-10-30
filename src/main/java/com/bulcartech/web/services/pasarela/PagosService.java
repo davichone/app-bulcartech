@@ -41,7 +41,7 @@ public class PagosService {
         return pagos.buscarHistorial(estadoFiltro, textoFiltro, desde, hastaExclusivo, pageable);
     }
 
-    /** Persists the attempt before making the remote Mercado Pago request. */
+
     @Transactional
     public Intento crearIntento(Long ventaId, Long cuentaId) {
         Venta venta = ventas.findByIdForUpdate(ventaId)
@@ -127,8 +127,8 @@ public class PagosService {
         pago.setMedioDePago(payment.getPaymentMethodId());
 
         if ("approved".equalsIgnoreCase(payment.getStatus()) && !pago.isAplicado()) {
-            // If another attempt already confirmed the sale, keep this approved payment recorded
-            // for manual reconciliation instead of applying inventory and income twice.
+
+
             if ("pendiente".equals(pago.getVenta().getEstado())) {
                 pago.setAplicado(ventaService.confirmarPagoMercadoPago(pago.getVenta().getId(), pago));
             }

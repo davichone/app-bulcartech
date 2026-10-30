@@ -1,6 +1,6 @@
--- PostgreSQL 18. Migración aditiva; ejecutar completa con ON_ERROR_STOP.
--- No calcula KPIs dentro de las transacciones del negocio: sólo deja avisos.
--- La carga inicial y los recálculos los ejecuta Spring después del COMMIT.
+
+
+
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 CREATE SCHEMA IF NOT EXISTS reportes;
@@ -36,9 +36,9 @@ CREATE TABLE IF NOT EXISTS reportes.dashboard_financiero (
     actualizado_en timestamptz NOT NULL
 );
 
--- Cada aviso tiene su propia identidad. No usar MAX(id) como cursor:
--- dos transacciones pueden confirmar en un orden distinto al de sus IDs.
--- periodo NULL representa la situación financiera actual.
+
+
+
 CREATE TABLE IF NOT EXISTS reportes.dashboard_pendientes (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     periodo date CHECK (periodo IS NULL OR extract(day FROM periodo) = 1),
@@ -70,7 +70,7 @@ DECLARE
     nueva jsonb := to_jsonb(NEW);
     mes date;
 BEGIN
-    -- Un cambio de fecha afecta tanto al mes antiguo como al nuevo.
+
     FOR fila IN SELECT valor FROM unnest(ARRAY[anterior, nueva]) AS t(valor)
                 WHERE valor IS NOT NULL LOOP
         IF TG_TABLE_NAME = 'produccion_detalle' THEN
@@ -84,7 +84,7 @@ BEGIN
         END IF;
     END LOOP;
 
-    -- La inclusión de una devolución depende también del estado del padre.
+
     IF TG_TABLE_NAME = 'ventas' AND
        (TG_OP <> 'UPDATE' OR anterior->>'estado' IS DISTINCT FROM nueva->>'estado') THEN
         fechas := fechas || ARRAY(SELECT fecha FROM comercial.devoluciones_venta
@@ -103,8 +103,8 @@ BEGIN
 END;
 $$;
 
--- Conserva el criterio del dashboard anterior para datos históricos M3.
--- Si cambia el catálogo, invalida los meses de extracción que dependían de él.
+
+
 CREATE OR REPLACE FUNCTION reportes.marcar_dashboard_unidad()
 RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
@@ -125,8 +125,8 @@ BEGIN
 END;
 $$;
 
--- Reutilizable para reconstruir después de una importación que deshabilitó triggers.
--- Incluye el mes anterior para las variaciones y meses con resumen que ahora están vacíos.
+
+
 CREATE OR REPLACE FUNCTION reportes.solicitar_reconstruccion_dashboard()
 RETURNS void LANGUAGE sql AS $$
     WITH origen AS (
@@ -191,14 +191,14 @@ BEGIN
     IF p_periodo IS NULL OR extract(day FROM p_periodo) <> 1 THEN
         RAISE EXCEPTION 'El periodo debe ser el primer día del mes';
     END IF;
-    -- Bloqueo de transacción: funciona también con pool de conexiones por transacción.
+
     IF NOT pg_try_advisory_xact_lock(714820, 1) THEN RETURN false; END IF;
     SELECT array_agg(id) INTO avisos FROM reportes.dashboard_pendientes WHERE periodo=p_periodo;
     IF avisos IS NULL AND EXISTS (SELECT 1 FROM reportes.dashboard_mensual WHERE periodo=p_periodo) THEN
         RETURN false;
     END IF;
 
-    -- Una sola sentencia para leer todos los KPI con la misma fotografía de los datos.
+
     WITH ventas AS (
         SELECT coalesce(sum(total) FILTER (WHERE estado='confirmada'),0) AS bruto,
                count(*) FILTER (WHERE estado='confirmada') AS confirmadas,
@@ -251,7 +251,7 @@ BEGIN
         compras_recibidas=excluded.compras_recibidas, compras_pendientes=excluded.compras_pendientes,
         revision=destino.revision+1, actualizado_en=excluded.actualizado_en;
 
-    -- Sólo los avisos capturados ANTES del cálculo. Nunca DELETE WHERE periodo=...
+
     DELETE FROM reportes.dashboard_pendientes WHERE id=ANY(avisos);
     RETURN true;
 END;

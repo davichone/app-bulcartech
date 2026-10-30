@@ -67,7 +67,7 @@ public class DevolucionCompraController {
         return "redirect:/compras/devoluciones";
     }
 
-    //preparar datos para la vista
+
     private void prepare(Model m, int p) {
         var d = service.list(p);
         m.addAttribute("devoluciones", d.devoluciones());

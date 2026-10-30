@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 public class ProductoForm {
+    private org.springframework.web.multipart.MultipartFile imagen;
     @Positive(message = "Seleccione un registro válido")
     private Long id;
 

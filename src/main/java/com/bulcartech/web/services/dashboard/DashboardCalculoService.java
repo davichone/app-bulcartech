@@ -36,7 +36,7 @@ public class DashboardCalculoService {
                 .subtract(monto("select coalesce(sum(d.monto_total),0) from comercial.devoluciones_compra d join comercial.compras c on c.id=d.compra_id where d.estado='registrada' and c.estado='recibida' and d.fecha>=? and d.fecha<?", desde, hasta));
         BigDecimal comprasAnteriores = monto("select coalesce(sum(total),0) from comercial.compras where estado='recibida' and fecha>=? and fecha<?", desdeAnterior, desde)
                 .subtract(monto("select coalesce(sum(d.monto_total),0) from comercial.devoluciones_compra d join comercial.compras c on c.id=d.compra_id where d.estado='registrada' and c.estado='recibida' and d.fecha>=? and d.fecha<?", desdeAnterior, desde));
-        // Una transferencia interna mueve dinero entre cuentas, pero no constituye ingreso ni egreso del negocio.
+
         BigDecimal ingresos = monto("select coalesce(sum(monto),0) from finanzas.movimientos_caja_bancos where tipo_movimiento='ingreso' and origen_tabla is distinct from 'finanzas.transferencias' and fecha>=? and fecha<?", desde, hasta);
         BigDecimal egresos = monto("select coalesce(sum(monto),0) from finanzas.movimientos_caja_bancos where tipo_movimiento='egreso' and origen_tabla is distinct from 'finanzas.transferencias' and fecha>=? and fecha<?", desde, hasta);
 

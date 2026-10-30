@@ -3,7 +3,7 @@ package com.bulcartech.web.services.comercial;
 import com.bulcartech.web.entities.terceros.Cliente;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 
-/** Shared checks for locally registered commercial documents. */
+
 public final class CommercialDocumentRules {
     private CommercialDocumentRules() { }
     public static void reference(String type, String series, String number) {

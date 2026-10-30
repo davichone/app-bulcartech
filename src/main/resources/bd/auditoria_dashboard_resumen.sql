@@ -1,14 +1,14 @@
--- Sólo lectura. Ejecutar después de terminar la carga inicial.
--- Compara los KPI base con las mismas reglas del DashboardCalculoService.
--- Con avisos pendientes, una diferencia puede ser una actualización aún no procesada.
+
+
+
 BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
 
--- Estado de la carga. Debe llegar a cero en un periodo sin escrituras.
+
 SELECT coalesce(periodo::text, 'FINANZAS ACTUALES') AS resumen,
        count(*) AS avisos, min(solicitado_en) AS pendiente_desde
 FROM reportes.dashboard_pendientes GROUP BY periodo ORDER BY periodo NULLS FIRST;
 
--- Evita interpretar una tabla todavía vacía como una comparación correcta.
+
 WITH actual AS (SELECT date_trunc('month', current_timestamp AT TIME ZONE 'America/Lima')::date AS mes),
      requeridos AS (SELECT mes FROM actual UNION SELECT (mes-interval '1 month')::date FROM actual)
 SELECT 'Falta resumen mensual: ' || mes::text AS problema FROM requeridos r
@@ -17,7 +17,7 @@ UNION ALL SELECT 'Falta resumen financiero' WHERE NOT EXISTS (SELECT 1 FROM repo
 UNION ALL SELECT 'Resumen financiero de otro día' FROM reportes.dashboard_financiero
 WHERE fecha_calculo<>(current_timestamp AT TIME ZONE 'America/Lima')::date;
 
--- Devuelve únicamente diferencias. Cero filas = coincidencia de los KPI mensuales almacenados.
+
 SELECT m.periodo, k.campo, k.almacenado, k.calculado
 FROM reportes.dashboard_mensual m
 CROSS JOIN LATERAL (VALUES
@@ -61,7 +61,7 @@ CROSS JOIN LATERAL (VALUES
 ) AS k(campo, almacenado, calculado)
 WHERE k.almacenado IS DISTINCT FROM k.calculado ORDER BY m.periodo, k.campo;
 
--- Devuelve únicamente diferencias financieras; la fecha es siempre la de Lima.
+
 WITH hoy AS (SELECT (current_timestamp AT TIME ZONE 'America/Lima')::date AS fecha)
 SELECT k.campo, k.almacenado, k.calculado
 FROM reportes.dashboard_financiero f CROSS JOIN hoy
@@ -81,16 +81,16 @@ CROSS JOIN LATERAL (VALUES
 ) AS k(campo, almacenado, calculado)
 WHERE f.id=1 AND k.almacenado IS DISTINCT FROM k.calculado;
 
--- Debe existir una fila financiera y los dos meses consultados.
+
 SELECT id, fecha_calculo, actualizado_en FROM reportes.dashboard_financiero;
 SELECT periodo, actualizado_en FROM reportes.dashboard_mensual ORDER BY periodo;
 
--- Revisión del supuesto M3: cualquier fila requiere corregir el catálogo/dato histórico.
+
 SELECT d.id AS detalle_id, d.producto_id, u.codigo AS unidad
 FROM extraccion.extraccion_detalle d JOIN inventario.productos p ON p.id=d.producto_id
 JOIN general.unidades_medida u ON u.id=p.unidad_medida_id WHERE upper(u.codigo)<>'M3';
 
--- Revisión de monedas: el criterio heredado del saldo disponible suma únicamente PEN.
+
 SELECT moneda, count(*) AS cuentas FROM finanzas.cuentas_financieras WHERE moneda<>'PEN' GROUP BY moneda;
 SELECT moneda, count(*) AS ventas FROM comercial.ventas WHERE moneda<>'PEN' GROUP BY moneda;
 COMMIT;

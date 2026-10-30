@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** Organization policy; the byte limit prevents BCrypt truncation. */
+
 @Component
 public class PasswordPolicy {
     public static final String DESCRIPTION = "De 12 a 64 caracteres, con mayúscula, minúscula, número y símbolo. Máximo 72 bytes UTF-8; sin claves comunes ni el nombre de usuario.";
