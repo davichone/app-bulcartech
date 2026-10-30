@@ -20,17 +20,24 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/error", "/health", "/css/**", "/js/**", "/img/**",
                                 "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
-                                "/pagos/pendiente", "/pagos/error").permitAll() // Rutas públicas
-                        .anyRequest().authenticated() // CUALQUIER otra ruta requiere inicio de sesión
+                                "/pagos/pendiente", "/pagos/error", "/acceso-denegado").permitAll()
+                        .requestMatchers("/dashboard").hasAnyRole("GERENTE", "VENTAS")
+                        .requestMatchers("/produccion/**").hasAnyRole("GERENTE", "PRODUCCION")
+                        .requestMatchers("/extraccion/**").hasAnyRole("GERENTE", "EXTRACCION")
+                        .requestMatchers("/inventario/**", "/inventory/stock")
+                                .hasAnyRole("GERENTE", "PRODUCCION", "EXTRACCION", "VENTAS")
+                        .requestMatchers("/compras/**", "/ventas/**", "/clientes/**", "/proveedores/**", "/finanzas/**")
+                                .hasAnyRole("GERENTE", "VENTAS")
+                        .anyRequest().denyAll()
                 )
                 // 2. Configuración del formulario de Login
                 .formLogin(form -> form
                         .loginPage("/login") // Le decimos a Spring Security cuál es nuestra vista HTML
-                        //.successHandler(loginSuccessHandler)    RESTAURAR SI FALLA
-                        .defaultSuccessUrl("/dashboard", true)
+                        .successHandler(loginSuccessHandler)
                         .permitAll())
                 // 3. Configuración del Logout
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/pagos/webhook"))
+                .exceptionHandling(exceptions -> exceptions.accessDeniedPage("/acceso-denegado"))
                 .logout(logout -> logout
                         .logoutUrl("/logout") // URL para cerrar sesión
                         .logoutSuccessUrl("/login?logout") // A dónde ir tras cerrar sesión

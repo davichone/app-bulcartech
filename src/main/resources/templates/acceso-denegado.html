@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Acceso denegado</title>
+    <style>
+        .access-denied-logo {
+            display: block;
+            width: min(230px, 60vw);
+            height: auto;
+            margin: 0 auto 2rem;
+        }
+    </style>
+</head>
+<body>
+<div layout:fragment="content" class="container py-5">
+    <img class="access-denied-logo" th:src="@{/img/logo.png}" alt="Bulcar Tech">
+    <div class="alert alert-warning" role="alert">
+        <h1 class="h4">No tienes permiso para abrir esta vista</h1>
+        <p class="mb-3">Tu rol no tiene acceso a esta sección.</p>
+        <a class="btn btn-primary" th:href="@{/}">Ir a mi inicio</a>
+    </div>
+</div>
+</body>
+</html>

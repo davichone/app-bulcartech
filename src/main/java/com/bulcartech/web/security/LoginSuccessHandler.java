@@ -19,8 +19,6 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
 
     public LoginSuccessHandler(UserRepository userRepository) {
         this.userRepository = userRepository;
-        setDefaultTargetUrl("/dashboard");
-        setAlwaysUseDefaultTargetUrl(true);
     }
 
     @Override
@@ -29,7 +27,10 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
                                         Authentication authentication) throws IOException, ServletException {
         if (authentication.getPrincipal() instanceof AuthenticatedUser principal) {
             userRepository.updateLastAccess(principal.getId(), LocalDateTime.now());
+            getRedirectStrategy().sendRedirect(request, response, RoleLandingPath.forRole(principal.getRole()));
+            return;
         }
         super.onAuthenticationSuccess(request, response, authentication);
     }
+
 }

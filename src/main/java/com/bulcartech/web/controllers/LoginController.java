@@ -2,6 +2,7 @@ package com.bulcartech.web.controllers;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import com.bulcartech.web.security.RoleLandingPath;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import com.bulcartech.web.services.UserService;
@@ -26,7 +27,13 @@ public class LoginController {
         // dashboard.
         // spring Security llama "anonymousUser" a los visitantes sin loguear.
         if (auth != null && auth.isAuthenticated() && !auth.getPrincipal().equals("anonymousUser")) {
-            return "redirect:/dashboard";
+            String role = auth.getAuthorities().stream()
+                    .map(authority -> authority.getAuthority())
+                    .filter(authority -> authority.startsWith("ROLE_"))
+                    .map(authority -> authority.substring("ROLE_".length()))
+                    .findFirst()
+                    .orElse("USER");
+            return "redirect:" + RoleLandingPath.forRole(role);
         }
 
         return "login";
@@ -36,5 +43,11 @@ public class LoginController {
     public String mostrarInventario(Model model) {
         model.addAttribute("activeModule", "inventory_stock");
         return "redirect:/inventario/stock";
+    }
+
+    @GetMapping("/acceso-denegado")
+    public String accesoDenegado(Model model) {
+        model.addAttribute("activeModule", "");
+        return "acceso-denegado";
     }
 }

@@ -305,7 +305,7 @@
     </style>
 
     <!-- Logo de la empresa -->
-    <a th:href="@{/dashboard}"
+    <a th:href="@{/}"
        class="sidebar-brand"
        aria-label="Ir al panel principal">
         <img th:src="@{/img/logo_white.png}"
@@ -316,9 +316,9 @@
 
     <!-- Navegación -->
     <ul class="nav flex-column mb-auto">
-        <li class="sidebar-section-title">General</li>
+        <li class="sidebar-section-title" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">General</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">
             <a th:href="@{/dashboard}"
                class="nav-link"
                th:classappend="${activeModule == 'dashboard'} ? 'active-item' : ''">
@@ -331,7 +331,7 @@
 
         <li class="sidebar-section-title mt-3">Operaciones</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'PRODUCCION' or currentRole == 'EXTRACCION' or currentRole == 'VENTAS'}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#inventoryCollapse"
@@ -378,7 +378,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'EXTRACCION'}">
             <a th:href="@{/extraccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'extraction_records'} ? 'active-item' : ''">
@@ -389,7 +389,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'PRODUCCION'}">
             <a th:href="@{/produccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'production_records'} ? 'active-item' : ''">
@@ -400,7 +400,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#purchasesCollapse"
@@ -424,7 +424,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#salesCollapse"
@@ -450,9 +450,9 @@
             </div>
         </li>
 
-        <li class="sidebar-section-title mt-3">Administración</li>
+        <li class="sidebar-section-title mt-3" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">Administración</li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#thirdPartiesCollapse"
@@ -484,7 +484,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" th:if="${currentRole == 'GERENTE' or currentRole == 'VENTAS'}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#financeCollapse"
