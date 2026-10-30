@@ -21,12 +21,12 @@ public class FormRulesValidator implements ConstraintValidator<ValidForm, Object
         context.disableDefaultConstraintViolation();
         return switch (value) {
             case PersonaForm form -> person(form, context);
-            case VentaForm form -> (!"credito".equals(form.getFormaPago()) || dueDate(form.getFecha(), form.getFechaVencimiento(), context))
+            case VentaForm form -> (form.isGuardarPendiente() || !"credito".equals(form.getFormaPago()) || dueDate(form.getFecha(), form.getFechaVencimiento(), context))
                     & totals(form.getDetalles() == null ? Stream.empty() : form.getDetalles().stream().filter(Objects::nonNull)
                         .map(item -> line(item.getCantidad(), item.getPrecioFinalUnitario())), context);
             case CompraForm form -> totals(form.getDetalles() == null ? Stream.empty() : form.getDetalles().stream().filter(Objects::nonNull)
                     .map(item -> line(item.getCantidad(), item.getPrecioFinalUnitario())), context);
-            case GastoForm form -> (!"credito".equals(form.getFormaPago()) || dueDate(form.getFecha(), form.getFechaVencimiento(), context))
+            case GastoForm form -> (form.isGuardarPendiente() || !"credito".equals(form.getFormaPago()) || dueDate(form.getFecha(), form.getFechaVencimiento(), context))
                     & totals(form.getDetalles() == null ? Stream.empty() : form.getDetalles().stream().filter(Objects::nonNull)
                         .map(GastoItemForm::getImporteTotalLinea), context);
             case TransferForm form -> different(form.getAlmacenOrigenId(), form.getAlmacenDestinoId(), "almacenDestinoId", context);

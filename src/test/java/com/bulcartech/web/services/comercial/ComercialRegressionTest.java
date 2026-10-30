@@ -65,6 +65,15 @@ class ComercialRegressionTest {
         verifyNoInteractions(movements, finance);
     }
 
+    @Test void invoiceWithoutRucCannotMoveStockOrRegisterPayment() {
+        Venta sale = pendingSale(); sale.setTipoDocumento("FACTURA");
+        var form = new EmisionVentaForm(); form.setCuentaFinancieraId(9L);
+        assertThrows(InventoryBusinessException.class, () -> saleService.issue(1L, form));
+        verifyNoInteractions(movements, finance);
+        verify(sales, never()).save(any());
+        assertEquals("pendiente", sale.getEstado());
+    }
+
     @Test void purchaseReceiptRegistersEntryAndPaymentAndMarksReceived() {
         Compra purchase = pendingPurchase();
         var form = new RecepcionCompraForm(); form.setCuentaFinancieraId(9L);

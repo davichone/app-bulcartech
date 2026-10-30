@@ -233,6 +233,7 @@ public class VentaService {
                 || !"approved".equalsIgnoreCase(pago.getStatusMp()))
             throw new InventoryBusinessException("El pago no está aprobado o no corresponde a esta venta");
         if (!"pendiente".equals(venta.getEstado())) return false;
+        CommercialDocumentRules.customer(venta.getTipoDocumento(), venta.getCliente());
         if (!"contado".equals(venta.getFormaPago()))
             throw new InventoryBusinessException("Mercado Pago solo puede confirmar ventas al contado");
 
@@ -253,6 +254,7 @@ public class VentaService {
     }
 
     private void issueInternal(Venta venta, EmisionVentaForm form) {
+        CommercialDocumentRules.customer(venta.getTipoDocumento(), venta.getCliente());
         if (form == null) throw new InventoryBusinessException("Complete los datos de emisión");
         if ("contado".equals(venta.getFormaPago()) && form.getCuentaFinancieraId() == null)
             throw new InventoryBusinessException("Seleccione la cuenta donde ingresará el pago");
@@ -283,6 +285,7 @@ public class VentaService {
     private void apply(Venta venta, VentaForm form) {
         Cliente cliente = clientes.findById(form.getClienteId())
                 .orElseThrow(() -> new InventoryBusinessException("Cliente inexistente"));
+        CommercialDocumentRules.customer(form.getTipoDocumento(), cliente);
         Almacen almacen = almacenes.findById(form.getAlmacenId())
                 .orElseThrow(() -> new InventoryBusinessException("Almacén inexistente"));
         Empleado vendedor = form.getVendedorId() == null ? null : empleados.findById(form.getVendedorId())
@@ -327,13 +330,15 @@ public class VentaService {
     }
 
     private void validate(VentaForm form, Long excludeId) {
-        if (!Set.of("contado", "credito").contains(form.getFormaPago()))
+        if (form == null) throw new InventoryBusinessException("Complete los datos de la venta");
+        CommercialDocumentRules.reference(form.getTipoDocumento(), form.getSerieDocumento(), form.getNumeroDocumento());
+        if (!"contado".equals(form.getFormaPago()) && !"credito".equals(form.getFormaPago()))
             throw new InventoryBusinessException("Forma de pago inválida");
         if (form.getDetalles() == null || form.getDetalles().isEmpty())
             throw new InventoryBusinessException("Agregue al menos un producto");
         Set<Long> unique = new HashSet<>();
         for (VentaItemForm item : form.getDetalles()) {
-            if (item.getProductoId() == null || item.getCantidad() == null || item.getPrecioFinalUnitario() == null
+            if (item == null || item.getProductoId() == null || item.getCantidad() == null || item.getPrecioFinalUnitario() == null
                     || item.getCantidad().signum() <= 0 || item.getPrecioFinalUnitario().signum() <= 0)
                 throw new InventoryBusinessException("Complete correctamente todos los productos");
             if (!unique.add(item.getProductoId())) throw new InventoryBusinessException("No repita productos");

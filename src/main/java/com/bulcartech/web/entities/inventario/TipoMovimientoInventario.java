@@ -19,7 +19,7 @@ public class TipoMovimientoInventario {
     @Column(name = "id", nullable = false)
     private Long id;
 
-    @Column(name = "codigo", nullable = false, length = 20)
+    @Column(name = "codigo", nullable = false, length = 40)
     private String codigo;
 
     @Column(name = "nombre", nullable = false, length = 80)

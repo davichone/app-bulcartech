@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head><title>Cambiar contraseña - Bulcar Tech</title></head>
+<body><section layout:fragment="content">
+    <h3>Cambiar contraseña</h3>
+    <p th:text="${passwordPolicy}"></p>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+    <form th:action="@{/cuenta/contrasena}" method="post" style="max-width:520px">
+        <label for="currentPassword" class="form-label">Contraseña actual</label>
+        <input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required maxlength="72" class="form-control mb-3">
+        <label for="newPassword" class="form-label">Nueva contraseña</label>
+        <input id="newPassword" name="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="64" class="form-control mb-3">
+        <label for="confirmation" class="form-label">Confirmar nueva contraseña</label>
+        <input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required minlength="12" maxlength="64" class="form-control mb-3">
+        <p class="small text-secondary">Se cerrarán tus sesiones. Vuelve a ingresar con la nueva contraseña.</p>
+        <button class="btn btn-primary">Guardar contraseña</button>
+    </form>
+</section></body></html>

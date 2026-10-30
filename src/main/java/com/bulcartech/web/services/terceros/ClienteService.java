@@ -37,7 +37,7 @@ public class ClienteService {
     @Transactional
     public Cliente save(ClienteForm form) {
         Cliente cliente = form.getClienteId() == null ? new Cliente() : find(form.getClienteId());
-        Persona persona = personaService.resolveAndUpdate(form);
+        Persona persona = personaService.resolveAndUpdate(form, cliente.getId() == null ? null : cliente.getPersona().getId());
 
         if (form.getClienteId() == null && clienteRepository.existsByPersonaId(persona.getId())) {
             throw new BusinessRuleException("La persona seleccionada ya está registrada como cliente");

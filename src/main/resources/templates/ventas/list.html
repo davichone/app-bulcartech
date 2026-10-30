@@ -380,7 +380,7 @@
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/ventas/guardar}" th:object="${form}" method="post">
-                    <div class="modal-header"><h5>Nueva venta pendiente</h5>
+                    <div class="modal-header"><h5 id="createSaleTitle" th:text="${form.guardarPendiente ? 'Nueva venta pendiente' : 'Nueva venta'}">Nueva venta</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -392,7 +392,7 @@
                                                                                               th:field="*{clienteId}"
                                                                                               required>
                                 <option value="">Seleccione</option>
-                                <option th:each="c:${clientes}" th:value="${c.id}"
+                                <option th:each="c:${clientes}" th:value="${c.id}" th:data-invoice-eligible="${c.persona.tipoDocumento == 'RUC' and c.persona.numeroDocumento != null and #strings.length(c.persona.numeroDocumento) == 11}"
                                         th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Almacén</label><select id="createWarehouseId" class="form-select"
@@ -498,7 +498,7 @@
                                                                                               th:field="*{clienteId}"
                                                                                               required>
                                 <option value="">Seleccione</option>
-                                <option th:each="c:${clientes}" th:value="${c.id}"
+                                <option th:each="c:${clientes}" th:value="${c.id}" th:data-invoice-eligible="${c.persona.tipoDocumento == 'RUC' and c.persona.numeroDocumento != null and #strings.length(c.persona.numeroDocumento) == 11}"
                                         th:text="${c.persona.nombreMostrado}"></option>
                             </select></div>
                             <div class="col"><label class="form-label">Almacén</label><select id="editWarehouseId" class="form-select"
@@ -575,7 +575,7 @@
     function setupItems(containerId, addId, totalId) {
         let box = document.getElementById(containerId), add = document.getElementById(addId),
             total = document.getElementById(totalId);
-        if (!box) return;
+        if (!box || !add || !total) return;
 
         function refresh() {
             let sum = 0;
@@ -583,9 +583,9 @@
                 row.querySelector('.product').name = `detalles[${i}].productoId`;
                 row.querySelector('.qty').name = `detalles[${i}].cantidad`;
                 row.querySelector('.price').name = `detalles[${i}].precioFinalUnitario`;
-                sum += (parseFloat(row.querySelector('.qty').value) || 0) * (parseFloat(row.querySelector('.price').value) || 0);
+                sum += window.commercialAmounts.lineCents(row.querySelector('.qty').value, row.querySelector('.price').value);
             });
-            total.textContent = `Total: S/ ${sum.toFixed(2)}`;
+            total.textContent = `Total: S/ ${window.commercialAmounts.format(sum)}`;
         }
 
         add.onclick = () => {
@@ -626,7 +626,7 @@
                 const data = await response.json();
                 const available = Number(data.disponible || 0);
                 warning.hidden = quantity <= available;
-                if (!warning.hidden) warning.textContent = `Stock insuficiente: disponible ${available.toFixed(3)}, faltan ${(quantity - available).toFixed(3)}. La venta puede continuar y el stock quedará negativo.`;
+                if (!warning.hidden) warning.textContent = `Stock insuficiente: disponible ${available.toFixed(3)}, faltan ${(quantity - available).toFixed(3)}. Puede guardar la venta pendiente; para emitirla debe reponer stock.`;
             } catch (_) { warning.hidden = true; }
         }
         const refreshAll = () => box.querySelectorAll('.sale-item').forEach(refreshRow);
@@ -657,7 +657,10 @@
             credit.hidden = draft || !isCredit;
             cash.querySelector('select').required = !draft && !isCredit;
             credit.querySelector('input').required = !draft && isCredit;
-            submit.textContent = draft ? 'Guardar pendiente' : 'Emitir venta';
+            cash.querySelector('select').disabled = draft || isCredit;
+            credit.querySelector('input').disabled = draft || !isCredit;
+            document.getElementById('createSaleTitle').textContent = draft ? 'Nueva venta pendiente' : 'Nueva venta';
+            submit.textContent = draft ? 'Guardar venta pendiente' : 'Emitir venta';
         }
 
         pending.addEventListener('change', refresh);

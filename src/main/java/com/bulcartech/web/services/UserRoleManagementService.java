@@ -68,6 +68,8 @@ public class UserRoleManagementService {
         if ((next == BusinessRole.DEVELOPER || previous == BusinessRole.DEVELOPER)
                 && !policy.hasRole(actor, BusinessRole.DEVELOPER))
             throw new AccessDeniedException("Solo un desarrollador puede modificar este nivel de acceso");
+        if (user.getUsername().equalsIgnoreCase(actor.getName()) && previous == BusinessRole.DEVELOPER && next != BusinessRole.DEVELOPER)
+            throw new InventoryBusinessException("No puede quitarse su propio rol de desarrollador");
         if (user.getUsername().equalsIgnoreCase(actor.getName()) && next != BusinessRole.ADMIN && next != BusinessRole.DEVELOPER)
             throw new InventoryBusinessException("No puede quitarse su propio acceso a la administración de usuarios");
         if (user.getRole() != null && Objects.equals(user.getRole().getId(), roleId)) return;

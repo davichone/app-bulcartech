@@ -548,7 +548,7 @@
 
     <!-- Cerrar sesión -->
     <div class="sidebar-footer">
-        <div class="px-2 pb-2 small"><div class="text-truncate" th:text="${access.username}"></div><div style="opacity:.75" th:text="${access.roleLabel}"></div></div>
+        <div class="px-2 pb-2 small fw-semibold" th:text="${access.roleLabel}"></div>
         <form th:action="@{/logout}" method="post" class="m-0">
             <button type="submit" class="nav-link logout-button">
                 <span class="nav-link-content">

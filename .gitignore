@@ -25,6 +25,8 @@ target/
 ### Secrets and Environment ###
 .env
 .env.local
+.credenciales-locales/
+.datos-locales/
 
 ### Documentos temporales ###
 ~$*

@@ -323,7 +323,7 @@
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/compras/guardar}" th:object="${form}" method="post">
-                    <div class="modal-header"><h5>Nueva compra (precios incluyen IGV)</h5></div>
+                    <div class="modal-header"><h5>Nueva compra pendiente</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
                     <div class="modal-body">
                         <div th:if="${#fields.hasAnyErrors()}" class="alert alert-danger">
                             <div th:each="e:${#fields.allErrors()}" th:text="${e}"></div>
@@ -358,7 +358,7 @@
                             </select></div>
                         </div>
                         <hr>
-                        <button type="button" id="addPurchase" class="btn btn-sm">+ Producto</button>
+                        <div class="d-flex justify-content-between align-items-center"><button type="button" id="addPurchase" class="btn btn-sm">+ Producto</button><strong id="purchaseTotal">Total: S/ 0.00</strong></div>
                         <div id="purchaseItems">
                             <div class="item row" th:each="i,s:*{detalles}">
                                 <div class="col-6"><select class="form-select product"
@@ -371,7 +371,7 @@
                                                         placeholder="Cantidad" required></div>
                                 <div class="col"><input type="number" step=".0001" min=".0001" class="form-control price"
                                                         th:field="*{detalles[__${s.index}__].precioFinalUnitario}"
-                                                        placeholder="Precio final unitario" required></div>
+                                                        placeholder="Precio unitario con IGV" required></div>
                                 <div class="col-1">
                                     <button type="button" class="remove">×</button>
                                 </div>
@@ -379,22 +379,29 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button class="btn btn-dark">Guardar pendiente</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button class="btn btn-dark">Guardar compra pendiente</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </section>
-<script layout:fragment="script" th:inline="javascript">let b = document.getElementById('purchaseItems');
+<script layout:fragment="script" th:inline="javascript">(() => { const b = document.getElementById('purchaseItems');
+if (!b) return;
 
 function ix() {
+    let cents = 0;
     b.querySelectorAll('.item').forEach((r, i) => {
         r.querySelector('.product').name = `detalles[${i}].productoId`;
         r.querySelector('.qty').name = `detalles[${i}].cantidad`;
         r.querySelector('.price').name = `detalles[${i}].precioFinalUnitario`;
+        cents += window.commercialAmounts.lineCents(r.querySelector('.qty').value, r.querySelector('.price').value);
     });
+    document.getElementById('purchaseTotal').textContent = `Total: S/ ${window.commercialAmounts.format(cents)}`;
 }
+b.addEventListener('input', ix);
+ix();
 
 document.getElementById('addPurchase').onclick = () => {
     let r = b.firstElementChild.cloneNode(true);
@@ -409,6 +416,6 @@ b.onclick = e => {
         ix();
     }
 };
-if (/*[[${openPurchaseModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('purchaseModal')).show();</script>
+if (/*[[${openPurchaseModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('purchaseModal')).show();})();</script>
 </body>
 </html>

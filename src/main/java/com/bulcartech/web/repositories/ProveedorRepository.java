@@ -10,6 +10,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Proveedor p where p.id=:id")
+    Optional<Proveedor> findByIdForUpdate(@Param("id") Long id);
 
     boolean existsByPersonaId(Long personaId);
 

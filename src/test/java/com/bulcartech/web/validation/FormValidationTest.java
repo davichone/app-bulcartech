@@ -15,6 +15,29 @@ import static org.junit.jupiter.api.Assertions.*;
 class FormValidationTest {
     private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
 
+    @Test void emailRequiresCompletePublicDomainButRemainsOptional() {
+        var form = new PersonaForm();
+        for (String email : new String[]{"@", "ana", "ana@", "@empresa.com", "ana@empresa", "ana@@empresa.com", "ana..perez@empresa.com", "ana@-empresa.com", "ana@empresa..com", "ana perez@empresa.com", "a".repeat(65)+"@empresa.com"}) {
+            form.setEmail(email);
+            assertFalse(VALIDATOR.validateProperty(form,"email").isEmpty(), email);
+        }
+        for (String email : new String[]{"", "ana@empresa.com", "ana.perez+ventas@sub.empresa.com.pe", "ANA@EMPRESA.PE"}) {
+            form.setEmail(email);
+            assertTrue(VALIDATOR.validateProperty(form,"email").isEmpty(), email);
+        }
+    }
+
+    @Test void pendingSaleAndExpenseIgnorePaymentFieldsUntilConfirmation() {
+        var sale = new VentaForm(); sale.setFormaPago("credito"); sale.setGuardarPendiente(true);
+        sale.setFechaVencimiento(sale.getFecha().minusDays(1));
+        assertFalse(VALIDATOR.validate(sale).stream().anyMatch(v -> v.getPropertyPath().toString().equals("fechaVencimiento")));
+        var expense = new GastoForm(); expense.setFormaPago("credito"); expense.setGuardarPendiente(true);
+        expense.setFechaVencimiento(expense.getFecha().minusDays(1));
+        assertFalse(VALIDATOR.validate(expense).stream().anyMatch(v -> v.getPropertyPath().toString().equals("fechaVencimiento")));
+        expense.setGuardarPendiente(false);
+        assertTrue(VALIDATOR.validate(expense).stream().anyMatch(v -> v.getPropertyPath().toString().equals("fechaVencimiento")));
+    }
+
     @Test void monetaryAmountsRejectMoreThanTwoDecimalsAndOverflow() {
         var form = new PagoCuentaPorCobrarForm();
         form.setMonto(new BigDecimal("1.001"));

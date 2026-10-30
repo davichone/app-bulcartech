@@ -20,6 +20,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@org.springframework.scheduling.annotation.EnableScheduling
 @EnableWebSecurity
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
@@ -51,7 +52,7 @@ public class SecurityConfig {
                                 "/api/pagos/webhook", "/api/pagos/retorno", "/pagos/pagado",
                                 "/pagos/pendiente", "/pagos/error").permitAll()
 
-                        .requestMatchers("/acceso-denegado", "/sin-permisos").authenticated()
+                        .requestMatchers("/acceso-denegado", "/sin-permisos", "/cuenta/contrasena").authenticated()
                         .requestMatchers("/administracion/usuarios/**").access(policy.require(USERS_MANAGE))
                         .requestMatchers("/dashboard").access(policy.require(DASHBOARD_VIEW))
                         .requestMatchers("/finanzas/**").access(policy.require(FINANCE_MANAGE))

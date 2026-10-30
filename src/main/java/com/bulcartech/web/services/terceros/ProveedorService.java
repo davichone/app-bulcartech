@@ -36,7 +36,7 @@ public class ProveedorService {
     @Transactional
     public Proveedor save(ProveedorForm form) {
         Proveedor proveedor = form.getProveedorId() == null ? new Proveedor() : find(form.getProveedorId());
-        Persona persona = personaService.resolveAndUpdate(form);
+        Persona persona = personaService.resolveAndUpdate(form, proveedor.getId() == null ? null : proveedor.getPersona().getId());
 
         if (form.getProveedorId() == null && proveedorRepository.existsByPersonaId(persona.getId())) {
             throw new BusinessRuleException("La persona seleccionada ya está registrada como proveedor");

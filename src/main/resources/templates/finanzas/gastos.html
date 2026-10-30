@@ -119,7 +119,7 @@
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <form th:action="@{/finanzas/gastos/guardar}" th:object="${form}" method="post">
-                    <div class="modal-header"><h5>Nuevo gasto</h5>
+                    <div class="modal-header"><h5 id="expenseTitle">Nuevo gasto</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
@@ -286,7 +286,7 @@
 <script layout:fragment="script" th:inline="javascript">function items(boxId, addId, totalId) {
     let box = document.getElementById(boxId), add = document.getElementById(addId),
         total = document.getElementById(totalId);
-    if (!box) return;
+    if (!box || !add) return;
 
     function refresh() {
         let sum = 0;
@@ -328,12 +328,18 @@ function mode() {
     credit.hidden = draft || !isCredit;
     cash.querySelector('select').required = !draft && !isCredit;
     credit.querySelector('input').required = !draft && isCredit;
-    submit.textContent = draft ? 'Guardar pendiente' : 'Confirmar gasto';
+    cash.querySelector('select').disabled = draft || isCredit;
+    credit.querySelector('input').disabled = draft || !isCredit;
+    document.getElementById('expenseTitle').textContent = draft ? 'Nuevo gasto pendiente' : 'Nuevo gasto';
+    document.querySelector('#expenseModal [name="proveedorId"]').required = !draft && isCredit;
+    submit.textContent = draft ? 'Guardar gasto pendiente' : 'Confirmar gasto';
 }
 
-pending.onchange = mode;
-payment.onchange = mode;
-mode();
+if (pending && payment && cash && credit && submit) {
+    pending.onchange = mode;
+    payment.onchange = mode;
+    mode();
+}
 if (/*[[${openCreateModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('expenseModal')).show();
 if (/*[[${openEditModal==true}]]*/false) bootstrap.Modal.getOrCreateInstance(document.getElementById('editExpenseModal')).show();</script>
 </body>

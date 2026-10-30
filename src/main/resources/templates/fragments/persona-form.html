@@ -3,6 +3,10 @@
 <body>
 <div th:fragment="fields">
     <input type="hidden" th:field="*{personaId}">
+    <div class="form-check mb-3" th:if="${form.personaId == null}">
+        <input class="form-check-input" type="checkbox" th:field="*{usarDatosPersonaExistente}">
+        <label class="form-check-label small" for="usarDatosPersonaExistente">Si el documento ya existe, vincular sus datos registrados sin modificarlos.</label>
+    </div>
     <div class="row g-3">
         <div class="col-md-4">
             <label class="form-label">Tipo de persona</label>
@@ -77,7 +81,7 @@
         </div>
         <div class="col-md-6">
             <label class="form-label">Correo electrónico</label>
-            <input type="email" class="form-control" th:field="*{email}" maxlength="150">
+            <input type="email" class="form-control" th:field="*{email}" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" title="Ingrese un correo completo, por ejemplo usuario@dominio.com">
             <div class="text-danger small" th:errors="*{email}"></div>
         </div>
     </div>

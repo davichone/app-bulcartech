@@ -10,6 +10,14 @@ import java.util.Optional;
 import java.time.LocalDate;
 
 public interface CompraRepository extends JpaRepository<Compra, Long> {
+    @Query("""
+        select (count(c)>0) from Compra c where c.proveedor.id=:proveedorId
+        and upper(trim(coalesce(c.tipoDocumento,'')))=:tipo
+        and upper(trim(coalesce(c.serieDocumento,'')))=:serie
+        and trim(coalesce(c.numeroDocumento,''))=:numero
+        """)
+    boolean existsDocumento(@Param("proveedorId") Long proveedorId, @Param("tipo") String tipo,
+                            @Param("serie") String serie, @Param("numero") String numero);
 
     @EntityGraph(attributePaths = {"proveedor", "proveedor.persona", "almacenDestino", "comprador", "comprador.persona", "usuario"})
     Page<Compra> findAll(Pageable p);

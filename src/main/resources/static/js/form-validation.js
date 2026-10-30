@@ -162,6 +162,7 @@
         number.title = digits ? `Ingrese exactamente ${digits} dígitos.` : 'Use letras, números o guiones, hasta 15 caracteres.';
     }
     function check(input, rules) {
+        if (input.disabled) { input.setCustomValidity(''); return; }
         if (!input.willValidate) return;
         input.setCustomValidity('');
         if (rules[baseName(input)]?.notBlank && !input.value.trim()) input.setCustomValidity('Complete este campo; no use solo espacios.');
@@ -176,6 +177,18 @@
                 input.setCustomValidity('Use un solo + al inicio, grupos de números y separadores sin repetir.');
         }
         const form = input.form;
+        if (!form?.elements.namedItem('tipoPersona') && ['serieDocumento', 'numeroDocumento'].includes(input.name)) {
+            const series = form?.elements.namedItem('serieDocumento');
+            const number = form?.elements.namedItem('numeroDocumento');
+            const type = form?.elements.namedItem('tipoDocumento');
+            if (series && number && (series.value.trim() || number.value.trim())
+                    && (!series.value.trim() || !number.value.trim() || !type?.value.trim()))
+                input.setCustomValidity('Complete tipo, serie y número del comprobante.');
+        }
+        const selectedCustomer = form?.elements.namedItem('clienteId')?.selectedOptions?.[0];
+        if (input.name === 'tipoDocumento' && input.value.toUpperCase() === 'FACTURA'
+                && selectedCustomer?.value && selectedCustomer.dataset.invoiceEligible !== 'true')
+            input.setCustomValidity('Para registrar una factura, seleccione un cliente con RUC de 11 dígitos.');
         if (input.name === 'cantidadBuena') {
             const rejected = form?.elements.namedItem('cantidadRechazada');
             if (rejected && Number(input.value) + Number(rejected.value) <= 0)

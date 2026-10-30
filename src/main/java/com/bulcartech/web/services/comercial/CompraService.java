@@ -70,7 +70,11 @@ public class CompraService {
     @Transactional
     public void create(CompraForm f) {
         validate(f);
-        Proveedor prov = proveedores.findById(f.getProveedorId()).orElseThrow(() -> new InventoryBusinessException("Proveedor inexistente"));
+        // Serialize document checks for the same supplier, including concurrent submissions.
+        Proveedor prov = proveedores.findByIdForUpdate(f.getProveedorId()).orElseThrow(() -> new InventoryBusinessException("Proveedor inexistente"));
+        String numero = clean(f.getNumeroDocumento());
+        if (numero != null && compras.existsDocumento(prov.getId(), documentPart(f.getTipoDocumento()), documentPart(f.getSerieDocumento()), numero))
+            throw new InventoryBusinessException("El comprobante ya está registrado para este proveedor");
         Almacen alm = almacenes.findById(f.getAlmacenId()).orElseThrow(() -> new InventoryBusinessException("Almacén inexistente"));
         Empleado emp = empleados.findById(f.getCompradorId()).orElseThrow(() -> new InventoryBusinessException("Comprador inexistente"));
         BigDecimal total = f.getDetalles().stream().map(i -> i.getCantidad().multiply(i.getPrecioFinalUnitario()).setScale(2, RoundingMode.HALF_UP)).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -135,11 +139,14 @@ public class CompraService {
     }
 
     private void validate(CompraForm f) {
-        if (!Set.of("contado", "credito").contains(f.getFormaPago()))
+        if (f == null || f.getDetalles() == null || f.getDetalles().isEmpty())
+            throw new InventoryBusinessException("Agregue al menos un producto");
+        CommercialDocumentRules.reference(f.getTipoDocumento(), f.getSerieDocumento(), f.getNumeroDocumento());
+        if (!"contado".equals(f.getFormaPago()) && !"credito".equals(f.getFormaPago()))
             throw new InventoryBusinessException("Forma de pago inválida");
         Set<Long> s = new HashSet<>();
         for (CompraItemForm i : f.getDetalles()) {
-            if (i.getProductoId() == null || i.getCantidad() == null || i.getPrecioFinalUnitario() == null || i.getCantidad().signum() <= 0 || i.getPrecioFinalUnitario().signum() <= 0)
+            if (i == null || i.getProductoId() == null || i.getCantidad() == null || i.getPrecioFinalUnitario() == null || i.getCantidad().signum() <= 0 || i.getPrecioFinalUnitario().signum() <= 0)
                 throw new InventoryBusinessException("Complete los productos");
             if (!s.add(i.getProductoId())) throw new InventoryBusinessException("No repita productos");
         }
@@ -148,4 +155,6 @@ public class CompraService {
     private String clean(String v) {
         return v == null || v.isBlank() ? null : v.trim();
     }
+
+    private String documentPart(String value) { String result = clean(value); return result == null ? "" : result.toUpperCase(Locale.ROOT); }
 }

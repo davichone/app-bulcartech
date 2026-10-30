@@ -12,22 +12,28 @@ class LoginRateLimitFilterTest {
             var request = request(username, "123");
             var response = new MockHttpServletResponse();
             var chain = new MockFilterChain();
-            new LoginRateLimitFilter(new LoginAttemptService()).doFilter(request, response, chain);
+            new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request, response, chain);
             assertEquals("/login?error", response.getRedirectedUrl());
             assertNull(chain.getRequest());
         }
     }
 
-    @Test void existingShortPasswordsStillReachAuthentication() throws Exception {
+    @Test void shortPasswordsCannotReachAuthentication() throws Exception {
         var chain = new MockFilterChain();
-        new LoginRateLimitFilter(new LoginAttemptService()).doFilter(request("admin", "123"), new MockHttpServletResponse(), chain);
+        new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", "123"), new MockHttpServletResponse(), chain);
+        assertNull(chain.getRequest());
+    }
+
+    @Test void strongPasswordsReachAuthentication() throws Exception {
+        var chain = new MockFilterChain();
+        new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", "Roca!Luna82Firme7"), new MockHttpServletResponse(), chain);
         assertNotNull(chain.getRequest());
     }
 
     @Test void bcryptLimitIsMeasuredInUtf8Bytes() throws Exception {
         var response = new MockHttpServletResponse();
         var chain = new MockFilterChain();
-        new LoginRateLimitFilter(new LoginAttemptService()).doFilter(request("admin", "á".repeat(37)), response, chain);
+        new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", "á".repeat(37)), response, chain);
         assertEquals("/login?error", response.getRedirectedUrl());
         assertNull(chain.getRequest());
     }

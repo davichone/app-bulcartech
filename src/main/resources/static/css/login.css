@@ -18,6 +18,8 @@ body.login-page {
 .login-card .form-label { font-size: .85rem; font-weight: 600; }
 .login-card .form-control { min-height: 46px; border-radius: 8px; font-size: .95rem; }
 .login-card .alert { font-size: .85rem; line-height: 1.5; }
+.login-error { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fef2f2; color: #991b1b; font-size: .8rem; line-height: 1.45; }
+.login-card .form-control[aria-invalid="true"] { border-color: #b91c1c; }
 .password-field { position: relative; }
 .password-field input { padding-right: 82px; }
 .password-toggle {

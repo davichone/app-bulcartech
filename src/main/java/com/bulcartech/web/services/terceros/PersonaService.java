@@ -14,7 +14,9 @@ public class PersonaService {
 
     private final PersonaRepository personaRepository;
 
-    public Persona resolveAndUpdate(PersonaForm form) {
+    public Persona resolveAndUpdate(PersonaForm form, Long expectedPersonaId) {
+        if (expectedPersonaId != null && form.getPersonaId() != null && !expectedPersonaId.equals(form.getPersonaId()))
+            throw new BusinessRuleException("La persona del formulario no corresponde al registro que está editando");
         String tipoDocumento = normalize(form.getTipoDocumento());
         String numeroDocumento = normalize(form.getNumeroDocumento());
 
@@ -23,14 +25,21 @@ public class PersonaService {
                 .orElse(null);
 
         Persona persona;
-        if (form.getPersonaId() != null) {
-            persona = personaRepository.findById(form.getPersonaId())
+        if (expectedPersonaId != null) {
+            persona = personaRepository.findById(expectedPersonaId)
                     .orElseThrow(() -> new BusinessRuleException("La persona ya no existe"));
             if (byDocument != null && !byDocument.getId().equals(persona.getId())) {
                 throw new BusinessRuleException("El documento ya pertenece a otra persona");
             }
         } else {
-            persona = byDocument == null ? new Persona() : byDocument;
+            if (byDocument != null) {
+                if (!form.isUsarDatosPersonaExistente())
+                    throw new BusinessRuleException("El documento ya existe. Para vincularlo sin cambiar sus datos, marque la opción de usar los datos registrados; para modificarlos, edite el registro existente.");
+                return byDocument;
+            }
+            if (form.getPersonaId() != null)
+                throw new BusinessRuleException("No se puede modificar una persona desde un registro nuevo");
+            persona = new Persona();
         }
 
         String tipoPersona = form.getTipoPersona() == null ? "" : form.getTipoPersona().trim().toUpperCase(Locale.ROOT);

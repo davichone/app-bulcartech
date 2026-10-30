@@ -9,6 +9,7 @@ import lombok.Setter;
 @Setter
 @com.bulcartech.web.validation.ValidForm
 public class PersonaForm {
+    private boolean usarDatosPersonaExistente;
     @Positive(message = "Seleccione un registro válido")
     private Long personaId;
 
@@ -53,6 +54,8 @@ public class PersonaForm {
     private String telefono;
 
     @Email(message = "Ingrese un correo válido")
+    @Pattern(regexp = "(?:|(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59}))",
+            message = "Ingrese un correo completo, por ejemplo usuario@dominio.com")
     @Size(max = 150)
     private String email;
 

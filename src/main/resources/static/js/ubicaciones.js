@@ -4,6 +4,8 @@
     const normalized = value => (value || '').normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ').toUpperCase();
     for (const form of forms) form.dataset.geoLoading = 'true';
     fetch('/js/ubicaciones.json').then(response => { if (!response.ok) throw new Error('catálogo'); return response.json(); }).then(places => {
+        if (!Array.isArray(places) || !places.length || !places.every(p => ['departamento','provincia','distrito'].every(k => typeof p[k] === 'string' && p[k])))
+            throw new Error('Catálogo inválido');
         for (const form of forms) {
             const department = form.querySelector('[data-geo="department"]');
             const province = form.querySelector('[data-geo="province"]');
@@ -35,14 +37,11 @@
     }).catch(() => {
         for (const form of forms) {
             form.dataset.geoLoading = 'failed';
-            const error = document.createElement('p'); error.className = 'text-danger small';
-            error.textContent = 'No se pudo cargar el catálogo de ubicaciones. Recargue la página antes de guardar.';
+            const error = document.createElement('p'); error.className = 'text-warning-emphasis small'; error.setAttribute('role','status');
+            error.textContent = 'No se pudo cargar el catálogo. Puede guardar sin ubicación o conservar la registrada; los datos se validarán en el servidor. Recargue para elegir otra ubicación.';
             form.querySelector('[data-geo="department"]').parentElement.append(error);
         }
     });
-    document.addEventListener('submit', event => {
-        if (forms.includes(event.target) && event.target.dataset.geoLoading !== 'false') {
-            event.preventDefault(); event.stopImmediatePropagation();
-        }
-    }, true);
+    // A failed or pending optional catalog must not prevent saving unrelated fields.
+    // The original selected options remain available and the server validates any submitted tuple.
 })();

@@ -15,30 +15,25 @@ public class AuthenticationEventsListener {
 
     private final LoginAttemptService loginAttemptService;
     private final HttpServletRequest request;
+    private final ClientAddressResolver addresses;
 
-    public AuthenticationEventsListener(LoginAttemptService loginAttemptService, HttpServletRequest request) {
+    public AuthenticationEventsListener(LoginAttemptService loginAttemptService, HttpServletRequest request, ClientAddressResolver addresses) {
         this.loginAttemptService = loginAttemptService;
         this.request = request;
+        this.addresses = addresses;
     }
 
     @EventListener
     public void onSuccess(AuthenticationSuccessEvent event) {
-        String clientIP = extractClientIP();
+        String clientIP = addresses.resolve(request);
         loginAttemptService.loginSucceeded(clientIP);
     }
 
     @EventListener
     public void onFailure(AuthenticationFailureBadCredentialsEvent event) {
-        String clientIP = extractClientIP();
+        String clientIP = addresses.resolve(request);
         loginAttemptService.loginFailed(clientIP);
     }
 
-    private String extractClientIP() {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isBlank()) {
-            return request.getRemoteAddr();
-        }
-        return xfHeader.split(",")[0].trim();
-    }
 }
 

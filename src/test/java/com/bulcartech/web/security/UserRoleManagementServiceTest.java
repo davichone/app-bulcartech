@@ -36,6 +36,12 @@ class UserRoleManagementServiceTest {
         verify(users, never()).saveAndFlush(any());
     }
 
+    @Test void developerCannotRemoveTheirOwnDeveloperAccess() {
+        prepare("DEVELOPER", "ADMIN", "actor");
+        assertThrows(InventoryBusinessException.class, () -> service.assign(1L, 2L, AccessPolicyTest.actor("DEVELOPER")));
+        verify(users, never()).saveAndFlush(any());
+    }
+
     @Test void assigningARoleExpiresOnlyTheAffectedUsersSessions() {
         User target = prepare("USER", "PERSONAL_PLANTA", "target");
         var principal = new AuthenticatedUser(1L, "target", "hidden", "USER", true);

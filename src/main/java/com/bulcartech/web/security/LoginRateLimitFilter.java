@@ -8,7 +8,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Filtro de seguridad que intercepta peticiones al endpoint de login.
@@ -19,9 +18,16 @@ import java.nio.charset.StandardCharsets;
 public class LoginRateLimitFilter extends OncePerRequestFilter {
 
     private final LoginAttemptService loginAttemptService;
+    private final ClientAddressResolver addresses;
 
     public LoginRateLimitFilter(LoginAttemptService loginAttemptService) {
+        this(loginAttemptService, new ClientAddressResolver(""));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LoginRateLimitFilter(LoginAttemptService loginAttemptService, ClientAddressResolver addresses) {
         this.loginAttemptService = loginAttemptService;
+        this.addresses = addresses;
     }
 
     @Override
@@ -31,15 +37,15 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         if ("POST".equalsIgnoreCase(request.getMethod()) && "/login".equals(request.getServletPath())) {
             String username = request.getParameter("username");
             String password = request.getParameter("password");
-            if (username == null || username.isBlank() || username.length() > 50
-                    || password == null || password.isEmpty()
-                    || password.getBytes(StandardCharsets.UTF_8).length > 72) {
-                response.sendRedirect(request.getContextPath() + "/login?error");
-                return;
-            }
-            String clientIP = extractClientIP(request);
+            String clientIP = addresses.resolve(request);
             if (loginAttemptService.isBlocked(clientIP)) {
                 response.sendRedirect(request.getContextPath() + "/login?blocked=true");
+                return;
+            }
+            if (username == null || username.isBlank() || username.length() > 50
+                    || !new PasswordPolicy().accepts(password, username)) {
+                loginAttemptService.loginFailed(clientIP);
+                response.sendRedirect(request.getContextPath() + "/login?error");
                 return;
             }
         }
@@ -47,12 +53,5 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private String extractClientIP(HttpServletRequest request) {
-        String xfHeader = request.getHeader("X-Forwarded-For");
-        if (xfHeader == null || xfHeader.isBlank()) {
-            return request.getRemoteAddr();
-        }
-        return xfHeader.split(",")[0].trim();
-    }
 }
 
