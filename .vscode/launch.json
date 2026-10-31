@@ -19,7 +19,7 @@
             "mainClass": "com.bulcartech.web.WebApplication",
             "projectName": "web",
             "args": "",
-            "envFile": "${workspaceFolder}/.env"
+            "envFile": "${workspaceFolder}/.env.local"
         }
     ]
 }
