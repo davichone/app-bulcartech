@@ -7,6 +7,7 @@ import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -26,6 +27,7 @@ public class VentaController {
     private final FinanzasService finanzas;
     private final DevolucionVentaService devoluciones;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page,
                        @RequestParam(required = false) Long almacenId,
@@ -57,6 +59,7 @@ public class VentaController {
         return "ventas/list";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/{id}/editar")
     public String edit(@PathVariable Long id, Model model, RedirectAttributes redirect) {
         try {

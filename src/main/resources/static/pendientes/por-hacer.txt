@@ -8,3 +8,17 @@ modificar codigo despues de la revision general:
 Urgente :
     - Cambiar Java version 26 -> 21 LTS
     - Revisar alertas de segurida en pom.xml (dependencias transitivas)
+
+    --- contexto ia chat ---
+    Estamos preparando la aplicación Spring para ofrecer vistas móviles que luego se abrirán desde una app Capacitor. La app móvil se identificará por una marca en el User-Agent (AppMovilCapacitor). Un DeviceInterceptor guarda en la sesión el indicador isMobileApp; esa marca sirve para elegir la presentación o el destino tras iniciar sesión, no para conceder permisos. La página de login es la misma para web y móvil.
+    Ya existe una vista móvil de registro de producción en /produccion/registros/movil, con layout móvil y menú hamburguesa. La ruta web existente /produccion/registros se mantiene separada. La vista móvil de extracción todavía no se ha creado.
+    Los roles se guardan en la base de datos y se exponen como autoridades Spring ROLE_.... La matriz de acceso a vistas está definida en Java:
+    •
+    ADMIN y ADMINISTRADOR: acceso a todas las vistas.
+    •
+    PRODUCCION: acceso a las vistas de producción.
+    •
+    EXTRACCION: acceso a las vistas de extracción.
+    ViewAccessPolicy centraliza las reglas. Los métodos GET que muestran las vistas se protegen con @PreAuthorize y los menús web y móvil usan esa misma política. Los métodos POST no se restringen por rol; siguen requiriendo que el usuario haya iniciado sesión. Una ruta no permitida responde con HTTP 403.
+    Al iniciar sesión, el destino se decide según el rol y el User-Agent. Web dirige al administrador al dashboard y a producción/extracción a su sección. La app dirige a administrador y producción a producción móvil; extracción llega temporalmente a su vista web porque aún no tiene una vista móvil. Un usuario ya autenticado que abre /login también se redirige según rol y cliente.
+    La implementación está hecha, pero no se ejecutaron pruebas.

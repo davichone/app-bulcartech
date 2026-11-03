@@ -1,0 +1,28 @@
+<div th:fragment="sidebar(activePage)">
+    <div class="mobile-menu-backdrop" id="mobileMenuBackdrop" aria-hidden="true"></div>
+    <nav class="mobile-drawer" id="mobileDrawer" aria-label="Navegación móvil" aria-hidden="true" inert>
+        <div class="mobile-drawer-heading">
+            <span>Menú</span>
+            <button class="mobile-drawer-close" type="button" id="mobileMenuClose" aria-label="Cerrar menú">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+        </div>
+        <a class="mobile-nav-link" th:href="@{/produccion/registros/movil}"
+           th:if="${@viewAccessPolicy.currentUserCanAccess('PRODUCTION')}"
+           th:classappend="${activePage == 'production'} ? ' active' : ''">
+            <i class="bi bi-bricks" aria-hidden="true"></i><span>Registrar producción</span>
+        </a>
+        <a class="mobile-nav-link" th:href="@{/extraccion/registros}"
+           th:if="${@viewAccessPolicy.currentUserCanAccess('EXTRACTION')}"
+           th:classappend="${activePage == 'extraction'} ? ' active' : ''">
+            <i class="bi bi-truck-front" aria-hidden="true"></i><span>Registros de extracción</span>
+        </a>
+        <div class="mobile-drawer-footer">
+            <form th:action="@{/logout}" method="post">
+                <button class="mobile-nav-link mobile-logout" type="submit">
+                    <i class="bi bi-box-arrow-left" aria-hidden="true"></i><span>Cerrar sesión</span>
+                </button>
+            </form>
+        </div>
+    </nav>
+</div>

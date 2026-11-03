@@ -3,6 +3,7 @@ package com.bulcartech.web.controllers;
 import com.bulcartech.web.services.dashboard.DashboardService;
 import com.bulcartech.web.dto.dashboard.DashboardLectura;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +26,7 @@ public class DashboardController {
     private final DashboardService dashboard;
 
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/dashboard")
     public String mensual(@RequestParam(required = false) Integer anio,
                           @RequestParam(required = false) Integer mes, Model model) {

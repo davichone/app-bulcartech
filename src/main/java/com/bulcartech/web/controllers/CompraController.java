@@ -7,6 +7,7 @@ import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +25,7 @@ public class CompraController {
     private final FinanzasService finanzas;
     private final DevolucionCompraService devoluciones;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, @RequestParam(required = false) Long almacenId,
                        @RequestParam(required = false) String tipoProducto, @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,

@@ -3,6 +3,7 @@ package com.bulcartech.web.controllers;
 import com.bulcartech.web.repositories.KardexInventarioRepository;
 import com.bulcartech.web.services.inventario.StockService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -17,6 +18,7 @@ public class KardexController {
     private final KardexInventarioRepository kardexRepository;
     private final StockService stockService;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/inventario/kardex")
     public String kardex(@RequestParam(defaultValue = "") String search,
                          @RequestParam(required = false) Long almacenId,

@@ -5,6 +5,7 @@ import com.bulcartech.web.services.terceros.BusinessRuleException;
 import com.bulcartech.web.services.terceros.ClienteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -23,12 +24,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class ClienteController {
     private final ClienteService clienteService;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String search, Model model) {
         prepareList(model, search);
         return "clientes/list";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/{id}/editar")
     public String edit(@PathVariable Long id, Model model) {
         prepareList(model, "");

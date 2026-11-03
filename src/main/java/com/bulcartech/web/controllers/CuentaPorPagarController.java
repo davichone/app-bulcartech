@@ -4,6 +4,7 @@ import com.bulcartech.web.dto.finanzas.PagoCuentaPorPagarForm;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ public class CuentaPorPagarController {
     private final FinanzasService service;
 
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, Model model) {
         model.addAttribute("deudas", service.cuentasPorPagar(page));

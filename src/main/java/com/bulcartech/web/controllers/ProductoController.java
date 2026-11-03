@@ -5,6 +5,7 @@ import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.bulcartech.web.services.inventario.ProductoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -18,12 +19,14 @@ public class ProductoController {
 
     private final ProductoService productoService;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String search, Model model) {
         prepareList(model, search);
         return "inventario/productos";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/{id}/editar")
     public String edit(@PathVariable Long id, Model model) {
         prepareList(model, "");

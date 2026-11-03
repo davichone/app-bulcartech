@@ -5,6 +5,7 @@ import com.bulcartech.web.services.extraccion.ExtraccionService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,6 +25,7 @@ import java.time.LocalDate;
 public class ExtraccionController {
     private final ExtraccionService service;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'EXTRACTION')")
     @GetMapping
     public String list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,

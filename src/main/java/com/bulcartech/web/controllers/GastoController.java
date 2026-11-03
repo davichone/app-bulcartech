@@ -5,6 +5,7 @@ import com.bulcartech.web.services.finanzas.*;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -21,6 +22,7 @@ public class GastoController {
     private final FinanzasService finanzas;
 
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, Model model) {
         prepare(model, page);
@@ -44,6 +46,7 @@ public class GastoController {
         return "finanzas/gastos";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/{id}/editar")
     public String edit(@PathVariable Long id, Model model, RedirectAttributes redirect) {
         try {

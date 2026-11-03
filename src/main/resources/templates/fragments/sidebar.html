@@ -319,9 +319,14 @@
     </style>
 
     <!-- Logo de la empresa -->
-    <a th:href="@{/dashboard}"
-       class="sidebar-brand"
-       aria-label="Ir al panel principal">
+    <a th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" th:href="@{/dashboard}"
+       class="sidebar-brand" aria-label="Ir al panel principal">
+    </a>
+    <a th:if="${!@viewAccessPolicy.currentUserCanAccess('ADMIN') and @viewAccessPolicy.currentUserCanAccess('PRODUCTION')}"
+       th:href="@{/produccion/registros}" class="sidebar-brand" aria-label="Ir a producción">
+    </a>
+    <a th:if="${!@viewAccessPolicy.currentUserCanAccess('ADMIN') and @viewAccessPolicy.currentUserCanAccess('EXTRACTION')}"
+       th:href="@{/extraccion/registros}" class="sidebar-brand" aria-label="Ir a extracción">
         <!--        <img th:src="@{/img/logo_white.png}"-->
         <!--             src="/img/logo-bulcar-tech.png"-->
         <!--             alt="Bulcar Tech"-->
@@ -330,9 +335,9 @@
 
     <!-- Navegación -->
     <ul class="nav flex-column mb-auto">
-        <li class="sidebar-section-title">General</li>
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="sidebar-section-title">General</li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a th:href="@{/dashboard}"
                class="nav-link"
                th:classappend="${activeModule == 'dashboard'} ? 'active-item' : ''">
@@ -345,7 +350,7 @@
 
         <li class="sidebar-section-title mt-3">Operaciones</li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#inventoryCollapse"
@@ -392,7 +397,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('EXTRACTION')}" class="nav-item">
             <a th:href="@{/extraccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'extraction_records'} ? 'active-item' : ''">
@@ -403,7 +408,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('PRODUCTION')}" class="nav-item">
             <a th:href="@{/produccion/registros}"
                class="nav-link"
                th:classappend="${activeModule == 'production_records'} ? 'active-item' : ''">
@@ -414,7 +419,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a th:href="@{/compras}"
                class="nav-link"
                th:classappend="${activeModule == 'purchases'} ? 'active-item' : ''">
@@ -425,7 +430,7 @@
             </a>
         </li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a th:href="@{/ventas}"
                class="nav-link"
                th:classappend="${activeModule == 'sales'} ? 'active-item' : ''">
@@ -436,9 +441,9 @@
             </a>
         </li>
 
-        <li class="sidebar-section-title mt-3">Administración</li>
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="sidebar-section-title mt-3">Administración</li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#thirdPartiesCollapse"
@@ -470,7 +475,7 @@
             </div>
         </li>
 
-        <li class="nav-item">
+        <li th:if="${@viewAccessPolicy.currentUserCanAccess('ADMIN')}" class="nav-item">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#financeCollapse"

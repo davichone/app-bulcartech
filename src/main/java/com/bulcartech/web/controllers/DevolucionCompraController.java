@@ -5,6 +5,7 @@ import com.bulcartech.web.services.comercial.DevolucionCompraService;
 import com.bulcartech.web.services.finanzas.FinanzasService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,12 +20,14 @@ public class DevolucionCompraController {
     private final FinanzasService finanzas;
 
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, Model m) {
         prepare(m, page);
         return "compras/devoluciones";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping("/nueva")
     public String nueva(@RequestParam Long compraId, Model m, RedirectAttributes r) {
         try {

@@ -5,6 +5,7 @@ import com.bulcartech.web.dto.inventario.TransferItemForm;
 import com.bulcartech.web.services.inventario.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -20,6 +21,7 @@ public class TransferenciaController {
     private final StockService stockService;
     private final ProductoService productService;
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'ADMIN')")
     @GetMapping
     public String list(@RequestParam(defaultValue = "") String estado,
                        @RequestParam(required = false) Long almacenId,

@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -11,6 +12,7 @@ import com.bulcartech.web.security.LoginSuccessHandler;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -24,8 +26,7 @@ public class SecurityConfig {
                 // 2. Configuración del formulario de Login
                 .formLogin(form -> form
                         .loginPage("/login") // Le decimos a Spring Security cuál es nuestra vista HTML
-                        //.successHandler(loginSuccessHandler)    RESTAURAR SI FALLA
-                        .defaultSuccessUrl("/dashboard", true)
+                        .successHandler(loginSuccessHandler)
                         .permitAll())
                 // 3. Configuración del Logout
                 .logout(logout -> logout
