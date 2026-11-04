@@ -35,7 +35,7 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
             userRepository.updateLastAccess(principal.getId(), LocalDateTime.now());
         }
         request.setAttribute(LOGIN_DESTINATION_ATTRIBUTE,
-                destinationResolver.resolve(authentication, request.getHeader("User-Agent")));
+                destinationResolver.resolve(authentication));
         super.onAuthenticationSuccess(request, response, authentication);
     }
 
