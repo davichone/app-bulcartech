@@ -11,20 +11,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        .footnote {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            text-align: center;
-            padding: 1rem 0;
-            color: #ffffff;
-        }
-
-        * {
+        *, *::before, *::after {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
         }
 
         body, html {
@@ -34,40 +24,52 @@
         }
 
         body {
-            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), /* Capa de oscurecimiento al 50% */ url('/img/fondo.jpeg') center/cover no-repeat fixed;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+            url('/img/fondo.jpeg') center/cover no-repeat fixed;
             display: flex;
+            flex-direction: column;
             justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        /* Contenedor principal para garantizar responsividad */
+        .login-wrapper {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
             align-items: center;
         }
 
         /* Tarjeta moderna */
         .login-card {
             width: 100%;
-            max-width: 360px;
-            background: rgba(237, 234, 234, 0.6); /* Fondo blanco/grisáceo con 75% de opacidad */
-            backdrop-filter: blur(12px); /* Desenfoque de fondo (efecto cristal) */
-            -webkit-backdrop-filter: blur(12px); /* Soporte para Safari */
-            border: 1px solid rgba(255, 255, 255, 0.6); /* Borde sutil para resaltar los límites */
+            background: rgba(237, 234, 234, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
             border-radius: 16px;
-            padding: 40px 32px;
+            padding: 2.5rem 2rem;
             box-shadow: 0 20px 35px -5px rgba(0, 0, 0, 0.2), 0 8px 15px -6px rgba(0, 0, 0, 0.15);
         }
 
         /* Estilo para el logo */
         .brand-logo-container {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 1.5rem;
         }
 
         .brand-logo {
-            max-width: 190px; /* Ajusta este valor según el tamaño ideal de tu logo */
+            max-width: 160px;
             height: auto;
             object-fit: contain;
-            margin-bottom: 35px;
+            margin-bottom: 1.5rem;
         }
 
         .brand-subtitle {
-            color: black;
+            color: #000000;
             font-size: 0.875rem;
             margin-bottom: 0;
             text-align: center;
@@ -78,7 +80,7 @@
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: black;
+            color: #000000;
             margin-bottom: 8px;
         }
 
@@ -86,8 +88,8 @@
             background-color: rgba(237, 234, 234, 0.6);
             border: 1px solid #e2e8f0;
             border-radius: 8px;
-            height: 44px;
-            font-size: 0.9rem;
+            height: 46px;
+            font-size: 0.95rem;
             color: #0f172a;
             padding: 0 16px;
             box-shadow: none;
@@ -98,11 +100,10 @@
             background-color: #ffffff;
             border-color: #3b82f6;
             box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
-
         }
 
         .form-control::placeholder {
-            color: black;
+            color: #555555;
             transition: color 0.2s ease;
         }
 
@@ -115,10 +116,10 @@
             color: #ffffff;
             border: none;
             border-radius: 8px;
-            height: 44px;
+            height: 46px;
             font-weight: 600;
-            font-size: 0.9rem;
-            margin-top: 24px;
+            font-size: 0.95rem;
+            margin-top: 1rem;
             transition: all 0.2s ease;
         }
 
@@ -148,7 +149,7 @@
             font-size: 0.85rem;
             font-weight: 500;
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px;
         }
 
         .alert-success-minimal {
@@ -158,12 +159,28 @@
             font-size: 0.85rem;
             font-weight: 500;
             border-radius: 8px;
-            padding: 12px;
+            padding: 10px;
+        }
+
+        .footnote {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #ffffff;
+            font-size: 0.85rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        /* Ajustes específicos para móviles muy pequeños */
+        @media (max-width: 400px) {
+            .login-card {
+                padding: 1.75rem 1.25rem;
+            }
         }
     </style>
 </head>
 <body>
-<div>
+
+<div class="login-wrapper">
     <div class="login-card">
 
         <!-- Logo en lugar del texto -->
@@ -172,38 +189,33 @@
             <p class="brand-subtitle">Todo listo para continuar, identifícate</p>
         </div>
 
-        <!--         Alertas-->
-        <div th:if="${param.error}" class="alert-minimal text-center mb-4">
+        <!-- Alertas -->
+        <div th:if="${param.error}" class="alert-minimal text-center mb-3">
             Usuario o contraseña incorrectos.
         </div>
-        <div th:if="${param.logout}" class="alert-success-minimal text-center mb-4">
+        <div th:if="${param.logout}" class="alert-success-minimal text-center mb-3">
             Has cerrado sesión exitosamente.
         </div>
 
         <form th:action="@{/login}" method="POST">
 
             <div class="mb-3">
-                <!--                <label for="username" class="form-label">Usuario</label>-->
-                <input type="text" class="form-control" id="username" name="username" placeholder="usuario" required>
+                <input type="text" class="form-control" id="username" name="username" placeholder="Usuario" required>
             </div>
 
             <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                    <!--                    <label for="password" class="form-label mb-0">Contraseña</label>-->
-                    <!--                    <a href="#" class="link-custom">¿Olvidaste tu clave?</a>-->
-                </div>
-                <input type="password" class="form-control" id="password" name="password" placeholder="contraseña"
-                       required>
+                <input type="password" class="form-control" id="password" name="password" placeholder="Contraseña" required>
             </div>
 
             <button type="submit" class="btn btn-primary w-100">
-                Ingresar ->
+                Ingresar &rarr;
             </button>
         </form>
 
     </div>
+
     <div>
-        <p class="footnote">Bulcar Tech © 2026</p>
+        <p class="footnote">Bulcar Tech &copy; 2026</p>
     </div>
 </div>
 

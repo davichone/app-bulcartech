@@ -38,4 +38,8 @@ public class ViewAccessPolicy {
     public boolean canAccessCurrentUser(String view) {
         return canAccess(SecurityContextHolder.getContext().getAuthentication(), view);
     }
+
+    public boolean currentUserCanAccess(String view) {
+        return canAccessCurrentUser(view);
+    }
 }

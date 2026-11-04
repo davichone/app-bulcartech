@@ -327,10 +327,10 @@
     </a>
     <a th:if="${!@viewAccessPolicy.currentUserCanAccess('ADMIN') and @viewAccessPolicy.currentUserCanAccess('EXTRACTION')}"
        th:href="@{/extraccion/registros}" class="sidebar-brand" aria-label="Ir a extracción">
-        <!--        <img th:src="@{/img/logo_white.png}"-->
-        <!--             src="/img/logo-bulcar-tech.png"-->
-        <!--             alt="Bulcar Tech"-->
-        <!--             class="sidebar-logo">-->
+                <img th:src="@{/img/logo_white.png}"
+                     src="/img/logo-bulcar-tech.png"
+                     alt="Bulcar Tech"
+                     class="sidebar-logo">
     </a>
 
     <!-- Navegación -->
