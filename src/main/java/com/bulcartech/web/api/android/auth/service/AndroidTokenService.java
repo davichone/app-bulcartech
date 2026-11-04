@@ -4,7 +4,7 @@ import com.bulcartech.web.security.AuthenticatedUser;
 import com.bulcartech.web.api.android.auth.dto.AuthenticatedUserResponse;
 import com.bulcartech.web.api.android.auth.dto.LoginResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.oauth2.jose.jws.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
