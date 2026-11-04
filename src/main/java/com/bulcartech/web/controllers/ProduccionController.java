@@ -36,6 +36,18 @@ public class ProduccionController {
         return "produccion/movil-registro";
     }
 
+    @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'PRODUCTION')")
+    @GetMapping("/movil/historial")
+    public String mobileHistory(@RequestParam(defaultValue = "0") int page, Model m) {
+        var data = service.list(page);
+        m.addAttribute("registros", data.registros());
+        m.addAttribute("detalles", data.detalles());
+        m.addAttribute("consumos", data.consumos());
+        m.addAttribute("activeMobilePage", "history");
+        m.addAttribute("mobileHomeUrl", "/produccion/registros/movil");
+        return "produccion/movil-historial";
+    }
+
     @PostMapping("/guardar")
     public String save(@Valid @ModelAttribute("form") ProduccionForm f, BindingResult e, Model m, RedirectAttributes r) {
         if (!e.hasErrors()) try {
@@ -74,6 +86,7 @@ public class ProduccionController {
         m.addAttribute("terminados", service.terminados());
         m.addAttribute("insumos", service.insumos());
         m.addAttribute("activeMobilePage", "production");
+        m.addAttribute("mobileHomeUrl", "/produccion/registros/movil");
         if (!m.containsAttribute("form")) m.addAttribute("form", new ProduccionForm());
     }
 

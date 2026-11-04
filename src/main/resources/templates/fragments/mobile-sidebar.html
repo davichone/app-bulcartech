@@ -12,6 +12,11 @@
            th:classappend="${activePage == 'production'} ? ' active' : ''">
             <i class="bi bi-bricks" aria-hidden="true"></i><span>Registrar producción</span>
         </a>
+        <a class="mobile-nav-link" th:href="@{/produccion/registros/movil/historial}"
+           th:if="${@viewAccessPolicy.currentUserCanAccess('PRODUCTION')}"
+           th:classappend="${activePage == 'history'} ? ' active' : ''">
+            <i class="bi bi-clock-history" aria-hidden="true"></i><span>Historial produccion</span>
+        </a>
         <a class="mobile-nav-link" th:href="@{/extraccion/registros}"
            th:if="${@viewAccessPolicy.currentUserCanAccess('EXTRACTION')}"
            th:classappend="${activePage == 'extraction'} ? ' active' : ''">

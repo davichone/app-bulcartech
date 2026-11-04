@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout-movil}">
+<head>
+    <title layout:fragment="title">Historial de producción · Bulcartech</title>
+    <style>
+        .history-heading { margin-bottom: 18px; }
+        .history-heading p { margin: 0 0 5px; color: var(--mobile-blue); font-size: .76rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
+        .history-heading h1 { margin: 0; font-size: clamp(1.55rem, 5vw, 2rem); font-weight: 780; }
+        .history-card { margin-bottom: 14px; padding: 17px; border: 1px solid var(--mobile-line); border-radius: 17px; background: var(--mobile-surface); box-shadow: 0 5px 18px rgba(25, 45, 73, .045); }
+        .history-card h2 { margin: 0 0 5px; font-size: 1rem; font-weight: 750; }
+        .history-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 13px; color: var(--mobile-muted); font-size: .82rem; }
+        .history-detail { padding: 11px 0; border-top: 1px solid var(--mobile-line); }
+        .history-detail strong { display: block; margin-bottom: 4px; }
+        .history-consumption { margin: 8px 0 0; padding-left: 19px; color: var(--mobile-muted); font-size: .84rem; }
+        .history-empty { padding: 22px; border: 1px dashed var(--mobile-line); border-radius: 16px; color: var(--mobile-muted); text-align: center; }
+        .history-pagination { display: flex; justify-content: space-between; gap: 12px; margin: 18px 0; }
+        .history-pagination a, .history-pagination span { padding: 11px 14px; border: 1px solid var(--mobile-line); border-radius: 12px; background: white; color: var(--mobile-ink); text-decoration: none; }
+        .history-pagination .disabled { opacity: .45; }
+        .history-action { display: block; margin-top: 18px; padding: 13px; border-radius: 13px; background: var(--mobile-navy); color: white; text-align: center; text-decoration: none; font-weight: 700; }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+    <header class="history-heading">
+        <p>Producción</p>
+        <h1>Historial de registros</h1>
+    </header>
+
+    <div th:if="${registros.empty}" class="history-empty">Todavía no hay registros de producción.</div>
+
+    <article class="history-card" th:each="r : ${registros.content}">
+        <h2 th:text="${#temporals.format(r.fecha, 'dd/MM/yyyy')}">Fecha</h2>
+        <div class="history-meta">
+            <span th:text="${r.almacen.nombre}">Almacén</span>
+            <span th:if="${r.responsable != null}" th:text="${r.responsable.persona.nombreMostrado}">Responsable</span>
+            <span th:text="${r.horas + ' h'}">Horas</span>
+        </div>
+        <div class="history-detail" th:each="d : ${detalles[r.id]}">
+            <strong th:text="${d.producto.nombre}">Producto</strong>
+            <span th:text="${'Buenas: ' + d.cantidadBuena + ' · Rechazadas: ' + d.cantidadRechazada}">Cantidades</span>
+            <ul class="history-consumption" th:if="${!#lists.isEmpty(consumos[d.id])}">
+                <li th:each="c : ${consumos[d.id]}"
+                    th:text="${c.insumo.nombre + ': ' + c.cantidadConsumida}">Consumo</li>
+            </ul>
+        </div>
+        <p th:if="${r.observaciones != null and !r.observaciones.isBlank()}" class="history-meta"
+           th:text="${r.observaciones}">Observaciones</p>
+    </article>
+
+    <nav class="history-pagination" th:if="${registros.totalPages > 1}" aria-label="Paginación">
+        <a th:if="${registros.hasPrevious()}" th:href="@{/produccion/registros/movil/historial(page=${registros.number - 1})}">Anterior</a>
+        <span th:unless="${registros.hasPrevious()}" class="disabled">Anterior</span>
+        <span th:text="${registros.number + 1 + ' / ' + registros.totalPages}">1 / 1</span>
+        <a th:if="${registros.hasNext()}" th:href="@{/produccion/registros/movil/historial(page=${registros.number + 1})}">Siguiente</a>
+        <span th:unless="${registros.hasNext()}" class="disabled">Siguiente</span>
+    </nav>
+
+    <a class="history-action" th:href="@{/produccion/registros/movil}">Registrar producción</a>
+</div>
+</body>
+</html>
