@@ -17,6 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -25,7 +26,9 @@ import java.util.List;
 public class AndroidProduccionController {
     private final ProduccionService service;
 
-    public AndroidProduccionController(ProduccionService service) { this.service = service; }
+    public AndroidProduccionController(ProduccionService service) {
+        this.service = service;
+    }
 
     @GetMapping("/formulario")
     @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'PRODUCTION')")
@@ -51,12 +54,20 @@ public class AndroidProduccionController {
     @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'PRODUCTION')")
     public ResponseEntity<AndroidProduccionCreatedResponse> create(@Valid @RequestBody AndroidProduccionRequest request) {
         ProduccionForm form = new ProduccionForm();
-        form.setAlmacenId(request.almacenId()); form.setResponsableId(request.responsableId());
-        form.setFecha(request.fecha()); form.setHoras(request.horas()); form.setProductoId(request.productoId());
-        form.setCantidadBuena(request.cantidadBuena()); form.setCantidadRechazada(request.cantidadRechazada());
-        form.setMotivoRechazo(request.motivoRechazo()); form.setObservaciones(request.observaciones());
+        form.setAlmacenId(request.almacenId());
+        form.setResponsableId(request.responsableId());
+        form.setFecha(request.fecha());
+        form.setHoras(request.horas());
+        form.setProductoId(request.productoId());
+        form.setCantidadBuena(request.cantidadBuena());
+        form.setCantidadRechazada(request.cantidadRechazada());
+        form.setMotivoRechazo(request.motivoRechazo());
+        form.setObservaciones(request.observaciones());
         form.setConsumos(request.consumos().stream().map(item -> {
-            ConsumoForm consumo = new ConsumoForm(); consumo.setProductoId(item.productoId()); consumo.setCantidad(item.cantidad()); return consumo;
+            ConsumoForm consumo = new ConsumoForm();
+            consumo.setProductoId(item.productoId());
+            consumo.setCantidad(item.cantidad());
+            return consumo;
         }).toList());
         Long id = service.create(form);
         return ResponseEntity.status(HttpStatus.CREATED).body(new AndroidProduccionCreatedResponse(id, "Producción registrada y stock actualizado"));
@@ -65,9 +76,9 @@ public class AndroidProduccionController {
     @GetMapping
     @PreAuthorize("@viewAccessPolicy.canAccess(authentication, 'PRODUCTION')")
     public AndroidProduccionPageResponse list(@RequestParam(defaultValue = "0") int page,
-            @RequestParam(required = false) Long productoId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
+                                              @RequestParam(required = false) Long productoId,
+                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+                                              @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
         var data = service.list(Math.max(page, 0), productoId, desde, hasta);
         var registros = data.registros().map(registro -> toResponse(registro, data.detalles().get(registro.getId()), data.consumos()));
         return new AndroidProduccionPageResponse(registros.getContent(), registros.getNumber(), registros.getSize(),
@@ -75,7 +86,7 @@ public class AndroidProduccionController {
     }
 
     private AndroidProduccionResponse toResponse(RegistroProduccion r, List<ProduccionDetalle> detalles,
-            java.util.Map<Long, List<ProduccionConsumo>> consumos) {
+                                                 java.util.Map<Long, List<ProduccionConsumo>> consumos) {
         List<AndroidProduccionResponse.Detalle> ds = (detalles == null ? List.<ProduccionDetalle>of() : detalles).stream().map(d ->
                 new AndroidProduccionResponse.Detalle(d.getId(), d.getProducto().getId(), d.getProducto().getNombre(),
                         d.getCantidadBuena(), d.getCantidadRechazada(), d.getMotivoRechazo(),

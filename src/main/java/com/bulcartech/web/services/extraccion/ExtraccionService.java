@@ -104,7 +104,7 @@ public class ExtraccionService {
     }
 
     @Transactional
-    public void create(ExtraccionForm form) {
+    public Long create(ExtraccionForm form) {
         if (form.getDetalles() == null || form.getDetalles().isEmpty()) {
             throw new InventoryBusinessException("Agrega al menos un producto");
         }
@@ -167,6 +167,7 @@ public class ExtraccionService {
                     "EXTRACCION_ENTRADA", linea.getCantidad(), referencia,
                     "extraccion.registros_extraccion", registro.getId(), registro.getObservaciones()));
         }
+        return registro.getId();
     }
 
     private String clean(String value) {
