@@ -29,4 +29,5 @@ public class AndroidAuthExceptionHandler {
         return ResponseEntity.badRequest()
                 .body(new ApiErrorResponse("INVALID_JSON", "El cuerpo de la solicitud no es un JSON válido."));
     }
+
 }

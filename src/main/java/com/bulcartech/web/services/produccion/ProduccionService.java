@@ -87,7 +87,7 @@ public class ProduccionService {
     }
 
     @Transactional
-    public void create(ProduccionForm f) {
+    public Long create(ProduccionForm f) {
         validate(f);
         Almacen a = almacenes.findById(f.getAlmacenId()).orElseThrow(() -> new InventoryBusinessException("El almacén no existe"));
         Producto terminado = productos.findById(f.getProductoId()).orElseThrow(() -> new InventoryBusinessException("El producto no existe"));
@@ -121,6 +121,7 @@ public class ProduccionService {
         }
         if (f.getCantidadBuena() > 0)
             movimientos.register(new StockMovementCommand(a.getId(), terminado.getId(), "PRODUCCION_ENTRADA", BigDecimal.valueOf(f.getCantidadBuena()), ref, "produccion.registros_produccion", r.getId(), r.getObservaciones()));
+        return r.getId();
     }
 
     private void validate(ProduccionForm f) {

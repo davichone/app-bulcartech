@@ -32,6 +32,9 @@ public class UserService implements UserDetailsService {
 
         return new AuthenticatedUser(
                 user.getId(),
+                user.getEmpleado() == null ? null : user.getEmpleado().getId(),
+                user.getEmpleado() == null || user.getEmpleado().getPersona() == null
+                        ? null : user.getEmpleado().getPersona().getNombreMostrado(),
                 user.getUsername(),
                 user.getPasswordHash(),
                 role,

@@ -38,6 +38,8 @@ public class AndroidTokenService {
                 .subject(user.getUsername())
                 .claim("uid", user.getId())
                 .claim("role", user.getRole())
+                .claim("employeeId", user.getEmployeeId())
+                .claim("name", user.getDisplayName())
                 .build();
 
         String token = jwtEncoder.encode(JwtEncoderParameters.from(
@@ -48,7 +50,8 @@ public class AndroidTokenService {
                 token,
                 "Bearer",
                 accessTokenTtlSeconds,
-                new AuthenticatedUserResponse(user.getId(), user.getUsername(), user.getRole())
+                new AuthenticatedUserResponse(user.getId(), user.getUsername(), user.getRole(),
+                        user.getEmployeeId(), user.getDisplayName())
         );
     }
 }
