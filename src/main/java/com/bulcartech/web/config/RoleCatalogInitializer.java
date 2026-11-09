@@ -36,16 +36,10 @@ public class RoleCatalogInitializer implements ApplicationRunner {
                 case "JEFE_PRODUCCION" -> BusinessRole.ENCARGADO_PLANTA;
                 default -> null;
             };
-            if (BusinessRole.normalize(role.getNombre()).equals("USER") || BusinessRole.normalize(role.getNombre()).equals("USUARIO")) {
-                jdbc.update("update seguridad.usuarios set role_id=null, activo=false, updated_at=current_timestamp where role_id=?", role.getId());
-                roles.delete(role);
-                continue;
-            }
             if (replacement == null) continue;
             var target = roles.findFirstByNombreIgnoreCase(replacement.name()).orElseThrow();
             jdbc.update("update seguridad.usuarios set role_id=?, updated_at=current_timestamp where role_id=?",
                     target.getId(), role.getId());
-            roles.delete(role);
         }
         roles.flush();
     }

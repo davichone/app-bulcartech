@@ -28,7 +28,7 @@ class RoleCatalogInitializerTest {
         }
     }
 
-    @Test void reassignsUsersBeforeDeletingHeadRolesWithoutGrantingAdministratorAccess() {
+    @Test void reassignsUsersWithoutDeletingHistoricalRolesOrGrantingAdministratorAccess() {
         existingCatalog();
         var sales = role(1, "JEFE_VENTAS");
         var warehouse = role(2, "Jefe de Almacén");
@@ -40,10 +40,8 @@ class RoleCatalogInitializerTest {
         var order = inOrder(jdbc, roles);
         String sql = "update seguridad.usuarios set role_id=?, updated_at=current_timestamp where role_id=?";
         order.verify(jdbc).update(sql, (long) (100 + BusinessRole.SECRETARIA.ordinal()), 1L);
-        order.verify(roles).delete(sales);
         order.verify(jdbc).update(sql, (long) (100 + BusinessRole.ALMACENERO.ordinal()), 2L);
-        order.verify(roles).delete(warehouse);
-        verify(roles, never()).delete(admin);
+        verify(roles, never()).delete(any(Role.class));
         verifyNoMoreInteractions(jdbc);
         assertTrue(BusinessRole.resolve("JEFE_VENTAS").isEmpty());
         assertTrue(BusinessRole.resolve("JEFE_ALMACEN").isEmpty());
@@ -61,7 +59,7 @@ class RoleCatalogInitializerTest {
         verify(roles, never()).delete(any(Role.class));
     }
 
-    @Test void migratesLegacyDeveloperAndAdministrationAndDisablesGenericAccounts() {
+    @Test void migratesLegacyAccessWithoutDeletingRolesOrChangingGenericAccounts() {
         existingCatalog();
         var developer=role(1,"DEVELOPER");
         var administration=role(2,"ADMINISTRACION");
@@ -73,10 +71,8 @@ class RoleCatalogInitializerTest {
         String sql="update seguridad.usuarios set role_id=?, updated_at=current_timestamp where role_id=?";
         verify(jdbc).update(sql,(long)(100+BusinessRole.ADMIN.ordinal()),1L);
         verify(jdbc).update(sql,(long)(100+BusinessRole.GERENTE.ordinal()),2L);
-        verify(jdbc).update("update seguridad.usuarios set role_id=null, activo=false, updated_at=current_timestamp where role_id=?",3L);
-        verify(roles).delete(developer);
-        verify(roles).delete(administration);
-        verify(roles).delete(generic);
+        verifyNoMoreInteractions(jdbc);
+        verify(roles, never()).delete(any(Role.class));
         assertEquals(7,BusinessRole.values().length);
     }
 }
