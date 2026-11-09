@@ -19,7 +19,10 @@ public class UserRoleController {
 
     @GetMapping
     public String list(Authentication actor, Model model) {
-        model.addAttribute("usuarios", service.users(actor));
+        var accounts=service.users(actor);
+        model.addAttribute("usuarios", accounts);
+        model.addAttribute("totalAccounts", accounts.size());
+        model.addAttribute("activeAccounts", accounts.stream().filter(UserRoleManagementService.UserRow::active).count());
         model.addAttribute("roles", service.roles(actor));
         model.addAttribute("accesos", service.accesses(actor));
         model.addAttribute("passwordPolicy", com.bulcartech.web.security.PasswordPolicy.DESCRIPTION);
@@ -44,14 +47,28 @@ public class UserRoleController {
     @PostMapping("/crear")
     public String create(@Valid @ModelAttribute com.bulcartech.web.dto.seguridad.CreateUserForm form,
                          BindingResult errors, Authentication actor, RedirectAttributes redirect) {
-        if(errors.hasErrors()) {
-            redirect.addFlashAttribute("error",errors.getAllErrors().getFirst().getDefaultMessage());
-            redirect.addFlashAttribute("createUsername",form.getUsername());
-            redirect.addFlashAttribute("createRoleId",form.getRoleId());
-            return "redirect:/administracion/usuarios";
+        if (!errors.hasFieldErrors("password") && !new com.bulcartech.web.security.PasswordPolicy().accepts(form.getPassword(),form.getUsername())) {
+            errors.rejectValue("password","password.policy","Use mayúscula, minúscula, número y símbolo; evite claves comunes y el nombre de cuenta.");
         }
-        return execute(() -> service.create(form.getUsername(),form.getRoleId(),form.getPassword(),form.getConfirmation(),actor),
-                "Cuenta creada y activa. Entregue la contraseña de forma privada.",redirect);
+        if (!errors.hasFieldErrors("confirmation") && !java.util.Objects.equals(form.getPassword(),form.getConfirmation()))
+            errors.rejectValue("confirmation","password.confirmation","Las contraseñas no coinciden");
+        var fieldErrors=new java.util.LinkedHashMap<String,String>();
+        errors.getFieldErrors().forEach(error -> fieldErrors.putIfAbsent(error.getField(),error.getDefaultMessage()));
+        if (!errors.hasErrors()) {
+            try {
+                service.create(form.getUsername(),form.getRoleId(),form.getPassword(),form.getConfirmation(),actor);
+                redirect.addFlashAttribute("success","Cuenta creada y activa. Entregue la contraseña de forma privada.");
+                return "redirect:/administracion/usuarios";
+            } catch (InventoryBusinessException exception) {
+                fieldErrors.put("La cuenta ya existe".equals(exception.getMessage()) ? "username" : "global",exception.getMessage());
+            } catch (org.springframework.dao.DataIntegrityViolationException exception) {
+                fieldErrors.put("global","No se pudo guardar la cuenta. Actualice la página y compruebe que el nombre esté disponible.");
+            }
+        }
+        redirect.addFlashAttribute("createErrors",fieldErrors);
+        redirect.addFlashAttribute("createUsername",form.getUsername());
+        redirect.addFlashAttribute("createRoleId",form.getRoleId());
+        return "redirect:/administracion/usuarios";
     }
 
     @PostMapping("/{id}/estado")

@@ -14,7 +14,9 @@ public class CreateUserForm {
     @Positive(message = "Seleccione un rol válido")
     private Long roleId;
     @NotBlank(message = "Ingrese una contraseña")
+    @Size(min = 12, max = 64, message = "Use entre 12 y 64 caracteres")
     private String password;
     @NotBlank(message = "Confirme la contraseña")
+    @Size(min = 12, max = 64, message = "Use entre 12 y 64 caracteres")
     private String confirmation;
 }

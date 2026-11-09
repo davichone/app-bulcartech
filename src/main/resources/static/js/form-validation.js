@@ -95,6 +95,7 @@
         return registry[routes.find(([route]) => route.test(path))?.[1]] || {};
     }
     function applyRules(form) {
+        if (form.matches('[data-user-access-form]')) return;
         if (form.method.toLowerCase() !== 'post') return;
         form.querySelectorAll('[data-input-notice]').forEach(help => {
             const owner = help.parentElement.querySelector('input[name]');
@@ -225,18 +226,23 @@
     }).observe(document.body, {childList: true, subtree: true});
     document.addEventListener('change', event => {
         const input = event.target;
+        if (input.form?.matches('[data-user-access-form]')) return;
         if (input.form) { applyRules(input.form); controls(input.form).forEach(i => i.setCustomValidity('')); }
     });
     document.addEventListener('input', event => {
+        if (event.target.form?.matches('[data-user-access-form]')) return;
         if (typeof event.target.setCustomValidity === 'function') event.target.setCustomValidity('');
         if (event.isComposing || !(event.target instanceof HTMLInputElement)) return;
         if (event.target.type === 'number') filterNumber(event.target); else cleanText(event.target);
     }, true);
     document.addEventListener('compositionend', event => { if (event.target instanceof HTMLInputElement) cleanText(event.target); });
-    document.addEventListener('invalid', event => check(event.target, ruleSet(event.target.form)), true);
+    document.addEventListener('invalid', event => {
+        if (!event.target.form?.matches('[data-user-access-form]')) check(event.target, ruleSet(event.target.form));
+    }, true);
     document.addEventListener('submit', event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post') return;
+        if (form.matches('[data-user-access-form]')) return;
         applyRules(form);
         controls(form).forEach(input => check(input, ruleSet(form)));
         if (!form.reportValidity()) { event.preventDefault(); event.stopImmediatePropagation(); }
