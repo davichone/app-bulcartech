@@ -1,5 +1,3 @@
--- Intentos de acceso persistentes usados por LoginAttemptService.
--- Puede ejecutarse en cada arranque sin eliminar registros existentes.
 CREATE SCHEMA IF NOT EXISTS seguridad;
 
 CREATE TABLE IF NOT EXISTS seguridad.login_attempts (

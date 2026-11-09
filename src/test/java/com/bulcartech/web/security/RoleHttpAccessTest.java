@@ -73,7 +73,6 @@ class RoleHttpAccessTest {
                 assertTrue(html.contains("/js/product-photo-upload.js"));
             }
         }
-        // Editar los datos sin adjuntar otra foto conserva la imagen existente.
         mvc.perform(multipart("/inventario/productos/guardar")
                 .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque actualizado")
                 .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
@@ -81,7 +80,6 @@ class RoleHttpAccessTest {
                 .andExpect(redirectedUrl("/inventario/productos"));
         assertEquals("Bloque actualizado", jdbc.queryForObject("select nombre from inventario.productos where id=98002", String.class));
         assertEquals(token, jdbc.queryForObject("select token from inventario.producto_imagenes where producto_id=98002", String.class));
-        // Reemplazar la foto genera una URL nueva para ambos catalogos.
         mvc.perform(multipart("/inventario/productos/guardar").file(file)
                 .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque actualizado")
                 .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
