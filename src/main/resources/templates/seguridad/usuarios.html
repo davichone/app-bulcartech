@@ -1,31 +1,75 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
-<head><title>Usuarios y roles - Bulcar Tech</title></head>
+<head><title>Usuarios y accesos - Bulcar Tech</title></head>
 <body><section layout:fragment="content">
-    <div class="mb-4"><h3 class="fw-bold mb-1">Usuarios y roles</h3>
-        <p class="text-secondary mb-0">Asigna a cada usuario el acceso correspondiente a sus funciones.</p></div>
+    <div class="mb-4"><h3 class="fw-bold mb-1">Usuarios y accesos</h3>
+        <p class="text-secondary mb-0">Cuentas del personal y permisos según sus funciones en la empresa.</p></div>
     <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
-    <div class="card border-0 shadow-sm"><div class="table-responsive">
-        <table class="table align-middle mb-0">
-            <thead class="table-light"><tr><th class="ps-4">Usuario</th><th>Estado</th><th>Rol actual</th><th>Asignar rol</th></tr></thead>
+
+    <div class="card border-0 shadow-sm mb-4"><div class="card-body p-4">
+        <h4 class="h5 mb-3">Crear cuenta del personal</h4>
+        <form th:action="@{/administracion/usuarios/crear}" method="post" class="row g-3">
+            <div class="col-md-6"><label for="new-username" class="form-label">Nombre de cuenta</label>
+                <input id="new-username" class="form-control" name="username" th:value="${createUsername}" required minlength="3" maxlength="50" pattern="[a-zA-Z0-9._-]{3,50}" autocomplete="off">
+                <div class="form-text">De 3 a 50 letras, números, puntos o guiones. Se guardará en minúsculas.</div></div>
+            <div class="col-md-6"><label for="new-role" class="form-label">Rol en la empresa</label>
+                <select id="new-role" class="form-select" name="roleId" required><option value="">Seleccione un rol</option>
+                    <option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == createRoleId}"></option></select></div>
+            <div class="col-md-6"><label for="new-password" class="form-label">Contraseña inicial</label>
+                <input id="new-password" class="form-control" type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="64" aria-describedby="password-help"></div>
+            <div class="col-md-6"><label for="new-confirmation" class="form-label">Confirmar contraseña</label>
+                <input id="new-confirmation" class="form-control" type="password" name="confirmation" autocomplete="new-password" required minlength="12" maxlength="64"></div>
+            <div class="col-12"><p id="password-help" class="small text-secondary mb-2" th:text="${passwordPolicy}"></p>
+                <button class="btn btn-primary">Crear cuenta</button></div>
+        </form>
+    </div></div>
+
+    <div class="card border-0 shadow-sm mb-4"><div class="card-header bg-white border-0 pt-4 px-4"><h4 class="h5 mb-0">Cuentas del personal</h4></div>
+        <div class="table-responsive"><table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th class="ps-4">Cuenta</th><th>Estado</th><th>Rol</th><th>Acceso</th><th>Contraseña</th></tr></thead>
             <tbody><tr th:each="usuario : ${usuarios}">
                 <td class="ps-4 fw-semibold" th:text="${usuario.username}"></td>
                 <td><span class="badge" th:classappend="${usuario.active} ? 'text-bg-success' : 'text-bg-secondary'" th:text="${usuario.active} ? 'Activo' : 'Inactivo'"></span></td>
-                <td th:text="${usuario.roleName}"></td>
-                <td>
-                    <form th:if="${usuario.editable}" th:action="@{/administracion/usuarios/{id}/rol(id=${usuario.id})}" method="post" class="d-flex flex-wrap gap-2 py-2">
-                        <label class="visually-hidden" th:for="${'role-'+usuario.id}" th:text="${'Rol de '+usuario.username}"></label>
-                        <select class="form-select form-select-sm" name="roleId" required th:id="${'role-'+usuario.id}" style="max-width:260px">
-                            <option value="">Seleccione un rol</option>
-                            <option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == usuario.roleId}"></option>
-                        </select>
-                        <button class="btn btn-primary btn-sm">Guardar rol</button>
-                    </form>
-                    <span th:unless="${usuario.editable}" class="small text-secondary">Acceso reservado al desarrollador</span>
-                </td>
-            </tr><tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="4" class="text-center py-4">No hay usuarios registrados.</td></tr></tbody>
-        </table>
-    </div></div>
-    <p class="small text-secondary mt-3">Cambiar un rol no cambia la contraseña ni el estado del usuario. Las sesiones del usuario se cerrarán al aplicar un cambio.</p>
+                <td><form th:action="@{/administracion/usuarios/{id}/rol(id=${usuario.id})}" method="post" class="d-flex gap-2 py-2">
+                    <label class="visually-hidden" th:for="${'role-'+usuario.id}" th:text="${'Rol de '+usuario.username}"></label>
+                    <select class="form-select form-select-sm" name="roleId" required th:id="${'role-'+usuario.id}" style="min-width:180px">
+                        <option value="">Seleccione un rol</option><option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == usuario.roleId}"></option>
+                    </select><button class="btn btn-outline-primary btn-sm">Guardar</button></form></td>
+                <td><form th:action="@{/administracion/usuarios/{id}/estado(id=${usuario.id})}" method="post">
+                    <input type="hidden" name="active" th:value="${!usuario.active}">
+                    <button class="btn btn-sm" th:classappend="${usuario.active} ? 'btn-outline-danger' : 'btn-outline-success'"
+                        th:disabled="${usuario.active and usuario.username == access.username}" th:text="${usuario.active} ? 'Desactivar' : 'Activar'"></button>
+                </form></td>
+                <td><details class="py-2"><summary class="small text-primary" style="cursor:pointer">Restablecer</summary>
+                    <form th:action="@{/administracion/usuarios/{id}/contrasena(id=${usuario.id})}" method="post" class="mt-2" style="min-width:240px">
+                        <label class="small" th:for="${'password-'+usuario.id}">Nueva contraseña</label>
+                        <input class="form-control form-control-sm mb-2" th:id="${'password-'+usuario.id}" type="password" name="password" autocomplete="new-password" required minlength="12" maxlength="64">
+                        <label class="small" th:for="${'confirmation-'+usuario.id}">Confirmar contraseña</label>
+                        <input class="form-control form-control-sm mb-2" th:id="${'confirmation-'+usuario.id}" type="password" name="confirmation" autocomplete="new-password" required minlength="12" maxlength="64">
+                        <button class="btn btn-outline-primary btn-sm">Restablecer contraseña</button>
+                    </form></details></td>
+            </tr><tr th:if="${#lists.isEmpty(usuarios)}"><td colspan="5" class="text-center py-4">No hay cuentas registradas.</td></tr></tbody>
+        </table></div>
+        <div class="card-footer bg-white small text-secondary px-4 py-3">Cambiar el rol, desactivar una cuenta o restablecer su contraseña cerrará sus sesiones al guardar.</div>
+    </div>
+
+    <div class="mb-3"><h4 class="h5">Vistas y acciones por rol</h4>
+        <p class="text-secondary small">Los cambios se aplican a todas las cuentas del rol. Para permitir una acción, seleccione también la consulta del módulo correspondiente.</p></div>
+    <div class="accordion mb-4" id="role-accesses">
+        <div class="accordion-item" th:each="entry : ${accesos}">
+            <h5 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" th:data-bs-target="${'#access-'+entry.role.id}" aria-expanded="false" th:aria-controls="${'access-'+entry.role.id}" th:text="${entry.role.label}"></button></h5>
+            <div class="accordion-collapse collapse" th:id="${'access-'+entry.role.id}" data-bs-parent="#role-accesses"><div class="accordion-body">
+                <p th:if="${entry.fixed}" class="mb-0">Administrador conserva el acceso completo, incluida la gestión de cuentas y permisos.</p>
+                <form th:unless="${entry.fixed}" th:action="@{/administracion/usuarios/roles/{id}/permisos(id=${entry.role.id})}" method="post">
+                    <div class="row g-3 mb-4"><div class="col-md-6" th:each="permission : ${entry.permissions}">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" name="permissions" th:value="${permission.name}" th:checked="${permission.enabled}" th:id="${'permission-'+entry.role.id+'-'+permission.name}">
+                            <label class="form-check-label" th:for="${'permission-'+entry.role.id+'-'+permission.name}" th:text="${permission.label}"></label></div>
+                    </div></div>
+                    <button class="btn btn-primary">Guardar accesos del rol</button>
+                    <p class="small text-secondary mt-2 mb-0">Las cuentas de este rol deberán iniciar sesión nuevamente. Sin permisos seleccionados no podrán abrir módulos.</p>
+                </form>
+            </div></div>
+        </div>
+    </div>
 </section></body></html>

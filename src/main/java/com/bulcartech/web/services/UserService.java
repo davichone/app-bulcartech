@@ -28,7 +28,7 @@ public class UserService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
 
         String role = user.getRole() == null
-                ? "USER"
+                ? ""
                 : normalizeRole(user.getRole().getNombre());
 
         return new AuthenticatedUser(
@@ -36,7 +36,7 @@ public class UserService implements UserDetailsService {
                 user.getUsername(),
                 user.getPasswordHash(),
                 role,
-                Boolean.TRUE.equals(user.getActivo())
+                Boolean.TRUE.equals(user.getActivo()) && BusinessRole.resolve(role).isPresent()
         );
     }
 

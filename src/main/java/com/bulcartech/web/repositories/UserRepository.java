@@ -18,6 +18,8 @@ import jakarta.persistence.LockModeType;
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    boolean existsByUsernameIgnoreCase(String username);
+
     @EntityGraph(attributePaths = "role")
     Optional<User> findByUsername(String username);
 

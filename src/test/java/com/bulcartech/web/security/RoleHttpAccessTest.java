@@ -54,18 +54,18 @@ class RoleHttpAccessTest {
         var file = new org.springframework.mock.web.MockMultipartFile("imagen", "foto.png", "image/png", bytes.toByteArray());
         mvc.perform(multipart("/inventario/productos/guardar").file(file).with(user("reader").roles("SECRETARIA")).with(csrf()))
                 .andExpect(status().isForbidden());
-        mvc.perform(multipart("/inventario/productos/guardar").file(file).with(user("editor").roles("DEVELOPER")))
+        mvc.perform(multipart("/inventario/productos/guardar").file(file).with(user("editor").roles("ADMIN")))
                 .andExpect(status().isForbidden());
         mvc.perform(multipart("/inventario/productos/guardar").file(file)
                 .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque para fotografia")
                 .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
-                .with(user("editor").roles("DEVELOPER")).with(csrf()))
+                .with(user("editor").roles("ADMIN")).with(csrf()))
                 .andExpect(redirectedUrl("/inventario/productos"));
         String token = jdbc.queryForObject("select token from inventario.producto_imagenes where producto_id=98002", String.class);
         String path = "/img/productos/cargadas/98002/" + token;
         mvc.perform(get(path)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
         for (String page : new String[]{"/inventario/productos", "/inventario/stock", "/inventario/productos/98002/editar"}) {
-            String html = mvc.perform(get(page).with(user("editor").roles("DEVELOPER")))
+            String html = mvc.perform(get(page).with(user("editor").roles("ADMIN")))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
             assertTrue(html.contains(path));
             if (page.endsWith("editar")) {
@@ -83,12 +83,12 @@ class RoleHttpAccessTest {
         mvc.perform(multipart("/inventario/productos/guardar").file(file)
                 .param("id", "98002").param("codigo", "BPHOTO").param("nombre", "Bloque actualizado")
                 .param("categoriaId", "98002").param("unidadMedidaId", "98002").param("activo", "true")
-                .with(user("editor").roles("JEFE_ALMACEN")).with(csrf()))
+                .with(user("editor").roles("ALMACENERO")).with(csrf()))
                 .andExpect(redirectedUrl("/inventario/productos"));
         String replacement = jdbc.queryForObject("select token from inventario.producto_imagenes where producto_id=98002", String.class);
         assertNotEquals(token, replacement);
         for (String page : new String[]{"/inventario/productos", "/inventario/stock"}) {
-            String html = mvc.perform(get(page).with(user("editor").roles("JEFE_ALMACEN")))
+            String html = mvc.perform(get(page).with(user("editor").roles("ALMACENERO")))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
             assertTrue(html.contains("/img/productos/cargadas/98002/" + replacement));
             assertTrue(html.contains("Bloque actualizado"));
@@ -102,11 +102,11 @@ class RoleHttpAccessTest {
         jdbc.update("insert into inventario.categorias_producto(id,nombre,tipo,created_at) values (98001,'Bloques','producto_terminado',current_timestamp)");
         jdbc.update("insert into inventario.productos(id,codigo,nombre,categoria_id,unidad_medida_id,activo,created_at) values (98001,'B14','Bloque de concreto de 14 cm',98001,98001,true,current_timestamp)");
         var result=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build()
-                .perform(get("/inventario/stock").with(user("reader").roles("DEVELOPER")))
+                .perform(get("/inventario/stock").with(user("reader").roles("ADMIN")))
                 .andExpect(status().isOk()).andReturn();
         assertTrue(result.getResponse().getContentAsString().contains("/img/productos/fotos/bloque-14.jpg"));
         var catalog=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build()
-                .perform(get("/inventario/productos").with(user("reader").roles("DEVELOPER")))
+                .perform(get("/inventario/productos").with(user("reader").roles("ADMIN")))
                 .andExpect(status().isOk()).andReturn();
         assertTrue(catalog.getResponse().getContentAsString().contains("/img/productos/fotos/bloque-14.jpg"));
     }
@@ -118,7 +118,7 @@ class RoleHttpAccessTest {
         "SECRETARIA,/finanzas/caja-bancos", "SECRETARIA,/inventario/ajustes", "SECRETARIA,/inventario/transferencias",
         "SECRETARIA,/administracion/usuarios", "SECRETARIA,/produccion/registros", "SECRETARIA,/extraccion/registros",
         "ALMACENERO,/ventas", "ALMACENERO,/finanzas/gastos", "PERSONAL_PLANTA,/extraccion/registros",
-        "ASISTENTE_CANTERA,/produccion/registros", "JEFE_VENTAS,/finanzas/caja-bancos", "USER,/inventario/stock",
+        "ASISTENTE_CANTERA,/produccion/registros", "SECRETARIA,/finanzas/caja-bancos", "USER,/inventario/stock",
         "UNKNOWN,/inventario/stock", "ADMINISTRACION,/administracion/usuarios"
     })
     void rejectsDirectUrlsOutsideTheRole(String role, String path) throws Exception {

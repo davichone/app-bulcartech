@@ -464,7 +464,7 @@
             </div>
         </li>
 
-        <li class="sidebar-section-title mt-3" th:if="${access.can('CLIENTS_VIEW') or access.can('SUPPLIERS_VIEW') or access.can('FINANCE_MANAGE') or access.can('USERS_MANAGE')}">Administración</li>
+        <li class="sidebar-section-title mt-3" th:if="${access.can('CLIENTS_VIEW') or access.can('SUPPLIERS_VIEW') or access.can('FINANCE_VIEW') or access.can('USERS_MANAGE')}">Administración</li>
 
         <li class="nav-item" th:if="${access.can('CLIENTS_VIEW') or access.can('SUPPLIERS_VIEW')}">
             <a class="nav-link"
@@ -498,7 +498,7 @@
             </div>
         </li>
 
-        <li class="nav-item" th:if="${access.can('FINANCE_MANAGE')}">
+        <li class="nav-item" th:if="${access.can('FINANCE_VIEW')}">
             <a class="nav-link"
                data-bs-toggle="collapse"
                href="#financeCollapse"
@@ -541,7 +541,7 @@
         </li>
         <li class="nav-item" th:if="${access.can('USERS_MANAGE')}">
             <a th:href="@{/administracion/usuarios}" class="nav-link" th:classappend="${activeModule == 'security_users'} ? 'active-item' : ''">
-                <span class="nav-link-content"><i class="bi bi-person-gear menu-icon"></i><span>Usuarios y roles</span></span>
+                <span class="nav-link-content"><i class="bi bi-person-gear menu-icon"></i><span>Usuarios y accesos</span></span>
             </a>
         </li>
     </ul>

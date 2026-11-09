@@ -55,6 +55,8 @@ public class SecurityConfig {
                         .requestMatchers("/acceso-denegado", "/sin-permisos", "/cuenta/contrasena").authenticated()
                         .requestMatchers("/administracion/usuarios/**").access(policy.require(USERS_MANAGE))
                         .requestMatchers("/dashboard").access(policy.require(DASHBOARD_VIEW))
+                        .requestMatchers(HttpMethod.GET, "/finanzas/gastos/*/editar").access(policy.require(FINANCE_MANAGE))
+                        .requestMatchers(HttpMethod.GET, "/finanzas/**").access(policy.require(FINANCE_VIEW))
                         .requestMatchers("/finanzas/**").access(policy.require(FINANCE_MANAGE))
                         .requestMatchers("/inventario/ajustes/**", "/inventario/transferencias/**", "/inventario/productos/**")
                         .access(policy.require(INVENTORY_MANAGE))

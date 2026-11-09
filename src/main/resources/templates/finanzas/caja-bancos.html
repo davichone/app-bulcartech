@@ -5,9 +5,9 @@
 <section layout:fragment="content">
     <div class="d-flex justify-content-between align-items-center"><h3>Caja y bancos</h3>
         <div>
-            <button class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#transferModal">Transferir
+            <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#transferModal">Transferir
             </button>
-            <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#movementModal">Movimiento manual
+            <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#movementModal">Movimiento manual
             </button>
         </div>
     </div>
@@ -98,7 +98,7 @@
                 <td th:text="${m.saldoPosterior!=null?m.saldoPosterior:'Histórico'}"></td>
                 <td th:text="${m.registradoPor!=null?m.registradoPor.username:'Sin usuario'}"></td>
                 <td>
-                    <button th:if="${m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null}"
+                    <button th:if="${(m.origenTabla=='finanzas.movimientos_manual' and m.movimientoReversion==null) and access.can('FINANCE_MANAGE')}"
                             class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
                             th:data-bs-target="${'#reverse-'+m.id}">Revertir
                     </button>
@@ -126,7 +126,7 @@
     <div class="modal fade" id="movementModal">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/caja-bancos/movimiento}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/caja-bancos/movimiento}" method="post">
                     <div class="modal-header"><h5>Movimiento manual</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -172,7 +172,7 @@
     <div class="modal fade" id="transferModal">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/caja-bancos/transferencia}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/caja-bancos/transferencia}" method="post">
                     <div class="modal-header"><h5>Transferir entre cuentas</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -217,7 +217,7 @@
          th:id="${'reverse-'+m.id}">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/caja-bancos/movimientos/{id}/revertir(id=${m.id})}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/caja-bancos/movimientos/{id}/revertir(id=${m.id})}" method="post">
                     <div class="modal-header"><h5>Revertir movimiento</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>

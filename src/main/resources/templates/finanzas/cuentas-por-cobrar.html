@@ -35,7 +35,7 @@
                           th:classappend="${d.estado=='pagado'?'text-bg-success':d.estado=='vencido'?'text-bg-danger':d.estado=='parcial'?'text-bg-info':'text-bg-warning'}"
                           th:text="${d.estado}"></span></td>
                 <td>
-                    <button th:if="${d.estado!='pagado'}" class="btn btn-dark btn-sm" data-bs-toggle="modal"
+                    <button th:if="${(d.estado!='pagado') and access.can('FINANCE_MANAGE')}" class="btn btn-dark btn-sm" data-bs-toggle="modal"
                             th:data-bs-target="${'#collect-'+d.id}">Registrar cobro
                     </button>
                 </td>
@@ -61,7 +61,7 @@
     <div th:each="d:${deudas.content}" th:if="${d.estado!='pagado'}" class="modal fade" th:id="${'collect-'+d.id}">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/cuentas-por-cobrar/{id}/cobrar(id=${d.id})}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/cuentas-por-cobrar/{id}/cobrar(id=${d.id})}" method="post">
                     <div class="modal-header"><h5 th:text="${'Cobrar '+d.venta.codigo}"></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>

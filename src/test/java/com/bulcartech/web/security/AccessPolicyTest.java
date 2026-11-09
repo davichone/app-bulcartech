@@ -26,25 +26,24 @@ class AccessPolicyTest {
         assertFalse(policy.can(actor("PERSONAL_PLANTA"), Permission.EXTRACTION_RECORD));
         assertTrue(policy.can(actor("ASISTENTE_CANTERA"), Permission.EXTRACTION_RECORD));
         assertFalse(policy.can(actor("ASISTENTE_CANTERA"), Permission.PRODUCTION_RECORD));
-        assertTrue(policy.can(actor("JEFE_ALMACEN"), Permission.INVENTORY_MANAGE));
         assertTrue(policy.can(actor("ALMACENERO"), Permission.INVENTORY_MANAGE));
         assertFalse(policy.can(actor("ALMACENERO"), Permission.SALES_WRITE));
     }
 
-    @Test void salesHeadSupervisesSalesAndManagerConsultsProductionWithoutRegisteringIt() {
-        assertTrue(policy.can(actor("JEFE_VENTAS"), Permission.SALES_SUPERVISE));
+    @Test void managerSupervisesSalesAndConsultsProductionWithoutRegisteringIt() {
+        assertFalse(policy.can(actor("GERENTE"), Permission.SALES_SUPERVISE));
         assertTrue(policy.can(actor("GERENTE"), Permission.PRODUCTION_VIEW));
         assertFalse(policy.can(actor("GERENTE"), Permission.PRODUCTION_RECORD));
-        assertTrue(policy.can(actor("GERENTE"), Permission.FINANCE_MANAGE));
+        assertFalse(policy.can(actor("GERENTE"), Permission.FINANCE_MANAGE));
+        assertTrue(policy.can(actor("GERENTE"), Permission.FINANCE_VIEW));
     }
 
     @Test void administratorAndDeveloperRetainAllPermissionsAndAliasesAreRecognized() {
         for (var permission : Permission.values()) {
             assertTrue(policy.can(actor("ADMIN"), permission));
-            assertTrue(policy.can(actor("DEVELOPER"), permission));
+            assertFalse(policy.can(actor("DEVELOPER"), permission));
         }
-        assertTrue(policy.can(actor("Administración"), Permission.FINANCE_MANAGE));
-        assertTrue(policy.can(actor("Jefe de Almacén"), Permission.INVENTORY_MANAGE));
+        assertTrue(policy.can(actor("Gerencia"), Permission.FINANCE_VIEW));
         assertTrue(policy.can(actor("Administrador"), Permission.USERS_MANAGE));
     }
 
@@ -52,6 +51,8 @@ class AccessPolicyTest {
         for (var permission : Permission.values()) {
             assertFalse(policy.can(actor("USER"), permission));
             assertFalse(policy.can(actor("UNKNOWN_ROLE"), permission));
+            assertFalse(policy.can(actor("JEFE_VENTAS"), permission));
+            assertFalse(policy.can(actor("JEFE_ALMACEN"), permission));
             assertFalse(policy.can(null, permission));
         }
         assertEquals("/sin-permisos", policy.home(actor("UNKNOWN_ROLE")));

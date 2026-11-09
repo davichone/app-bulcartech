@@ -4,7 +4,7 @@
 <body>
 <section layout:fragment="content">
     <div class="d-flex justify-content-between"><h3>Gastos</h3>
-        <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#expenseModal">Nuevo gasto</button>
+        <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#expenseModal">Nuevo gasto</button>
     </div>
     <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
@@ -43,11 +43,11 @@
                 <td th:text="${g.usuario!=null?g.usuario.username:'Histórico'}"></td>
                 <td>
                     <div th:if="${g.estado=='pendiente'}" class="d-flex gap-1">
-                        <button class="btn btn-success btn-sm" data-bs-toggle="modal"
+                        <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-success btn-sm" data-bs-toggle="modal"
                                 th:data-bs-target="${'#confirm-'+g.id}">Confirmar
                         </button>
-                        <a class="btn btn-outline-dark btn-sm" th:href="@{/finanzas/gastos/{id}/editar(id=${g.id})}">Editar</a>
-                        <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
+                        <a th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-outline-dark btn-sm" th:href="@{/finanzas/gastos/{id}/editar(id=${g.id})}">Editar</a>
+                        <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal"
                                 th:data-bs-target="${'#cancel-'+g.id}">Anular
                         </button>
                     </div>
@@ -74,7 +74,7 @@
     <div th:each="g:${gastos.content}" th:if="${g.estado=='pendiente'}" class="modal fade" th:id="${'confirm-'+g.id}">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/gastos/{id}/confirmar(id=${g.id})}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/gastos/{id}/confirmar(id=${g.id})}" method="post">
                     <div class="modal-header"><h5 th:text="${'Confirmar '+g.codigo}"></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -101,7 +101,7 @@
     <div th:each="g:${gastos.content}" th:if="${g.estado=='pendiente'}" class="modal fade" th:id="${'cancel-'+g.id}">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/gastos/{id}/anular(id=${g.id})}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/gastos/{id}/anular(id=${g.id})}" method="post">
                     <div class="modal-header"><h5>Anular gasto</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -118,7 +118,7 @@
     <div class="modal fade" id="expenseModal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
-                <form th:action="@{/finanzas/gastos/guardar}" th:object="${form}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/gastos/guardar}" th:object="${form}" method="post">
                     <div class="modal-header"><h5 id="expenseTitle">Nuevo gasto</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
@@ -215,7 +215,7 @@
     <div th:if="${editForm!=null}" class="modal fade" id="editExpenseModal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
-                <form th:action="@{/finanzas/gastos/{id}/actualizar(id=${editId})}" th:object="${editForm}"
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/gastos/{id}/actualizar(id=${editId})}" th:object="${editForm}"
                       method="post">
                     <div class="modal-header"><h5>Editar gasto pendiente</h5><a class="btn-close"
                                                                                 th:href="@{/finanzas/gastos}"></a></div>

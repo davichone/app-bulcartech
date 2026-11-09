@@ -29,7 +29,7 @@
             <td th:text="${'S/ '+d.montoTotal.subtract(d.montoPagado)}"></td>
             <td th:text="${d.estado}"></td>
             <td>
-                <button th:if="${d.estado!='pagado' and (d.compra!=null or d.gasto!=null)}" class="btn btn-dark btn-sm"
+                <button th:if="${(d.estado!='pagado' and (d.compra!=null or d.gasto!=null)) and access.can('FINANCE_MANAGE')}" class="btn btn-dark btn-sm"
                         data-bs-toggle="modal" th:data-bs-target="${'#pay-'+d.id}">Registrar pago
                 </button>
             </td>
@@ -40,7 +40,7 @@
          class="modal fade" th:id="${'pay-'+d.id}">
         <div class="modal-dialog">
             <div class="modal-content">
-                <form th:action="@{/finanzas/cuentas-por-pagar/{id}/pagar(id=${d.id})}" method="post">
+                <form th:if="${access.can('FINANCE_MANAGE')}" th:action="@{/finanzas/cuentas-por-pagar/{id}/pagar(id=${d.id})}" method="post">
                     <div class="modal-header"><h5
                             th:text="${'Pagar '+(d.compra!=null?d.compra.codigo:d.gasto.codigo)}"></h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
