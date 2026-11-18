@@ -20,7 +20,7 @@ public class SecurityConfig {
         http
                 // 1. Configuración de protección de rutas
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/img/**").permitAll() // Rutas públicas
+                        .requestMatchers("/", "/login", "/health","/error", "/css/**", "/js/**", "/img/**").permitAll() // Rutas públicas
                         .anyRequest().authenticated() // CUALQUIER otra ruta requiere inicio de sesión
                 )
                 // 2. Configuración del formulario de Login
