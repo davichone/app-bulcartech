@@ -1,5 +1,5 @@
-.users-access-page { flex: 1; min-width: 0; width: 100%; padding: clamp(18px, 2.5vw, 36px); background: #f4f6fa; color: #152941; }
-.ua-shell { max-width: 1260px; margin: 0 auto; }
+.users-access-page { flex: 1; min-width: 0; width: 100%; padding: clamp(1rem, 2.5vw, 2.25rem); background: #f4f6fa; color: #152941; container: user-access / inline-size; }
+.ua-shell { width: 100%; min-width: 0; }
 .users-access-page [hidden] { display: none !important; }
 .ua-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .ua-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #667991; font-size: .76rem; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
@@ -21,7 +21,7 @@
 .ua-card-heading h2 { margin: 0 0 5px; font-size: 1.02rem; font-weight: 700; letter-spacing: -.02em; }
 .ua-card-heading p { margin: 0; font-size: .8rem; color: #738096; line-height: 1.5; }
 .ua-required-note { margin-left: auto; font-size: .72rem; color: #778597; text-align: right; }
-.ua-create-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; padding: 26px; }
+.ua-create-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22%); gap: 26px; padding: 26px; }
 .ua-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 20px; align-content: start; }
 .ua-field { min-width: 0; }
 .ua-field > label { display: block; margin: 0 0 9px; font-weight: 600; font-size: .82rem; color: #304359; }
@@ -56,6 +56,7 @@
 .ua-table-toolbar > .form-select { width: 180px; }
 .ua-result-count { margin-left: auto; font-size: .75rem; color: #7c889b; white-space: nowrap; }
 .ua-table { margin: 0; font-size: .8rem; }
+.ua-cell-label { display: none; }
 .ua-table > thead > tr > th { padding: 13px 18px; border-bottom: 1px solid #e9edf3; background: #f8fafd; color: #7d899c; font-size: .69rem; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
 .ua-table > tbody > tr > td { padding: 18px; border-bottom-color: #eef1f6; }
 .ua-table > thead > tr > th:first-child, .ua-table > tbody > tr > td:first-child { padding-left: 26px; }
@@ -75,7 +76,7 @@
 .ua-reset > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #567295; font-size: .75rem; white-space: nowrap; list-style: none; padding: 7px 0; }
 .ua-reset > summary::-webkit-details-marker { display: none; }
 .ua-reset > summary:hover { color: #1e4f83; }
-.ua-reset > form { width: 270px; padding: 16px; margin-top: 8px; background: #f7f9fc; border: 1px solid #e1e7ef; border-radius: 10px; }
+.ua-reset > form { width: 17rem; max-width: 100%; padding: 16px; margin-top: 8px; background: #f7f9fc; border: 1px solid #e1e7ef; border-radius: 10px; }
 .ua-reset .ua-field { margin-bottom: 12px; }
 .ua-reset .ua-field > label { font-size: .73rem; }
 .ua-reset > form > small { display: block; font-size: .69rem; line-height: 1.6; color: #7b8799; }
@@ -98,6 +99,67 @@
 .ua-permission-footer small { color: #8290a3; font-size: .72rem; line-height: 1.6; max-width: 650px; }
 .ua-permission-footer button { flex-shrink: 0; border-radius: 8px; }
 .ua-admin-note { display: flex; gap: 9px; margin: 0; color: #75849a; font-size: .8rem; }
-@media (max-width: 1200px) { .ua-create-grid { grid-template-columns: minmax(0, 1fr) 240px; gap: 20px; } .ua-fields { grid-template-columns: 1fr; gap: 17px; } }
-@media (max-width: 850px) { .ua-create-grid { grid-template-columns: 1fr; } .ua-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ua-password-guide ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; } .ua-required-note { display: none; } .ua-overview { gap: 10px; } .ua-overview > div { padding: 15px; gap: 10px; } .ua-overview small { font-size: .69rem; } .ua-permission-grid { grid-template-columns: 1fr; } }
-@media (max-width: 575px) { .ua-header { align-items: flex-start; flex-direction: column; } .ua-overview { grid-template-columns: 1fr; gap: 8px; } .ua-overview > div { padding: 12px 16px; } .ua-overview strong { font-size: 1.2rem; } .ua-overview small { font-size: .74rem; } .ua-fields { grid-template-columns: 1fr; } .ua-card-heading, .ua-role-accordion .accordion-button { padding: 19px; } .ua-create-grid, .ua-role-accordion .accordion-body { padding: 19px; } .ua-create-footer, .ua-permission-footer { align-items: stretch; flex-direction: column; gap: 15px; } .ua-table-toolbar { padding: 16px 19px; flex-wrap: wrap; } .ua-search { width: 100%; } .ua-table-toolbar > .form-select { width: auto; flex: 1; } .ua-password-guide ul { grid-template-columns: 1fr; } .ua-card-note { padding: 16px 19px; } }
+
+@media (max-width: 48rem) {
+    .d-flex:has(> .users-access-page) { flex-direction: column; }
+    .d-flex:has(> .users-access-page) > .sidebar-modern {
+        position: static;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        max-height: min(12rem, 28vh);
+        border-right: 0;
+    }
+}
+
+@container user-access (max-width: 58rem) {
+    .ua-create-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .ua-password-guide ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+    .ua-overview { gap: 10px; }
+    .ua-overview > div { padding: 15px; gap: 10px; }
+    .ua-table-wrap { padding: 0 1rem 1rem; }
+    .ua-table, .ua-table > tbody { display: block; }
+    .ua-table > thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+    .ua-table > tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid #e1e7ee;
+        border-radius: 10px;
+        margin-bottom: .65rem;
+    }
+    .ua-table > tbody > tr:last-child { margin-bottom: 0; }
+    .ua-table > tbody > tr > td { min-width: 0; padding: 0; border: 0; }
+    .ua-table > tbody > tr > td:first-child { padding-left: 0; }
+    .ua-table td[colspan], .ua-account-role { grid-column: 1 / -1; }
+    .ua-account, .ua-role-editor { min-width: 0; }
+    .ua-account-status { justify-self: end; }
+    .ua-cell-label { display: block; margin-bottom: .35rem; font-weight: 600; color: #52677f; }
+    .ua-reset > summary { white-space: normal; }
+}
+
+@container user-access (max-width: 37rem) {
+    .ua-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .ua-overview { grid-template-columns: minmax(0, 1fr); }
+    .ua-overview > div { padding: 12px 16px; }
+    .ua-card-heading { flex-wrap: wrap; }
+    .ua-card-heading > div { flex: 1; min-width: 0; }
+    .ua-required-note { flex-basis: 100%; margin-left: 0; text-align: left; }
+    .ua-fields, .ua-password-guide ul, .ua-permission-grid { grid-template-columns: minmax(0, 1fr); }
+    .ua-card-heading, .ua-role-accordion .accordion-button, .ua-create-grid,
+    .ua-role-accordion .accordion-body, .ua-card-note { padding: 1rem; }
+    .ua-create-footer, .ua-permission-footer { align-items: stretch; flex-direction: column; gap: 15px; }
+    .ua-table-toolbar { padding: 1rem; flex-wrap: wrap; }
+    .ua-search { width: 100%; }
+    .ua-table-toolbar > .form-select { width: auto; flex: 1; }
+    .ua-table > tbody > tr > td.ua-account-password { grid-column: 1 / -1; }
+    .ua-reset > form { width: 100%; }
+}

@@ -44,6 +44,11 @@
     if (typeof document === 'undefined') return;
     const page = document.querySelector('.users-access-page');
     if (!page) return;
+
+    document.addEventListener('wheel', event => {
+        if (event.ctrlKey && event.deltaY > 0) event.preventDefault();
+    }, { capture: true, passive: false });
+
     const rows = [...page.querySelectorAll('[data-account-row]')];
     const existing = new Set(rows.map(row => row.dataset.accountName.toLowerCase()));
     const touched = new WeakSet();
