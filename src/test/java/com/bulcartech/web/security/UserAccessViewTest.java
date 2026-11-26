@@ -41,6 +41,8 @@ class UserAccessViewTest {
         assertFalse(html.contains("/permisos"));
         assertFalse(html.contains("DEVELOPER"));
         assertFalse(html.contains("JEFE_VENTAS"));
+        assertFalse(html.contains("Una contraseña segura"));
+        assertTrue(html.contains("maxlength=\"12\""));
         assertTrue(html.contains("app-notification--success"));
         assertTrue(html.contains("role=\"status\">Cuenta activada"));
         assertTrue(html.contains("app-notification--error"));
@@ -48,6 +50,26 @@ class UserAccessViewTest {
         assertFalse(html.contains("alert alert-success"));
         mvc.perform(post("/administracion/usuarios/roles/2/permisos")
                 .principal(AccessPolicyTest.actor("ADMIN"))).andExpect(status().isNotFound());
+    }
+
+    @Test void rejectsOverlongOrMismatchedPasswordsBeforeCreatingTheAccount() throws Exception {
+        var service = mock(UserRoleManagementService.class);
+        var mvc = MockMvcBuilders.standaloneSetup(new UserRoleController(service)).build();
+        for (String[] credentials : new String[][]{
+                {"Roca!Luna82Firme7", "Roca!Luna82Firme7", "password", PasswordPolicy.MAX_LENGTH_MESSAGE},
+                {"Roca!82", "Luna!23", "confirmation", "Las contraseñas no coinciden"}
+        }) {
+            var response = mvc.perform(post("/administracion/usuarios/crear")
+                            .principal(AccessPolicyTest.actor("ADMIN"))
+                            .param("dni", "12345678").param("staffName", "Ana Prueba")
+                            .param("username", "operador").param("roleId", "2")
+                            .param("password", credentials[0]).param("confirmation", credentials[1]))
+                    .andExpect(status().is3xxRedirection()).andReturn();
+            var errors = (Map<?, ?>) response.getFlashMap().get("createErrors");
+            assertNotNull(errors);
+            assertEquals(credentials[3], errors.get(credentials[2]));
+        }
+        verifyNoInteractions(service);
     }
 
     @Test void displaysLoginMessagesInTheSameNotificationStack() throws Exception {

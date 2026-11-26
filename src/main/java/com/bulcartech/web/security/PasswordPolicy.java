@@ -7,12 +7,18 @@ import java.util.Locale;
 
 @Component
 public class PasswordPolicy {
-    public static final String DESCRIPTION = "De 12 a 64 caracteres, con mayúscula, minúscula, número y símbolo. Máximo 72 bytes UTF-8; sin claves comunes ni el nombre de usuario.";
+    public static final int MAX_LENGTH = 12;
+    public static final String MAX_LENGTH_MESSAGE = "Use como máximo 12 caracteres";
+    public static final String DESCRIPTION = "Hasta 12 caracteres, con mayúscula, minúscula, número y símbolo. Evite claves comunes y el nombre de usuario.";
 
     public boolean accepts(String password, String username) {
+        return password != null && password.length() <= MAX_LENGTH && acceptsLogin(password, username);
+    }
+
+    public boolean acceptsLogin(String password, String username) {
         if (password == null) return false;
         int length = password.codePointCount(0, password.length());
-        if (length < 12 || length > 64 || password.getBytes(StandardCharsets.UTF_8).length > 72
+        if (length > 64 || password.getBytes(StandardCharsets.UTF_8).length > 72
                 || password.codePoints().anyMatch(Character::isISOControl)) return false;
         if (!password.codePoints().anyMatch(Character::isUpperCase)
                 || !password.codePoints().anyMatch(Character::isLowerCase)

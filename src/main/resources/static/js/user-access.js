@@ -1,27 +1,25 @@
 (() => {
     'use strict';
-    const passwordChecks = password => ({
-        length: [...password].length >= 12 && [...password].length <= 64,
-        upper: /\p{Uppercase}/u.test(password),
-        lower: /\p{Lowercase}/u.test(password),
-        number: /\p{Decimal_Number}/u.test(password),
-        symbol: /[^\p{L}\p{Nd}\s]/u.test(password)
-    });
+    const maxPasswordLength = 12;
+    const lengthError = 'Usa como máximo 12 caracteres.';
     function passwordError(password, username = '') {
         if (!password) return 'Ingresa una contraseña.';
-        if ([...password].length < 12 || [...password].length > 64) return 'Usa entre 12 y 64 caracteres.';
-        if (new TextEncoder().encode(password).length > 72) return 'Usa una contraseña más corta; algunos caracteres ocupan más espacio.';
+        if (password.length > maxPasswordLength) return lengthError;
         if (/[\u0000-\u001f\u007f-\u009f]/u.test(password)) return 'La contraseña contiene caracteres no permitidos.';
-        const checks = passwordChecks(password);
-        if (!checks.upper) return 'Incluye al menos una letra mayúscula.';
-        if (!checks.lower) return 'Incluye al menos una letra minúscula.';
-        if (!checks.number) return 'Incluye al menos un número.';
-        if (!checks.symbol) return 'Incluye al menos un símbolo, como ! o #.';
+        if (!/\p{Uppercase}/u.test(password)) return 'Incluye al menos una letra mayúscula.';
+        if (!/\p{Lowercase}/u.test(password)) return 'Incluye al menos una letra minúscula.';
+        if (!/\p{Decimal_Number}/u.test(password)) return 'Incluye al menos un número.';
+        if (!/[^\p{L}\p{Nd}\s]/u.test(password)) return 'Incluye al menos un símbolo, como ! o #.';
         const lower = password.toLowerCase();
         if (username.length >= 3 && lower.includes(username.toLowerCase())) return 'La contraseña no debe contener el nombre de cuenta.';
         if (['password', 'contraseña', 'contrasena', 'qwerty', '123456', 'abcdef'].some(value => lower.includes(value)))
             return 'Evita contraseñas comunes o secuencias fáciles de adivinar.';
         return '';
+    }
+    function confirmationError(password, confirmation) {
+        if (!confirmation) return 'Confirma la contraseña.';
+        if (confirmation.length > maxPasswordLength) return lengthError;
+        return confirmation === password ? '' : 'Las contraseñas no coinciden.';
     }
     function accountErrors(values, existing = new Set()) {
         const errors = {};
@@ -31,11 +29,11 @@
         if (!/^[1-9]\d*$/.test(values.roleId || '')) errors.roleId = 'Selecciona un rol de la empresa.';
         const issue = passwordError(values.password, values.username);
         if (issue) errors.password = issue;
-        if (!values.confirmation) errors.confirmation = 'Confirma la contraseña.';
-        else if (values.confirmation !== values.password) errors.confirmation = 'Las contraseñas no coinciden.';
+        const mismatch = confirmationError(values.password, values.confirmation);
+        if (mismatch) errors.confirmation = mismatch;
         return errors;
     }
-    if (typeof module !== 'undefined' && module.exports) module.exports = {passwordChecks, passwordError, accountErrors};
+    if (typeof module !== 'undefined' && module.exports) module.exports = {passwordError, accountErrors};
     if (typeof document === 'undefined') return;
 
     window.addEventListener('wheel', event => {
@@ -76,8 +74,8 @@
             const password = data.get('password') || '';
             const issue = passwordError(password, form.dataset.username);
             if (issue) errors.password = issue;
-            if (!data.get('confirmation')) errors.confirmation = 'Confirma la contraseña.';
-            else if (data.get('confirmation') !== password) errors.confirmation = 'Las contraseñas no coinciden.';
+            const mismatch = confirmationError(password, data.get('confirmation') || '');
+            if (mismatch) errors.confirmation = mismatch;
         }
         const names = form.dataset.userAccessForm === 'create'
             ? ['dni', 'staffName', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
@@ -88,22 +86,6 @@
         const summary = form.querySelector('[data-form-error]');
         if (summary && (all || form.dataset.attempted === 'true')) summary.hidden = Object.keys(errors).length === 0;
         return errors;
-    }
-    function updateGuide(form) {
-        const password = form.elements.namedItem('password')?.value || '';
-        const list = page.querySelector(`[data-password-rules="${form.elements.namedItem('password')?.id}"]`);
-        if (!list) return;
-        const checks = passwordChecks(password);
-        for (const item of list.querySelectorAll('[data-rule]')) {
-            const met = checks[item.dataset.rule];
-            item.classList.toggle('is-met', met);
-            item.querySelector('i').className = met ? 'bi bi-check-circle-fill' : 'bi bi-circle';
-        }
-        const count = Object.values(checks).filter(Boolean).length;
-        form.querySelector('[data-password-progress]').style.width = `${count * 20}%`;
-        const status = form.querySelector('[data-password-status]');
-        const issue = passwordError(password, form.elements.namedItem('username')?.value);
-        status.textContent = !password ? 'Evita claves comunes y el nombre de cuenta.' : !issue ? 'La contraseña cumple los requisitos.' : `${count} de 5 requisitos cumplidos.`;
     }
     const staffLookup = page.querySelector('[data-staff-lookup]');
     if (staffLookup) {
@@ -167,12 +149,14 @@
             input.addEventListener('blur', () => {
                 touched.add(input);
                 if (input.name === 'username' && /^[a-zA-Z0-9._-]{3,50}$/.test(input.value)) input.value = input.value.toLowerCase();
-                validate(form); updateGuide(form);
+                validate(form);
             });
-            input.addEventListener('input', () => { validate(form); updateGuide(form); });
-            input.addEventListener('change', () => { touched.add(input); validate(form); updateGuide(form); });
+            input.addEventListener('input', () => {
+                if (input.name === 'confirmation') touched.add(input);
+                validate(form);
+            });
+            input.addEventListener('change', () => { touched.add(input); validate(form); });
         }
-        updateGuide(form);
         form.addEventListener('submit', event => {
             if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
             form.dataset.attempted = 'true';

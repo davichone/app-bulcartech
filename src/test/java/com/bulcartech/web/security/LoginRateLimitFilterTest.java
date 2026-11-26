@@ -18,16 +18,18 @@ class LoginRateLimitFilterTest {
         }
     }
 
-    @Test void shortPasswordsCannotReachAuthentication() throws Exception {
+    @Test void passwordsMissingRequiredCharacterTypesCannotReachAuthentication() throws Exception {
         var chain = new MockFilterChain();
         new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", "123"), new MockHttpServletResponse(), chain);
         assertNull(chain.getRequest());
     }
 
-    @Test void strongPasswordsReachAuthentication() throws Exception {
-        var chain = new MockFilterChain();
-        new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", "Roca!Luna82Firme7"), new MockHttpServletResponse(), chain);
-        assertNotNull(chain.getRequest());
+    @Test void newShorterAndExistingLongerPasswordsReachAuthentication() throws Exception {
+        for (String password : new String[]{"Roca!82", "Roca!Luna82Firme7"}) {
+            var chain = new MockFilterChain();
+            new LoginRateLimitFilter(org.mockito.Mockito.mock(LoginAttemptService.class)).doFilter(request("admin", password), new MockHttpServletResponse(), chain);
+            assertNotNull(chain.getRequest());
+        }
     }
 
     @Test void bcryptLimitIsMeasuredInUtf8Bytes() throws Exception {

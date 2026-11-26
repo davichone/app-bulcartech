@@ -23,13 +23,13 @@ class PasswordManagementServiceTest {
         var actor=UsernamePasswordAuthenticationToken.authenticated(principal,null,principal.getAuthorities());
         sessions.registerNewSession("existing-session",principal);
         var service=new PasswordManagementService(users,encoder,new PasswordPolicy(),sessions);
-        assertThrows(InventoryBusinessException.class,()->service.change(actor,"incorrecta","Roca!Luna82Firme7","Roca!Luna82Firme7"));
+        assertThrows(InventoryBusinessException.class,()->service.change(actor,"incorrecta","Roca!Luna82","Roca!Luna82"));
         assertThrows(InventoryBusinessException.class,()->service.change(actor,"Anterior!Luna82Z","123","123"));
-        assertThrows(InventoryBusinessException.class,()->service.change(actor,"Anterior!Luna82Z","Roca!Luna82Firme7","diferente"));
-        assertThrows(InventoryBusinessException.class,()->service.change(actor,"Anterior!Luna82Z","Anterior!Luna82Z","Anterior!Luna82Z"));
+        assertThrows(InventoryBusinessException.class,()->service.change(actor,"Anterior!Luna82Z","Roca!Luna82","diferente"));
+        assertThrows(InventoryBusinessException.class,()->service.change(actor,"Anterior!Luna82Z","Roca!Luna82Firme7","Roca!Luna82Firme7"));
         verify(users,never()).saveAndFlush(any());
-        service.change(actor,"Anterior!Luna82Z","Roca!Luna82Firme7","Roca!Luna82Firme7");
-        assertTrue(encoder.matches("Roca!Luna82Firme7",user.getPasswordHash()));
+        service.change(actor,"Anterior!Luna82Z","Roca!Luna82","Roca!Luna82");
+        assertTrue(encoder.matches("Roca!Luna82",user.getPasswordHash()));
         assertSame(role,user.getRole()); assertTrue(user.getActivo());
         assertTrue(sessions.getSessionInformation("existing-session").isExpired());
     }

@@ -30,10 +30,10 @@
         const value = password.value;
         const lower = value.toLowerCase();
         const name = username.value.toLowerCase();
-        const valid = [...value].length >= 12 && [...value].length <= 64
+        const valid = [...value].length <= 64
             && new TextEncoder().encode(value).length <= 72
-            && /\p{Lu}/u.test(value) && /\p{Ll}/u.test(value) && /\p{Nd}/u.test(value)
-            && /[^\p{L}\p{N}\s]/u.test(value) && !/\p{Cc}/u.test(value)
+            && /\p{Uppercase}/u.test(value) && /\p{Lowercase}/u.test(value) && /\p{Nd}/u.test(value)
+            && /[^\p{L}\p{Nd}\s]/u.test(value) && !/\p{Cc}/u.test(value)
             && !(name.length >= 3 && lower.includes(name))
             && !['password', 'contraseña', 'contrasena', 'qwerty', '123456', 'abcdef'].some(word => lower.includes(word));
         let field;
@@ -44,7 +44,6 @@
         } else if (!valid) {
             field = password;
             message = !value ? 'Ingresa tu contraseña.'
-                : [...value].length < 12 ? 'La contraseña debe tener al menos 12 caracteres.'
                 : [...value].length > 64 || new TextEncoder().encode(value).length > 72 ? 'La contraseña es demasiado larga.'
                 : 'Revisa tu contraseña: usa mayúscula, minúscula, número y símbolo; evita claves comunes y tu usuario.';
         }

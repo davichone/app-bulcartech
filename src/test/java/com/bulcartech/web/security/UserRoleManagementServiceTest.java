@@ -24,7 +24,7 @@ class UserRoleManagementServiceTest {
     private final BCryptPasswordEncoder encoder=new BCryptPasswordEncoder();
     private final StaffIdentityService staff=mock(StaffIdentityService.class);
     private final UserRoleManagementService service=new UserRoleManagementService(users,roles,new AccessPolicy(),sessions,encoder,new PasswordPolicy(),staff);
-    private final String secret="T7!qN8#vR2@xM9";
+    private final String secret="T7!qN8#vR2@x";
 
     @Test void nonAdministratorsCannotManageAnyAccountOrRolePermissions() {
         for(String role:List.of("SECRETARIA","GERENTE","ALMACENERO","ENCARGADO_PLANTA","PERSONAL_PLANTA","ASISTENTE_CANTERA","DEVELOPER","USER")) {

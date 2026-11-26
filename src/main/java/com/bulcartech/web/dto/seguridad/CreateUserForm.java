@@ -1,5 +1,6 @@
 package com.bulcartech.web.dto.seguridad;
 
+import com.bulcartech.web.security.PasswordPolicy;
 import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,9 +21,9 @@ public class CreateUserForm {
     @Positive(message = "Seleccione un rol válido")
     private Long roleId;
     @NotBlank(message = "Ingrese una contraseña")
-    @Size(min = 12, max = 64, message = "Use entre 12 y 64 caracteres")
+    @Size(max = PasswordPolicy.MAX_LENGTH, message = PasswordPolicy.MAX_LENGTH_MESSAGE)
     private String password;
     @NotBlank(message = "Confirme la contraseña")
-    @Size(min = 12, max = 64, message = "Use entre 12 y 64 caracteres")
+    @Size(max = PasswordPolicy.MAX_LENGTH, message = PasswordPolicy.MAX_LENGTH_MESSAGE)
     private String confirmation;
 }

@@ -7,7 +7,7 @@
 .ua-anchor:hover { background: #fff; color: #193e6a; }
 .ua-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
 .ua-overview > div { display: flex; align-items: center; gap: 14px; padding: 19px 22px; background: linear-gradient(145deg, var(--brand-surface), var(--brand-panel)); border: 1px solid var(--brand-border); border-radius: 13px; box-shadow: var(--brand-shadow); }
-.ua-stat-icon, .ua-heading-icon, .ua-guide-icon, .ua-avatar { display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; background: #edf3fc; color: #3a66a9; }
+.ua-stat-icon, .ua-heading-icon, .ua-avatar { display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; background: #edf3fc; color: #3a66a9; }
 .ua-stat-icon { width: 43px; height: 43px; border-radius: 12px; font-size: 1.2rem; }
 .ua-stat-green { background: #eaf6f0; color: #216650; }
 .ua-stat-violet { background: #f1effb; color: #7764b1; }
@@ -19,7 +19,7 @@
 .ua-card-heading h2 { margin: 0 0 5px; font-size: 1.02rem; font-weight: 700; letter-spacing: -.02em; }
 .ua-card-heading p { margin: 0; font-size: .8rem; color: var(--brand-muted); line-height: 1.5; }
 .ua-required-note { margin-left: auto; font-size: .72rem; color: var(--brand-muted); text-align: right; }
-.ua-create-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 22%); gap: 26px; padding: 26px; }
+.ua-create-grid { display: grid; gap: 26px; padding: 26px; }
 .ua-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 20px; align-content: start; }
 .ua-field { min-width: 0; }
 .ua-field > label { display: block; margin: 0 0 9px; font-weight: 600; font-size: .82rem; color: #304359; }
@@ -35,17 +35,6 @@
 .users-access-page [aria-invalid="true"] { border-color: #d75959; }
 .ua-field-error { margin: 7px 0 0; color: #b93434; font-size: .74rem; line-height: 1.5; }
 .ua-form-error { grid-column: 1 / -1; margin: 0; padding: 11px 13px; color: #a53131; font-size: .8rem; border: 1px solid #f1d2d2; border-radius: 8px; background: #fff4f3; }
-.ua-password-guide { padding: 19px; border: 1px solid var(--brand-border); border-radius: 12px; background: var(--brand-panel); }
-.ua-guide-icon { width: 30px; height: 30px; margin-bottom: 12px; }
-.ua-password-guide h3 { margin: 0 0 6px; font-size: .85rem; font-weight: 700; }
-.ua-password-guide p { margin: 0 0 14px; color: var(--brand-muted); font-size: .73rem; }
-.ua-password-guide ul { list-style: none; padding: 0; margin: 0; }
-.ua-password-guide li { display: flex; align-items: center; gap: 8px; margin: 10px 0; color: var(--brand-muted); font-size: .73rem; }
-.ua-password-guide li > i { font-size: .72rem; }
-.ua-password-guide li.is-met { color: #217e61; }
-.ua-password-progress { overflow: hidden; height: 4px; margin: 18px 0 10px; background: #cfdeee; border-radius: 8px; }
-.ua-password-progress span { display: block; width: 0; height: 100%; background: #3a8a70; transition: width .15s ease; }
-.ua-password-guide > small { display: block; font-size: .7rem; line-height: 1.55; color: var(--brand-muted); }
 .ua-create-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-top: 21px; border-top: 1px solid var(--brand-border); }
 .ua-create-footer p { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--brand-muted); font-size: .75rem; line-height: 1.6; }
 .ua-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 43px; padding: 10px 21px; border-radius: 9px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
@@ -84,8 +73,7 @@
 .ua-empty strong { margin: 9px 0 5px; font-size: .9rem; color: #4c607a; }
 
 @container user-access (max-width: 58rem) {
-    .ua-create-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .ua-password-guide ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
+    .ua-create-grid { gap: 20px; }
     .ua-overview { gap: 10px; }
     .ua-overview > div { padding: 15px; gap: 10px; }
     .ua-table-wrap { padding: 0 1rem 1rem; }
@@ -124,7 +112,7 @@
     .ua-card-heading { flex-wrap: wrap; }
     .ua-card-heading > div { flex: 1; min-width: 0; }
     .ua-required-note { flex-basis: 100%; margin-left: 0; text-align: left; }
-    .ua-fields, .ua-password-guide ul { grid-template-columns: minmax(0, 1fr); }
+    .ua-fields { grid-template-columns: minmax(0, 1fr); }
     .ua-card-heading, .ua-create-grid,
     .ua-card-note { padding: 1rem; }
     .ua-create-footer { align-items: stretch; flex-direction: column; gap: 15px; }

@@ -26,7 +26,6 @@ public class UserRoleController {
         model.addAttribute("totalAccounts", accounts.size());
         model.addAttribute("activeAccounts", accounts.stream().filter(UserRoleManagementService.UserRow::active).count());
         model.addAttribute("roles", service.roles(actor));
-        model.addAttribute("passwordPolicy", com.bulcartech.web.security.PasswordPolicy.DESCRIPTION);
         model.addAttribute("activeModule", "security_users");
         return "seguridad/usuarios";
     }
