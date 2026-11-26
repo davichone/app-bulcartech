@@ -4,6 +4,8 @@ import com.bulcartech.web.dto.seguridad.RoleAssignmentForm;
 import com.bulcartech.web.services.UserRoleManagementService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -56,19 +58,36 @@ public class UserRoleController {
         errors.getFieldErrors().forEach(error -> fieldErrors.putIfAbsent(error.getField(),error.getDefaultMessage()));
         if (!errors.hasErrors()) {
             try {
-                service.create(form.getUsername(),form.getRoleId(),form.getPassword(),form.getConfirmation(),actor);
+                service.create(form.getUsername(), form.getRoleId(), form.getPassword(), form.getConfirmation(),
+                        form.getDni(), form.getStaffName(), actor);
                 redirect.addFlashAttribute("success","Cuenta creada y activa. Entregue la contraseña de forma privada.");
                 return "redirect:/administracion/usuarios";
             } catch (InventoryBusinessException exception) {
                 fieldErrors.put("La cuenta ya existe".equals(exception.getMessage()) ? "username" : "global",exception.getMessage());
             } catch (org.springframework.dao.DataIntegrityViolationException exception) {
-                fieldErrors.put("global","No se pudo guardar la cuenta. Actualice la página y compruebe que el nombre esté disponible.");
+                fieldErrors.put("global","No se pudo guardar la cuenta. Compruebe que el DNI y el nombre de cuenta estén disponibles.");
             }
         }
         redirect.addFlashAttribute("createErrors",fieldErrors);
         redirect.addFlashAttribute("createUsername",form.getUsername());
         redirect.addFlashAttribute("createRoleId",form.getRoleId());
+        redirect.addFlashAttribute("createDni", form.getDni());
+        redirect.addFlashAttribute("createStaffName", form.getStaffName());
         return "redirect:/administracion/usuarios";
+    }
+
+    @PostMapping("/personal/consultar")
+    @ResponseBody
+    public ResponseEntity<?> lookupStaff(@RequestParam String dni, Authentication actor) {
+        try {
+            return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.lookupStaff(dni, actor));
+        } catch (InventoryBusinessException exception) {
+            return ResponseEntity.badRequest().cacheControl(CacheControl.noStore())
+                    .body(java.util.Map.of("mensaje", exception.getMessage()));
+        } catch (IllegalStateException | org.springframework.web.client.RestClientException exception) {
+            return ResponseEntity.status(503).cacheControl(CacheControl.noStore())
+                    .body(java.util.Map.of("mensaje", "No se pudo consultar el DNI. Puede ingresar el nombre manualmente."));
+        }
     }
 
     @PostMapping("/{id}/estado")

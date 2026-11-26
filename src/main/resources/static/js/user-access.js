@@ -70,6 +70,10 @@
         if (form.dataset.userAccessForm === 'create') {
             errors = accountErrors({username: data.get('username') || '', roleId: data.get('roleId') || '',
                 password: data.get('password') || '', confirmation: data.get('confirmation') || ''}, existing);
+            if (!/^[0-9]{8}$/.test(data.get('dni') || '')) errors.dni = 'Ingrese un DNI de 8 dígitos.';
+            if (!/^[\p{L}\p{M} .'’\-]{1,150}$/u.test((data.get('staffName') || '').trim())) {
+                errors.staffName = 'Ingrese el nombre completo del empleado.';
+            }
             const role = form.elements.namedItem('roleId');
             if (role.value && ![...role.options].some(option => option.value === role.value && !option.disabled)) errors.roleId = 'Selecciona un rol válido.';
         } else {
@@ -80,7 +84,8 @@
             if (!data.get('confirmation')) errors.confirmation = 'Confirma la contraseña.';
             else if (data.get('confirmation') !== password) errors.confirmation = 'Las contraseñas no coinciden.';
         }
-        const names = form.dataset.userAccessForm === 'create' ? ['username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
+        const names = form.dataset.userAccessForm === 'create'
+            ? ['dni', 'staffName', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
         for (const name of names) {
             const input = form.elements.namedItem(name);
             if (all || touched.has(input) || form.dataset.attempted === 'true') showError(form, name, errors[name] || '');
@@ -114,6 +119,62 @@
         }
         return null;
     }
+
+    const staffLookup = page.querySelector('[data-staff-lookup]');
+    if (staffLookup) {
+        const form = staffLookup.form;
+        const dni = form.elements.namedItem('dni');
+        const name = form.elements.namedItem('staffName');
+        const message = form.querySelector('#staff-lookup-message');
+        const hint = message.textContent;
+        let request;
+        staffLookup.hidden = false;
+        dni.addEventListener('input', () => {
+            request?.abort();
+            request = undefined;
+            staffLookup.disabled = false;
+            name.value = '';
+            message.textContent = hint;
+        });
+        staffLookup.addEventListener('click', async () => {
+            const currentDni = dni.value;
+            if (!/^[0-9]{8}$/.test(currentDni)) {
+                touched.add(dni);
+                validate(form);
+                dni.focus();
+                return;
+            }
+            const lookup = new AbortController();
+            request = lookup;
+            staffLookup.disabled = true;
+            message.textContent = 'Consultando DNI…';
+            const body = new URLSearchParams({dni: currentDni});
+            const csrf = form.elements.namedItem('_csrf');
+            if (csrf) body.set(csrf.name, csrf.value);
+            try {
+                const response = await fetch(staffLookup.dataset.staffLookup, {
+                    method: 'POST', body, signal: lookup.signal, headers: {Accept: 'application/json'}
+                });
+                const data = await response.json();
+                if (request !== lookup || dni.value !== currentDni) return;
+                if (!response.ok) throw new Error(data.mensaje || 'No se pudo consultar el DNI.');
+                name.value = data.nombre;
+                const status = data.existeEmpleado ? 'Se vinculará la ficha de este empleado.'
+                    : data.existePersona ? 'Se usará el nombre registrado para crear la ficha.'
+                    : 'Nombre completado. Revíselo antes de crear la cuenta.';
+                message.textContent = status;
+                name.dispatchEvent(new Event('input', {bubbles: true}));
+            } catch (error) {
+                if (!lookup.signal.aborted && request === lookup) message.textContent = error.message;
+            } finally {
+                if (request === lookup) {
+                    request = undefined;
+                    staffLookup.disabled = false;
+                }
+            }
+        });
+    }
+
     for (const form of page.querySelectorAll('[data-user-access-form]')) {
         form.noValidate = true;
         if (form.dataset.userAccessForm !== 'permissions') {

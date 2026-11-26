@@ -7,6 +7,12 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CreateUserForm {
+    @NotBlank(message = "Ingrese el DNI del empleado")
+    @Pattern(regexp = "[0-9]{8}", message = "El DNI debe tener 8 dígitos")
+    private String dni;
+    @Size(max = 150, message = "Use hasta 150 caracteres")
+    private String staffName;
+
     @NotBlank(message = "Ingrese un nombre de cuenta")
     @Pattern(regexp = "[a-zA-Z0-9._-]{3,50}", message = "La cuenta debe tener de 3 a 50 letras, números, puntos, guiones o guiones bajos")
     private String username;

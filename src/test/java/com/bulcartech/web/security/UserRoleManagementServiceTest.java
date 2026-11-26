@@ -2,6 +2,8 @@ package com.bulcartech.web.security;
 
 import com.bulcartech.web.entities.seguridad.Role;
 import com.bulcartech.web.entities.seguridad.User;
+import com.bulcartech.web.entities.terceros.Empleado;
+import com.bulcartech.web.services.terceros.StaffIdentityService;
 import com.bulcartech.web.repositories.RoleRepository;
 import com.bulcartech.web.repositories.UserRepository;
 import com.bulcartech.web.services.UserRoleManagementService;
@@ -21,14 +23,15 @@ class UserRoleManagementServiceTest {
     private final RolePermissionStore stored=mock(RolePermissionStore.class);
     private final SessionRegistryImpl sessions=new SessionRegistryImpl();
     private final BCryptPasswordEncoder encoder=new BCryptPasswordEncoder();
-    private final UserRoleManagementService service=new UserRoleManagementService(users,roles,new AccessPolicy(),sessions,encoder,new PasswordPolicy(),stored);
+    private final StaffIdentityService staff=mock(StaffIdentityService.class);
+    private final UserRoleManagementService service=new UserRoleManagementService(users,roles,new AccessPolicy(),sessions,encoder,new PasswordPolicy(),stored,staff);
     private final String secret="T7!qN8#vR2@xM9";
 
     @Test void nonAdministratorsCannotManageAnyAccountOrRolePermissions() {
         for(String role:List.of("SECRETARIA","GERENTE","ALMACENERO","ENCARGADO_PLANTA","PERSONAL_PLANTA","ASISTENTE_CANTERA","DEVELOPER","USER")) {
             var actor=AccessPolicyTest.actor(role);
             assertThrows(AccessDeniedException.class,()->service.assign(1L,2L,actor));
-            assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,actor));
+            assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,"00000001","Ana Prueba",actor));
             assertThrows(AccessDeniedException.class,()->service.setActive(1L,false,actor));
             assertThrows(AccessDeniedException.class,()->service.resetPassword(1L,secret,secret,actor));
             assertThrows(AccessDeniedException.class,()->service.saveAccess(2L,List.of(),actor));
@@ -51,9 +54,12 @@ class UserRoleManagementServiceTest {
 
     @Test void creatingAccountHashesPasswordAndAssignsOnlyAnExistingBusinessRole() {
         prepare("SECRETARIA","PERSONAL_PLANTA","target");
-        service.create("Operador.01",2L,secret,secret,AccessPolicyTest.actor("ADMIN"));
+        var employee=new Empleado();
+        when(staff.resolve("00000001","Ana Prueba")).thenReturn(employee);
+        service.create("Operador.01",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN"));
         var saved=ArgumentCaptor.forClass(User.class);
         verify(users).saveAndFlush(saved.capture());
+        assertSame(employee,saved.getValue().getEmpleado());
         assertEquals("operador.01",saved.getValue().getUsername());
         assertEquals("PERSONAL_PLANTA",saved.getValue().getRole().getNombre());
         assertTrue(saved.getValue().getActivo());
@@ -64,9 +70,9 @@ class UserRoleManagementServiceTest {
     @Test void duplicatesWeakPasswordsAndConfirmationMismatchAreRejected() {
         prepare("SECRETARIA","SECRETARIA","target");
         when(users.existsByUsernameIgnoreCase("existente")).thenReturn(true);
-        assertThrows(InventoryBusinessException.class,()->service.create("Existente",2L,secret,secret,AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,"123","123",AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,secret,"diferente",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("Existente",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,"123","123","00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,secret,"diferente","00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
         verify(users,never()).saveAndFlush(any());
     }
 

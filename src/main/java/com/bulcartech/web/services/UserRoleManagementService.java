@@ -6,6 +6,7 @@ import com.bulcartech.web.repositories.RoleRepository;
 import com.bulcartech.web.repositories.UserRepository;
 import com.bulcartech.web.security.*;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
+import com.bulcartech.web.services.terceros.StaffIdentityService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.session.SessionRegistry;
@@ -26,14 +27,18 @@ public class UserRoleManagementService {
     private final PasswordEncoder encoder;
     private final PasswordPolicy passwords;
     private final RolePermissionStore permissions;
+    private final StaffIdentityService staff;
 
     public UserRoleManagementService(UserRepository users, RoleRepository roles, AccessPolicy policy,
-            SessionRegistry sessions, PasswordEncoder encoder, PasswordPolicy passwords, RolePermissionStore permissions) {
+            SessionRegistry sessions, PasswordEncoder encoder, PasswordPolicy passwords, RolePermissionStore permissions,
+            StaffIdentityService staff) {
         this.users=users; this.roles=roles; this.policy=policy; this.sessions=sessions;
         this.encoder=encoder; this.passwords=passwords; this.permissions=permissions;
+        this.staff = staff;
     }
 
-    public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable) { }
+    public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
+                          String staffName) { }
     public record RoleOption(Long id, String name, String label) { }
     public record PermissionOption(String name, String label, boolean enabled) { }
     public record RoleAccess(RoleOption role, List<PermissionOption> permissions, boolean fixed) { }
@@ -45,7 +50,8 @@ public class UserRoleManagementService {
             var role=user.getRole();
             return new UserRow(user.getId(), user.getUsername(), role==null ? "Sin rol asignado" :
                     BusinessRole.resolve(role.getNombre()).map(BusinessRole::getLabel).orElse("Rol retirado"),
-                    role==null ? null : role.getId(), Boolean.TRUE.equals(user.getActivo()), true);
+                    role==null ? null : role.getId(), Boolean.TRUE.equals(user.getActivo()), true,
+                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getNombreMostrado());
         }).toList();
     }
 
@@ -71,7 +77,8 @@ public class UserRoleManagementService {
     }
 
     @Transactional
-    public void create(String username, Long roleId, String password, String confirmation, Authentication actor) {
+    public void create(String username, Long roleId, String password, String confirmation, String dni,
+                       String staffName, Authentication actor) {
         requireAdministrator(actor);
         if (username==null || !username.matches("[a-zA-Z0-9._-]{3,50}"))
             throw new InventoryBusinessException("Use una cuenta de 3 a 50 letras, números, puntos o guiones");
@@ -81,10 +88,16 @@ public class UserRoleManagementService {
         passwords.validate(password, normalized);
         if (!Objects.equals(password, confirmation)) throw new InventoryBusinessException("Las contraseñas no coinciden");
         var user=new User();
+        user.setEmpleado(staff.resolve(dni, staffName));
         user.setUsername(normalized); user.setRole(role); user.setActivo(true);
         user.setPasswordHash(encoder.encode(password));
         user.setCreatedAt(LocalDateTime.now()); user.setUpdatedAt(user.getCreatedAt());
         users.saveAndFlush(user);
+    }
+
+    public StaffIdentityService.Identity lookupStaff(String dni, Authentication actor) {
+        requireAdministrator(actor);
+        return staff.lookup(dni);
     }
 
     @Transactional

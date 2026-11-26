@@ -19,11 +19,12 @@ import jakarta.persistence.LockModeType;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByUsernameIgnoreCase(String username);
+    boolean existsByEmpleadoId(Long empleadoId);
 
     @EntityGraph(attributePaths = "role")
     Optional<User> findByUsername(String username);
 
-    @EntityGraph(attributePaths = "role")
+    @EntityGraph(attributePaths = {"role", "empleado.persona"})
     List<User> findAllByOrderByUsernameAsc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

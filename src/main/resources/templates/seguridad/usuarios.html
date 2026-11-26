@@ -3,7 +3,7 @@
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/user-access.css}">
-    <script th:src="@{/js/user-access.js(v=2)}" defer></script>
+    <script th:src="@{/js/user-access.js(v=3)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1><p>Las personas correctas, con el acceso que necesitan.</p></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
@@ -19,6 +19,29 @@
             <div class="ua-fields">
                 <div class="ua-form-error" role="alert" data-form-error th:hidden="${createErrors == null}" tabindex="-1">Revisa los campos señalados antes de continuar.</div>
                 <p class="ua-form-error" th:if="${createErrors != null and createErrors.containsKey('global')}" th:text="${createErrors['global']}" role="alert"></p>
+                <div class="ua-field">
+                    <label for="staff-dni">DNI del empleado</label>
+                    <div class="input-group">
+                        <input id="staff-dni" class="form-control" name="dni" th:value="${createDni}" required
+                               inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 dígitos"
+                               autocomplete="off" aria-describedby="staff-lookup-message staff-dni-error"
+                               th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('dni')}">
+                        <button type="button" class="btn btn-outline-primary" th:attr="data-staff-lookup=@{/administracion/usuarios/personal/consultar}" hidden>Consultar</button>
+                    </div>
+                    <small id="staff-lookup-message" aria-live="polite">Consulta el DNI para encontrar su ficha o completar el nombre.</small>
+                    <p id="staff-dni-error" class="ua-field-error" data-error-for="dni" aria-live="polite"
+                       th:hidden="${createErrors == null or !createErrors.containsKey('dni')}"
+                       th:text="${createErrors != null ? createErrors['dni'] : ''}"></p>
+                </div>
+                <div class="ua-field">
+                    <label for="staff-name">Nombre completo del empleado</label>
+                    <input id="staff-name" class="form-control" name="staffName" th:value="${createStaffName}"
+                           required maxlength="150" autocomplete="off" aria-describedby="staff-name-error"
+                           th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('staffName')}">
+                    <p id="staff-name-error" class="ua-field-error" data-error-for="staffName" aria-live="polite"
+                       th:hidden="${createErrors == null or !createErrors.containsKey('staffName')}"
+                       th:text="${createErrors != null ? createErrors['staffName'] : ''}"></p>
+                </div>
                 <div class="ua-field"><label for="new-username">Nombre de cuenta</label>
                     <div class="ua-input-icon"><i class="bi bi-person" aria-hidden="true"></i><input id="new-username" class="form-control" name="username" th:value="${createUsername}" required minlength="3" maxlength="50" pattern="[a-zA-Z0-9._-]{3,50}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez" aria-describedby="username-help new-username-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('username')}"></div>
                     <small id="username-help">De 3 a 50 caracteres. Usa letras, números, punto o guion, sin espacios.</small><p id="new-username-error" class="ua-field-error" data-error-for="username" aria-live="polite" th:hidden="${createErrors == null or !createErrors.containsKey('username')}" th:text="${createErrors != null ? createErrors['username'] : ''}"></p>
@@ -39,7 +62,7 @@
         <div class="ua-table-toolbar"><div class="ua-input-icon ua-search"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="account-search">Buscar cuentas</label><input class="form-control" id="account-search" type="search" placeholder="Buscar por cuenta o rol" autocomplete="off"></div><label class="visually-hidden" for="account-state">Filtrar por estado</label><select id="account-state" class="form-select"><option value="all">Todos los estados</option><option value="active">Activas</option><option value="inactive">Inactivas</option></select><span data-account-count class="ua-result-count" aria-live="polite" th:text="${#lists.size(usuarios)+' cuentas'}"></span></div>
         <div class="table-responsive ua-table-wrap"><table class="table align-middle ua-table" role="table" aria-labelledby="accounts-title"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cuenta</th><th scope="col" role="columnheader">Estado</th><th scope="col" role="columnheader">Rol en la empresa</th><th scope="col" role="columnheader">Acceso</th><th scope="col" role="columnheader">Contraseña</th></tr></thead><tbody role="rowgroup">
             <tr role="row" th:each="usuario : ${usuarios}" data-account-row th:data-account-name="${usuario.username}" th:data-role-label="${usuario.roleName}" th:data-active="${usuario.active}">
-                <td role="cell"><div class="ua-account"><span class="ua-avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.username,0,1))}"></span><span><strong th:text="${usuario.username}"></strong><small th:if="${usuario.username == access.username}">Tu cuenta</small></span></div></td>
+                <td role="cell"><div class="ua-account"><span class="ua-avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.username,0,1))}"></span><span><strong th:text="${usuario.username}"></strong><small th:if="${usuario.staffName}" th:text="${usuario.staffName}"></small><small th:if="${usuario.username == access.username}">Tu cuenta</small></span></div></td>
                 <td role="cell" class="ua-account-status"><span class="ua-status" th:classappend="${usuario.active} ? 'ua-status-active' : 'ua-status-inactive'"><span></span><span th:text="${usuario.active} ? 'Activa' : 'Inactiva'"></span></span></td>
                 <td role="cell" class="ua-account-role"><span class="ua-cell-label" aria-hidden="true">Rol en la empresa</span><form th:action="@{/administracion/usuarios/{id}/rol(id=${usuario.id})}" method="post" class="ua-role-editor"><label class="visually-hidden" th:for="${'role-'+usuario.id}" th:text="${'Rol de '+usuario.username}"></label><select class="form-select form-select-sm" name="roleId" required th:id="${'role-'+usuario.id}"><option value="">Selecciona un rol</option><option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == usuario.roleId}" th:disabled="${usuario.username == access.username and rol.name != 'ADMIN'}"></option></select><button class="btn btn-outline-primary btn-sm">Guardar</button></form></td>
                 <td role="cell"><span class="ua-cell-label" aria-hidden="true">Acceso</span><form th:action="@{/administracion/usuarios/{id}/estado(id=${usuario.id})}" method="post"><input type="hidden" name="active" th:value="${!usuario.active}"><button class="btn btn-sm ua-state-button" th:classappend="${usuario.active} ? 'btn-outline-danger' : 'btn-outline-success'" th:disabled="${usuario.active and usuario.username == access.username}" th:text="${usuario.active} ? 'Desactivar' : 'Activar'" th:title="${usuario.username == access.username} ? 'No puedes desactivar tu propia cuenta' : 'Cambiar estado de la cuenta'"></button></form></td>

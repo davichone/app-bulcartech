@@ -21,8 +21,8 @@ class UserAccessViewTest {
                 new UserRoleManagementService.RoleOption((long)role.ordinal()+1,role.name(),role.getLabel())).toList();
         when(service.roles(any())).thenReturn(roles);
         when(service.users(any())).thenReturn(List.of(
-                new UserRoleManagementService.UserRow(1L,"admin","Administrador",1L,true,true),
-                new UserRoleManagementService.UserRow(2L,"operador","Secretaría",3L,false,true)));
+                new UserRoleManagementService.UserRow(1L,"admin","Administrador",1L,true,true,null),
+                new UserRoleManagementService.UserRow(2L,"operador","Secretaría",3L,false,true,"Ana Prueba")));
         when(service.accesses(any())).thenReturn(roles.stream().map(role -> {
             var definition=BusinessRole.valueOf(role.name());
             return new UserRoleManagementService.RoleAccess(role,
