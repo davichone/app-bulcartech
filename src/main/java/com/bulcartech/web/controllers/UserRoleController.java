@@ -62,12 +62,16 @@ public class UserRoleController {
                 redirect.addFlashAttribute("success","Cuenta creada y activa. Entregue la contraseña de forma privada.");
                 return "redirect:/administracion/usuarios";
             } catch (InventoryBusinessException exception) {
-                fieldErrors.put("La cuenta ya existe".equals(exception.getMessage()) ? "username" : "global",exception.getMessage());
+                if ("La cuenta ya existe".equals(exception.getMessage())) {
+                    fieldErrors.put("username", exception.getMessage());
+                } else {
+                    redirect.addFlashAttribute("error", exception.getMessage());
+                }
             } catch (org.springframework.dao.DataIntegrityViolationException exception) {
-                fieldErrors.put("global","No se pudo guardar la cuenta. Compruebe que el DNI y el nombre de cuenta estén disponibles.");
+                redirect.addFlashAttribute("error", "No se pudo guardar la cuenta. Compruebe que el DNI y el nombre de cuenta estén disponibles.");
             }
         }
-        redirect.addFlashAttribute("createErrors",fieldErrors);
+        if (!fieldErrors.isEmpty()) redirect.addFlashAttribute("createErrors", fieldErrors);
         redirect.addFlashAttribute("createUsername",form.getUsername());
         redirect.addFlashAttribute("createRoleId",form.getRoleId());
         redirect.addFlashAttribute("createDni", form.getDni());

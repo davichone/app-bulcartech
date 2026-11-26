@@ -174,6 +174,51 @@ body { background-color: var(--brand-background); }
 .pagination { --bs-pagination-active-bg: var(--brand-primary); --bs-pagination-active-border-color: var(--brand-primary); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
 .detail-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; padding: .4rem .75rem; border-radius: 8px; text-decoration: none; white-space: nowrap; font-weight: 600; }
+.app-notifications {
+    position: fixed;
+    inset-block-start: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 1090;
+    display: grid;
+    gap: .65rem;
+    inline-size: min(24rem, calc(100% - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+    overflow-y: auto;
+    pointer-events: none;
+    padding: .25rem;
+}
+.app-notification {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: .75rem;
+    padding: .875rem;
+    color: var(--bs-body-color);
+    background-color: var(--brand-surface);
+    border: 1px solid var(--brand-border);
+    border-inline-start: 4px solid var(--notice-accent);
+    border-radius: .75rem;
+    box-shadow: 0 4px 12px rgb(11 41 73 / 12%);
+    font-size: .875rem;
+    overflow-wrap: anywhere;
+    pointer-events: auto;
+}
+.app-notification--success { --notice-accent: #17684e; --notice-tint: #e1f2ea; }
+.app-notification--error { --notice-accent: #9c2938; --notice-tint: #fae8eb; }
+.app-notification--warning { --notice-accent: #765011; --notice-tint: #f9edce; }
+.app-notification-icon {
+    display: grid;
+    place-items: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    color: var(--notice-accent);
+    background-color: var(--notice-tint);
+    font-weight: 700;
+}
+.app-notification .btn-close { padding: .4rem; }
+.app-notification > [role] { align-self: center; }
+
 .product-image { display: block; width: 100%; height: 210px; object-fit: cover; object-position: center; background: #fff; border-bottom: 1px solid #e7ebee; border-radius: 1rem 1rem 0 0; }
 .product-image--packaged { object-fit: contain; padding: 12px; }
 .filter-clear {

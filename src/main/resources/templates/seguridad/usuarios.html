@@ -7,7 +7,6 @@
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
-    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
     <div class="ua-overview" aria-label="Resumen de accesos">
         <div><span class="ua-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span><strong th:text="${totalAccounts}">0</strong><small>Cuentas del personal</small></span></div>
         <div><span class="ua-stat-icon ua-stat-green"><i class="bi bi-person-check" aria-hidden="true"></i></span><span><strong th:text="${activeAccounts}">0</strong><small>Cuentas activas</small></span></div>
@@ -18,7 +17,6 @@
         <form th:action="@{/administracion/usuarios/crear}" method="post" class="ua-create-grid" data-user-access-form="create" id="new-account-form">
             <div class="ua-fields">
                 <div class="ua-form-error" role="alert" data-form-error th:hidden="${createErrors == null}" tabindex="-1">Revisa los campos señalados antes de continuar.</div>
-                <p class="ua-form-error" th:if="${createErrors != null and createErrors.containsKey('global')}" th:text="${createErrors['global']}" role="alert"></p>
                 <div class="ua-field">
                     <label for="staff-dni">DNI del empleado</label>
                     <div class="input-group">

@@ -1,0 +1,7 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="notification(tone, message)"
+     th:if="${!#strings.isEmpty(message)}" class="app-notification"
+     th:classappend="${'app-notification--' + tone}">
+    <span class="app-notification-icon" aria-hidden="true" th:text="${tone == 'success' ? '✓' : '!'}"></span>
+    <div th:attr="role=${tone == 'success' ? 'status' : 'alert'}" th:text="${message}"></div>
+    <button type="button" class="btn-close" data-dismiss-notification aria-label="Cerrar notificación"></button>
+</div>

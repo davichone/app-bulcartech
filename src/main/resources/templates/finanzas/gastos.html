@@ -6,8 +6,6 @@
     <div class="app-page-heading"><h3>Gastos</h3>
         <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#expenseModal">Nuevo gasto</button>
     </div>
-    <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
     <div class="table-responsive mt-3">
         <table class="table align-middle">
             <thead>

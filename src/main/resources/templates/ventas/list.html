@@ -44,8 +44,6 @@
             <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createSaleModal" th:if="${access.can('SALES_WRITE')}">Nueva venta</button>
         </div>
     </div>
-    <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>
-    <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
     <div class="card filter-card mt-3">
         <div class="card-body">
             <form method="get" th:action="@{/ventas}" class="row g-2 align-items-end"><input type="hidden"
