@@ -65,8 +65,8 @@ public class UserRoleManagementService {
     public void create(String username, Long roleId, String password, String confirmation, String dni,
                        String staffName, Authentication actor) {
         requireAdministrator(actor);
-        if (username==null || !username.matches("[a-zA-Z0-9._-]{3,50}"))
-            throw new InventoryBusinessException("Use una cuenta de 3 a 50 letras, números, puntos o guiones");
+        if (username==null || !username.matches("[a-zA-Z0-9._-]{3,24}"))
+            throw new InventoryBusinessException("Use una cuenta de 3 a 24 letras, números, puntos, guiones o guiones bajos");
         String normalized=username.toLowerCase(Locale.ROOT);
         if (users.existsByUsernameIgnoreCase(normalized)) throw new InventoryBusinessException("La cuenta ya existe");
         var role=operationalRole(roleId);

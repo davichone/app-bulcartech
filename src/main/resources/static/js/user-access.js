@@ -1,6 +1,7 @@
 (() => {
     'use strict';
     const maxPasswordLength = 12;
+    const accountNamePattern = /^[a-zA-Z0-9._-]{3,24}$/;
     const lengthError = 'Usa como máximo 12 caracteres.';
     function passwordError(password, username = '') {
         if (!password) return 'Ingresa una contraseña.';
@@ -24,7 +25,7 @@
     function accountErrors(values, existing = new Set()) {
         const errors = {};
         if (!values.username) errors.username = 'Ingresa un nombre de cuenta.';
-        else if (!/^[a-zA-Z0-9._-]{3,50}$/.test(values.username)) errors.username = 'Usa de 3 a 50 letras, números, puntos o guiones, sin espacios.';
+        else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
         else if (existing.has(values.username.toLowerCase())) errors.username = 'Ya existe una cuenta con este nombre.';
         if (!/^[1-9]\d*$/.test(values.roleId || '')) errors.roleId = 'Selecciona un rol de la empresa.';
         const issue = passwordError(values.password, values.username);
@@ -148,7 +149,7 @@
             if (input.getAttribute('aria-invalid') === 'true') touched.add(input);
             input.addEventListener('blur', () => {
                 touched.add(input);
-                if (input.name === 'username' && /^[a-zA-Z0-9._-]{3,50}$/.test(input.value)) input.value = input.value.toLowerCase();
+                if (input.name === 'username' && accountNamePattern.test(input.value)) input.value = input.value.toLowerCase();
                 validate(form);
             });
             input.addEventListener('input', () => {

@@ -68,15 +68,21 @@ class UserRoleManagementServiceTest {
         prepare("SECRETARIA","PERSONAL_PLANTA","target");
         var employee=new Empleado();
         when(staff.resolve("00000001","Ana Prueba")).thenReturn(employee);
-        service.create("Operador.01",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN"));
+        service.create("Operador.012345678901234",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN"));
         var saved=ArgumentCaptor.forClass(User.class);
         verify(users).saveAndFlush(saved.capture());
         assertSame(employee,saved.getValue().getEmpleado());
-        assertEquals("operador.01",saved.getValue().getUsername());
+        assertEquals("operador.012345678901234",saved.getValue().getUsername());
         assertEquals("PERSONAL_PLANTA",saved.getValue().getRole().getNombre());
         assertTrue(saved.getValue().getActivo());
         assertNotEquals(secret,saved.getValue().getPasswordHash());
         assertTrue(encoder.matches(secret,saved.getValue().getPasswordHash()));
+    }
+
+    @Test void rejectsNewAccountNamesLongerThanTwentyFourCharacters() {
+        assertThrows(InventoryBusinessException.class,
+                () -> service.create("a".repeat(25), 2L, secret, secret, "00000001", "Ana Prueba", AccessPolicyTest.actor("ADMIN")));
+        verifyNoInteractions(users, roles, staff);
     }
 
     @Test void duplicatesWeakPasswordsAndConfirmationMismatchAreRejected() {

@@ -43,6 +43,7 @@ class UserAccessViewTest {
         assertFalse(html.contains("JEFE_VENTAS"));
         assertFalse(html.contains("Una contraseña segura"));
         assertTrue(html.contains("maxlength=\"12\""));
+        assertTrue(html.contains("maxlength=\"24\""));
         assertTrue(html.contains("app-notification--success"));
         assertTrue(html.contains("role=\"status\">Cuenta activada"));
         assertTrue(html.contains("app-notification--error"));
