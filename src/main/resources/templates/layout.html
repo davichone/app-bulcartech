@@ -11,18 +11,31 @@
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=2)}">
 </head>
 <body>
 
-<div class="d-flex">
+<div class="app-layout">
+    <div class="app-navigation offcanvas-lg offcanvas-start" id="app-navigation" tabindex="-1"
+         aria-labelledby="app-navigation-title">
+        <div class="offcanvas-header d-lg-none">
+            <h2 class="offcanvas-title h6 mb-0" id="app-navigation-title">Navegación</h2>
+            <button class="btn-close btn-close-white" type="button" data-bs-dismiss="offcanvas"
+                    data-bs-target="#app-navigation" aria-label="Cerrar menú"></button>
+        </div>
+        <div th:replace="~{fragments/sidebar :: sidebar(${activeModule} ?: 'dashboard')}"></div>
+    </div>
 
-    <div th:replace="~{fragments/sidebar :: sidebar(${activeModule} ?: 'dashboard')}"></div>
-
-
-    <main class="flex-grow-1 p-4" layout:fragment="content">
-
-    </main>
+    <div class="app-content">
+        <header class="app-mobile-header d-lg-none">
+            <button class="btn btn-sm app-menu-button" type="button" data-bs-toggle="offcanvas"
+                    data-bs-target="#app-navigation" aria-controls="app-navigation">
+                <i class="bi bi-list" aria-hidden="true"></i> Menú
+            </button>
+            <span>Bulcar Tech</span>
+        </header>
+        <main class="p-4" layout:fragment="content"></main>
+    </div>
 </div>
 
 

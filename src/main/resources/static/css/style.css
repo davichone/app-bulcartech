@@ -13,6 +13,58 @@
     --bs-body-bg: #eaeaea;
 }
 body { background-color: var(--brand-background); }
+.app-layout { display: flex; min-height: 100vh; }
+.app-content { flex: 1 1 0; min-width: 0; }
+.app-navigation { flex: 0 0 auto; }
+
+@media (min-width: 992px) {
+    .app-navigation {
+        align-self: flex-start;
+        position: sticky;
+        top: 0;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .app-layout { display: block; }
+    .app-layout > .app-navigation {
+        --bs-offcanvas-width: min(20rem, 90vw);
+        background: var(--brand-sidebar);
+        color: #fff;
+    }
+    .app-navigation .sidebar-modern {
+        position: static;
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 0;
+        border: 0;
+    }
+    .app-mobile-header {
+        display: flex;
+        align-items: center;
+        gap: .875rem;
+        padding: .625rem 1rem;
+        background: var(--brand-sidebar);
+        color: #fff;
+        font-weight: 600;
+    }
+    .app-menu-button {
+        display: inline-flex;
+        align-items: center;
+        gap: .375rem;
+        min-height: 2.5rem;
+        color: #fff;
+        border-color: rgb(255 255 255 / 35%);
+    }
+    .app-menu-button:hover, .app-menu-button:focus-visible {
+        color: #fff;
+        background-color: rgb(255 255 255 / 12%);
+    }
+    .app-content > .p-4 { padding: 1rem !important; }
+}
+
 .btn-primary, .btn-dark {
     --bs-btn-bg: #0f172a;
     --bs-btn-border-color: #0f172a;

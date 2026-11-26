@@ -100,18 +100,6 @@
 .ua-permission-footer button { flex-shrink: 0; border-radius: 8px; }
 .ua-admin-note { display: flex; gap: 9px; margin: 0; color: #75849a; font-size: .8rem; }
 
-@media (max-width: 48rem) {
-    .d-flex:has(> .users-access-page) { flex-direction: column; }
-    .d-flex:has(> .users-access-page) > .sidebar-modern {
-        position: static;
-        width: 100%;
-        min-width: 0;
-        height: auto;
-        max-height: min(12rem, 28vh);
-        border-right: 0;
-    }
-}
-
 @container user-access (max-width: 58rem) {
     .ua-create-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .ua-password-guide ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; }
