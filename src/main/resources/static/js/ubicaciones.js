@@ -2,8 +2,9 @@
     const forms = [...document.querySelectorAll('form')].filter(form => form.querySelector('[data-geo]'));
     if (!forms.length) return;
     const normalized = value => (value || '').normalize('NFD').replace(/\p{M}/gu,'').trim().replace(/\s+/g,' ').toUpperCase();
+    const locationFillers = new WeakMap();
     for (const form of forms) form.dataset.geoLoading = 'true';
-    fetch('/js/ubicaciones.json').then(response => { if (!response.ok) throw new Error('catálogo'); return response.json(); }).then(places => {
+    const catalogReady = fetch('/js/ubicaciones.json').then(response => { if (!response.ok) throw new Error('catálogo'); return response.json(); }).then(places => {
         if (!Array.isArray(places) || !places.length || !places.every(p => ['departamento','provincia','distrito'].every(k => typeof p[k] === 'string' && p[k])))
             throw new Error('Catálogo inválido');
         for (const form of forms) {
@@ -32,6 +33,18 @@
             department.addEventListener('change', () => refresh());
             province.addEventListener('change', () => refresh(province.value));
             district.addEventListener('change', () => district.setCustomValidity(''));
+            locationFillers.set(form, (data, isCurrent) => {
+                if (!isCurrent() || department.value || province.value || district.value) return false;
+                const keys = ['departamento', 'provincia', 'distrito'];
+                const hasNames = keys.every(key => normalized(data[key]));
+                const match = hasNames
+                    ? places.find(place => keys.every(key => normalized(place[key]) === normalized(data[key])))
+                    : places.find(place => data.ubigeo && place.ubigeo === data.ubigeo.trim());
+                if (!match) return false;
+                department.value = match.departamento;
+                refresh(match.provincia, match.distrito);
+                return true;
+            });
             form.dataset.geoLoading = 'false';
         }
     }).catch(() => {
@@ -43,5 +56,9 @@
         }
     });
 
-
+    for (const form of forms) {
+        form.addEventListener('geo:fill', ({detail}) => {
+            detail.result = catalogReady.then(() => locationFillers.get(form)?.(detail.data, detail.isCurrent));
+        });
+    }
 })();

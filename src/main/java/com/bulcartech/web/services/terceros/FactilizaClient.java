@@ -1,5 +1,6 @@
 package com.bulcartech.web.services.terceros;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -18,30 +19,17 @@ public class FactilizaClient {
         this.apiKey = apiKey;
     }
 
-    public String consultarDni(String numero) {
-        DniResponse response = restClient.get()
-                .uri("/dni/info/{numero}", numero)
+    public DatosDocumento consultar(String tipo, String numero) {
+        Respuesta response = restClient.get()
+                .uri("/{tipo}/info/{numero}", tipo.toLowerCase(java.util.Locale.ROOT), numero)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + requireApiKey())
                 .accept(MediaType.APPLICATION_JSON)
-                .retrieve().body(DniResponse.class);
+                .retrieve().body(Respuesta.class);
         if (response == null || !response.success() || response.data() == null
-                || response.data().nombreCompleto() == null || response.data().nombreCompleto().isBlank()) {
-            throw new IllegalStateException("Factiliza no encontró información para ese DNI.");
+                || response.data().nombre() == null || response.data().nombre().isBlank()) {
+            throw new IllegalStateException("Factiliza no encontró información para ese " + tipo + ".");
         }
-        return response.data().nombreCompleto();
-    }
-
-    public String consultarRuc(String numero) {
-        RucResponse response = restClient.get()
-                .uri("/ruc/info/{numero}", numero)
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + requireApiKey())
-                .accept(MediaType.APPLICATION_JSON)
-                .retrieve().body(RucResponse.class);
-        if (response == null || !response.success() || response.data() == null
-                || response.data().razonSocial() == null || response.data().razonSocial().isBlank()) {
-            throw new IllegalStateException("Factiliza no encontró información para ese RUC.");
-        }
-        return response.data().razonSocial();
+        return response.data();
     }
 
     private String requireApiKey() {
@@ -51,8 +39,13 @@ public class FactilizaClient {
         return apiKey;
     }
 
-    private record DniResponse(boolean success, DniData data) {}
-    private record DniData(@JsonProperty("nombre_completo") String nombreCompleto) {}
-    private record RucResponse(boolean success, RucData data) {}
-    private record RucData(@JsonProperty("nombre_o_razon_social") String razonSocial) {}
+    private record Respuesta(boolean success, DatosDocumento data) {}
+
+    public record DatosDocumento(
+            @JsonProperty("nombre_completo") @JsonAlias("nombre_o_razon_social") String nombre,
+            String direccion,
+            String departamento,
+            String provincia,
+            String distrito,
+            @JsonProperty("ubigeo_sunat") String ubigeo) {}
 }

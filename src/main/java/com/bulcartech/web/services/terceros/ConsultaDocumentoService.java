@@ -3,6 +3,8 @@ package com.bulcartech.web.services.terceros;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
+
 @Service
 @RequiredArgsConstructor
 public class ConsultaDocumentoService {
@@ -12,24 +14,26 @@ public class ConsultaDocumentoService {
         if (tipo == null || numero == null) {
             throw new IllegalArgumentException("Indique el tipo y número de documento.");
         }
-        String normalizedType = tipo.trim().toUpperCase();
+        String normalizedType = tipo.trim().toUpperCase(Locale.ROOT);
         String normalizedNumber = numero.trim();
-        return switch (normalizedType) {
+        switch (normalizedType) {
             case "DNI" -> {
                 if (!normalizedNumber.matches("\\d{8}")) {
                     throw new IllegalArgumentException("El DNI debe tener 8 dígitos.");
                 }
-                yield new ResultadoConsulta("DNI", factilizaClient.consultarDni(normalizedNumber));
             }
             case "RUC" -> {
                 if (!normalizedNumber.matches("\\d{11}")) {
                     throw new IllegalArgumentException("El RUC debe tener 11 dígitos.");
                 }
-                yield new ResultadoConsulta("RUC", factilizaClient.consultarRuc(normalizedNumber));
             }
             default -> throw new IllegalArgumentException("Solo se pueden consultar documentos DNI o RUC.");
-        };
+        }
+        var datos = factilizaClient.consultar(normalizedType, normalizedNumber);
+        return new ResultadoConsulta(normalizedType, datos.nombre(), datos.direccion(),
+                datos.departamento(), datos.provincia(), datos.distrito(), datos.ubigeo());
     }
 
-    public record ResultadoConsulta(String tipo, String nombre) {}
+    public record ResultadoConsulta(String tipo, String nombre, String direccion,
+                                    String departamento, String provincia, String distrito, String ubigeo) {}
 }
