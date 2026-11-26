@@ -26,22 +26,19 @@ public class UserRoleManagementService {
     private final SessionRegistry sessions;
     private final PasswordEncoder encoder;
     private final PasswordPolicy passwords;
-    private final RolePermissionStore permissions;
     private final StaffIdentityService staff;
 
     public UserRoleManagementService(UserRepository users, RoleRepository roles, AccessPolicy policy,
-            SessionRegistry sessions, PasswordEncoder encoder, PasswordPolicy passwords, RolePermissionStore permissions,
+            SessionRegistry sessions, PasswordEncoder encoder, PasswordPolicy passwords,
             StaffIdentityService staff) {
         this.users=users; this.roles=roles; this.policy=policy; this.sessions=sessions;
-        this.encoder=encoder; this.passwords=passwords; this.permissions=permissions;
+        this.encoder=encoder; this.passwords=passwords;
         this.staff = staff;
     }
 
     public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
                           String staffName) { }
     public record RoleOption(Long id, String name, String label) { }
-    public record PermissionOption(String name, String label, boolean enabled) { }
-    public record RoleAccess(RoleOption role, List<PermissionOption> permissions, boolean fixed) { }
 
     @Transactional(readOnly = true)
     public List<UserRow> users(Authentication actor) {
@@ -59,21 +56,9 @@ public class UserRoleManagementService {
     public List<RoleOption> roles(Authentication actor) {
         requireAdministrator(actor);
         return roles.findAllByOrderByNombreAsc().stream()
-                .filter(role -> BusinessRole.resolve(role.getNombre()).isPresent())
-                .map(role -> new RoleOption(role.getId(), role.getNombre(), BusinessRole.resolve(role.getNombre()).orElseThrow().getLabel()))
+                .flatMap(role -> catalogRole(role).stream()
+                        .map(definition -> new RoleOption(role.getId(), definition.name(), definition.getLabel())))
                 .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<RoleAccess> accesses(Authentication actor) {
-        return roles(actor).stream().map(role -> {
-            var definition=BusinessRole.resolve(role.name()).orElseThrow();
-            var allowed=policy.forRole(definition);
-            return new RoleAccess(role, Arrays.stream(Permission.values())
-                    .filter(permission -> permission != Permission.USERS_MANAGE)
-                    .map(permission -> new PermissionOption(permission.name(), permission.getLabel(), allowed.contains(permission))).toList(),
-                    definition==BusinessRole.ADMIN);
-        }).toList();
     }
 
     @Transactional
@@ -135,33 +120,6 @@ public class UserRoleManagementService {
         user.setPasswordHash(encoder.encode(password)); saveAndExpire(user);
     }
 
-    @Transactional
-    public void saveAccess(Long roleId, Collection<String> selected, Authentication actor) {
-        requireAdministrator(actor);
-        var role=operationalRole(roleId);
-        var definition=BusinessRole.resolve(role.getNombre()).orElseThrow();
-        if (definition==BusinessRole.ADMIN) throw new InventoryBusinessException("El administrador conserva el acceso completo");
-        var allowed=EnumSet.noneOf(Permission.class);
-        try { if(selected!=null) for(var value:selected) allowed.add(Permission.valueOf(value)); }
-        catch(IllegalArgumentException exception) { throw new InventoryBusinessException("Permiso no válido"); }
-        if(allowed.contains(Permission.USERS_MANAGE)) throw new InventoryBusinessException("Solo Administrador gestiona cuentas y accesos");
-        requireView(allowed,Permission.SALES_WRITE,Permission.SALES_VIEW);
-        requireView(allowed,Permission.SALES_SUPERVISE,Permission.SALES_VIEW);
-        requireView(allowed,Permission.CLIENTS_MANAGE,Permission.CLIENTS_VIEW);
-        requireView(allowed,Permission.SUPPLIERS_MANAGE,Permission.SUPPLIERS_VIEW);
-        requireView(allowed,Permission.PURCHASES_MANAGE,Permission.PURCHASES_VIEW);
-        requireView(allowed,Permission.PRODUCTION_RECORD,Permission.PRODUCTION_VIEW);
-        requireView(allowed,Permission.EXTRACTION_RECORD,Permission.EXTRACTION_VIEW);
-        requireView(allowed,Permission.FINANCE_MANAGE,Permission.FINANCE_VIEW);
-        permissions.save(role.getId(),Set.copyOf(allowed));
-        afterCommit(() -> {
-            for(Object principal:sessions.getAllPrincipals())
-                if(principal instanceof org.springframework.security.core.userdetails.UserDetails details &&
-                    details.getAuthorities().stream().anyMatch(a -> BusinessRole.resolve(a.getAuthority()).orElse(null)==definition))
-                    sessions.getAllSessions(principal,false).forEach(session -> session.expireNow());
-        });
-    }
-
     private void lockAdministrator(Authentication actor) {
         roles.lockAdministrator().orElseThrow();
         if (actor.getPrincipal() instanceof AuthenticatedUser principal) {
@@ -172,16 +130,16 @@ public class UserRoleManagementService {
         }
     }
 
-    private void requireView(Set<Permission> allowed,Permission action,Permission view) {
-        if(allowed.contains(action) && !allowed.contains(view))
-            throw new InventoryBusinessException("Para "+action.getLabel()+" también debe permitir: "+view.getLabel());
-    }
-
     private Role operationalRole(Long roleId) {
         if(roleId==null || roleId<=0) throw new InventoryBusinessException("Seleccione un rol válido");
         var role=roles.findById(roleId).orElseThrow(() -> new InventoryBusinessException("El rol no existe"));
-        if(BusinessRole.resolve(role.getNombre()).isEmpty()) throw new InventoryBusinessException("Seleccione un rol de la empresa");
+        if(catalogRole(role).isEmpty()) throw new InventoryBusinessException("Seleccione un rol de la empresa");
         return role;
+    }
+
+    private Optional<BusinessRole> catalogRole(Role role) {
+        return BusinessRole.resolve(role.getNombre())
+                .filter(definition -> definition.name().equalsIgnoreCase(role.getNombre()));
     }
 
     private User target(Long id) {

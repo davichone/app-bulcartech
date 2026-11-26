@@ -26,7 +26,6 @@ public class UserRoleController {
         model.addAttribute("totalAccounts", accounts.size());
         model.addAttribute("activeAccounts", accounts.stream().filter(UserRoleManagementService.UserRow::active).count());
         model.addAttribute("roles", service.roles(actor));
-        model.addAttribute("accesos", service.accesses(actor));
         model.addAttribute("passwordPolicy", com.bulcartech.web.security.PasswordPolicy.DESCRIPTION);
         model.addAttribute("activeModule", "security_users");
         return "seguridad/usuarios";
@@ -99,12 +98,6 @@ public class UserRoleController {
     public String password(@PathVariable Long id, @RequestParam String password, @RequestParam String confirmation,
                            Authentication actor, RedirectAttributes redirect) {
         return execute(() -> service.resetPassword(id,password,confirmation,actor),"Contraseña restablecida; sus sesiones se cerrarán",redirect);
-    }
-
-    @PostMapping("/roles/{id}/permisos")
-    public String permissions(@PathVariable Long id, @RequestParam(required=false) java.util.List<String> permissions,
-                             Authentication actor, RedirectAttributes redirect) {
-        return execute(() -> service.saveAccess(id,permissions,actor),"Accesos guardados para todas las cuentas del rol. Deberán iniciar sesión nuevamente.",redirect);
     }
 
     private String execute(Runnable action, String message, RedirectAttributes redirect) {

@@ -29,21 +29,7 @@ public class AccessPolicy {
         MATRIX = Collections.unmodifiableMap(matrix);
     }
 
-    private final RolePermissionStore stored;
-    public AccessPolicy() { this.stored = null; }
-    @org.springframework.beans.factory.annotation.Autowired
-    public AccessPolicy(RolePermissionStore stored) { this.stored = stored; }
-
     public static Set<Permission> defaults(BusinessRole role) { return MATRIX.get(role); }
-
-    public Set<Permission> forRole(BusinessRole role) {
-        if (role == BusinessRole.ADMIN) return MATRIX.get(role);
-        var configured = stored == null ? Optional.<Set<Permission>>empty() : stored.find(role);
-        var result = EnumSet.noneOf(Permission.class);
-        result.addAll(configured.orElse(MATRIX.get(role)));
-        result.remove(USERS_MANAGE);
-        return Collections.unmodifiableSet(result);
-    }
 
     public boolean can(Authentication authentication, Permission permission) {
         return permissions(authentication).contains(permission);
@@ -67,7 +53,7 @@ public class AccessPolicy {
         var result = EnumSet.noneOf(Permission.class);
         if (authenticated(authentication)) authentication.getAuthorities().stream()
                 .map(authority -> BusinessRole.resolve(authority.getAuthority()))
-                .flatMap(Optional::stream).forEach(role -> result.addAll(forRole(role)));
+                .flatMap(Optional::stream).forEach(role -> result.addAll(defaults(role)));
         return Collections.unmodifiableSet(result);
     }
 

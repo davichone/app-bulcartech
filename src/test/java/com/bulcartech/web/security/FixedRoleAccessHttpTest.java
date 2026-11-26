@@ -23,16 +23,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = ConfigurableAccessHttpTest.Configuration.class)
+@ContextConfiguration(classes = FixedRoleAccessHttpTest.Configuration.class)
 @WebAppConfiguration
-class ConfigurableAccessHttpTest {
+class FixedRoleAccessHttpTest {
     @Autowired WebApplicationContext context;
-    @Autowired RolePermissionStore stored;
     private MockMvc mvc;
 
     @BeforeEach void setup() {
-        reset(stored);
-        when(stored.find(any())).thenReturn(Optional.empty());
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }
 
@@ -53,17 +50,15 @@ class ConfigurableAccessHttpTest {
         mvc.perform(get("/finanzas/gastos/1/editar").with(user("gerente").roles("GERENTE"))).andExpect(status().isForbidden());
     }
 
-    @Test void storedRestrictionsApplyToDirectUrlsAndExistingAuthentications() throws Exception {
-        var existing=user("secretaria").roles("SECRETARIA");
-        mvc.perform(get("/ventas").with(existing)).andExpect(status().isOk());
-        when(stored.find(BusinessRole.SECRETARIA)).thenReturn(Optional.of(Set.of(Permission.STOCK_VIEW)));
-        mvc.perform(get("/ventas").with(existing)).andExpect(status().isForbidden());
-        mvc.perform(post("/ventas/guardar").with(existing).with(csrf())).andExpect(status().isForbidden());
-        mvc.perform(get("/inventario/stock").with(existing)).andExpect(status().isOk());
+    @Test void secretaryCanRecordSalesAndAccessStockWithFixedPermissions() throws Exception {
+        var secretary = user("secretaria").roles("SECRETARIA");
+        mvc.perform(get("/ventas").with(secretary)).andExpect(status().isOk());
+        mvc.perform(post("/ventas/guardar").with(secretary).with(csrf())).andExpect(status().isOk());
+        mvc.perform(get("/inventario/stock").with(secretary)).andExpect(status().isOk());
     }
 
-    @Test void craftedAdministrativePermissionNeverElevatesAnOperationalRole() throws Exception {
-        when(stored.find(BusinessRole.SECRETARIA)).thenReturn(Optional.of(Set.of(Permission.USERS_MANAGE)));
+    @Test void secretaryCannotOpenFinanceOrManageAccounts() throws Exception {
+        mvc.perform(get("/finanzas/caja-bancos").with(user("secretaria").roles("SECRETARIA"))).andExpect(status().isForbidden());
         mvc.perform(get("/administracion/usuarios").with(user("secretaria").roles("SECRETARIA"))).andExpect(status().isForbidden());
     }
 
@@ -71,8 +66,7 @@ class ConfigurableAccessHttpTest {
     @EnableWebMvc
     @Import(SecurityConfig.class)
     static class Configuration {
-        @Bean RolePermissionStore stored() { return mock(RolePermissionStore.class); }
-        @Bean AccessPolicy policy(RolePermissionStore stored) { return new AccessPolicy(stored); }
+        @Bean AccessPolicy policy() { return new AccessPolicy(); }
         @Bean LoginSuccessHandler success() { return mock(LoginSuccessHandler.class); }
         @Bean LoginRateLimitFilter rateLimit() { return new LoginRateLimitFilter(mock(LoginAttemptService.class)); }
         @Bean Endpoints endpoints() { return new Endpoints(); }

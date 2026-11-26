@@ -3,7 +3,7 @@
       layout:decorate="~{layout}">
 <body>
 <section layout:fragment="content">
-    <div class="d-flex justify-content-between align-items-center"><h3>Caja y bancos</h3>
+    <div class="app-page-heading"><h3>Caja y bancos</h3>
         <div>
             <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#transferModal">Transferir
             </button>

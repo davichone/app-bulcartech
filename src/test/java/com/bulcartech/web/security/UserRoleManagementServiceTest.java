@@ -20,11 +20,10 @@ import static org.mockito.Mockito.*;
 class UserRoleManagementServiceTest {
     private final UserRepository users=mock(UserRepository.class);
     private final RoleRepository roles=mock(RoleRepository.class);
-    private final RolePermissionStore stored=mock(RolePermissionStore.class);
     private final SessionRegistryImpl sessions=new SessionRegistryImpl();
     private final BCryptPasswordEncoder encoder=new BCryptPasswordEncoder();
     private final StaffIdentityService staff=mock(StaffIdentityService.class);
-    private final UserRoleManagementService service=new UserRoleManagementService(users,roles,new AccessPolicy(),sessions,encoder,new PasswordPolicy(),stored,staff);
+    private final UserRoleManagementService service=new UserRoleManagementService(users,roles,new AccessPolicy(),sessions,encoder,new PasswordPolicy(),staff);
     private final String secret="T7!qN8#vR2@xM9";
 
     @Test void nonAdministratorsCannotManageAnyAccountOrRolePermissions() {
@@ -34,15 +33,28 @@ class UserRoleManagementServiceTest {
             assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,"00000001","Ana Prueba",actor));
             assertThrows(AccessDeniedException.class,()->service.setActive(1L,false,actor));
             assertThrows(AccessDeniedException.class,()->service.resetPassword(1L,secret,secret,actor));
-            assertThrows(AccessDeniedException.class,()->service.saveAccess(2L,List.of(),actor));
         }
-        verifyNoInteractions(users,roles,stored);
+        verifyNoInteractions(users,roles);
     }
 
     @Test void administratorCannotAssignARetiredRole() {
         prepare("SECRETARIA","DEVELOPER","target");
         assertThrows(InventoryBusinessException.class,()->service.assign(1L,2L,AccessPolicyTest.actor("ADMIN")));
         verify(users,never()).saveAndFlush(any());
+    }
+
+    @Test void legacyAliasesAreExcludedFromTheStaffRoleCatalogAndCannotBeAssigned() {
+        var target = prepare("SECRETARIA", "VENDEDOR", "target");
+        var legacy = roles.findById(2L).orElseThrow();
+        when(roles.findAllByOrderByNombreAsc()).thenReturn(List.of(target.getRole(), legacy));
+        var actor = AccessPolicyTest.actor("ADMIN");
+
+        assertEquals(List.of("SECRETARIA"), service.roles(actor).stream()
+                .map(UserRoleManagementService.RoleOption::name).toList());
+        assertThrows(InventoryBusinessException.class, () -> service.assign(1L, 2L, actor));
+        assertThrows(InventoryBusinessException.class,
+                () -> service.create("nueva", 2L, secret, secret, "00000001", "Ana Prueba", actor));
+        verify(users, never()).saveAndFlush(any());
     }
 
     @Test void administratorCannotRemoveTheirOwnAccessOrDeactivateThemselves() {
@@ -93,36 +105,6 @@ class UserRoleManagementServiceTest {
         assertTrue(sessions.getSessionInformation("target").isExpired());
         service.resetPassword(1L,secret,secret,AccessPolicyTest.actor("ADMIN"));
         assertTrue(encoder.matches(secret,target.getPasswordHash()));
-    }
-
-    @Test void savingRoleAccessIsPersistedAndExpiresEverySessionOfThatRole() {
-        prepare("SECRETARIA","SECRETARIA","target"); registerSessions();
-        service.saveAccess(2L,List.of("STOCK_VIEW","SALES_VIEW"),AccessPolicyTest.actor("ADMIN"));
-        verify(stored).save(2L,Set.of(Permission.STOCK_VIEW,Permission.SALES_VIEW));
-        assertTrue(sessions.getSessionInformation("target").isExpired());
-        assertFalse(sessions.getSessionInformation("other").isExpired());
-    }
-
-    @Test void administratorAccessCannotBeGrantedToAnotherRoleOrRemovedFromAdministrator() {
-        prepare("SECRETARIA","SECRETARIA","target");
-        assertThrows(InventoryBusinessException.class,()->service.saveAccess(2L,List.of("USERS_MANAGE"),AccessPolicyTest.actor("ADMIN")));
-        prepare("SECRETARIA","ADMIN","target");
-        assertThrows(InventoryBusinessException.class,()->service.saveAccess(2L,List.of(),AccessPolicyTest.actor("ADMIN")));
-        verifyNoInteractions(stored);
-    }
-
-    @Test void actionsRequireTheirViewsAndInvalidPermissionsDoNotGetSaved() {
-        prepare("SECRETARIA","SECRETARIA","target");
-        assertThrows(InventoryBusinessException.class,()->service.saveAccess(2L,List.of("SALES_WRITE"),AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.saveAccess(2L,List.of("FINANCE_MANAGE"),AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.saveAccess(2L,List.of("UNKNOWN"),AccessPolicyTest.actor("ADMIN")));
-        verifyNoInteractions(stored);
-    }
-
-    @Test void emptyPermissionsExplicitlyRevokeAllViews() {
-        prepare("SECRETARIA","SECRETARIA","target");
-        service.saveAccess(2L,List.of(),AccessPolicyTest.actor("ADMIN"));
-        verify(stored).save(2L,Set.of());
     }
 
     @Test void anAdministratorRevokedWhileWaitingForTheLockCannotDisableAnotherAdministrator() {

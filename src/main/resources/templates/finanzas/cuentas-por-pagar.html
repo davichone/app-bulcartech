@@ -3,7 +3,7 @@
       layout:decorate="~{layout}">
 <body>
 <section layout:fragment="content">
-    <h3>Cuentas por pagar</h3>
+    <div class="app-page-heading"><h3>Cuentas por pagar</h3></div>
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
     <table class="table">

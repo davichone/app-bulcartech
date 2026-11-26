@@ -2,8 +2,12 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
 <head><title>Cambiar contraseña - Bulcar Tech</title></head>
 <body><section layout:fragment="content">
-    <h3>Cambiar contraseña</h3>
-    <p th:text="${passwordPolicy}"></p>
+    <div class="app-page-heading">
+        <div>
+            <h3>Cambiar contraseña</h3>
+            <p class="text-muted" th:text="${passwordPolicy}"></p>
+        </div>
+    </div>
     <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
     <form th:action="@{/cuenta/contrasena}" method="post" style="max-width:520px">
         <label for="currentPassword" class="form-label">Contraseña actual</label>

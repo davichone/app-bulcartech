@@ -2,11 +2,11 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
-    <link rel="stylesheet" th:href="@{/css/user-access.css}">
-    <script th:src="@{/js/user-access.js(v=3)}" defer></script>
+    <link rel="stylesheet" th:href="@{/css/user-access.css(v=3)}">
+    <script th:src="@{/js/user-access.js(v=4)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
-    <header class="ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1><p>Las personas correctas, con el acceso que necesitan.</p></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
+    <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
     <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
     <div class="ua-overview" aria-label="Resumen de accesos">
         <div><span class="ua-stat-icon"><i class="bi bi-people" aria-hidden="true"></i></span><span><strong th:text="${totalAccounts}">0</strong><small>Cuentas del personal</small></span></div>
@@ -75,16 +75,5 @@
             </tr>
             <tr role="row" th:if="${#lists.isEmpty(usuarios)}"><td role="cell" colspan="5" class="ua-empty">No hay cuentas registradas.</td></tr><tr role="row" data-filter-empty hidden><td role="cell" colspan="5" class="ua-empty"><i class="bi bi-search" aria-hidden="true"></i><strong>No encontramos cuentas</strong><span>Prueba otro nombre o cambia el filtro de estado.</span></td></tr>
         </tbody></table></div><div class="ua-card-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Los cambios de rol, estado o contraseña cierran las sesiones de la cuenta afectada.</div>
-    </section>
-    <section class="ua-card ua-permissions" aria-labelledby="permissions-title"><div class="ua-card-heading"><span class="ua-heading-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span><div><h2 id="permissions-title">Vistas y acciones por rol</h2><p>Elige qué puede consultar y hacer cada equipo. Los cambios se aplican a todas las cuentas del rol.</p></div></div>
-        <div class="accordion ua-role-accordion" id="role-accesses"><div class="accordion-item" th:each="entry : ${accesos}">
-            <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" th:data-bs-target="${'#access-'+entry.role.id}" aria-expanded="false" th:aria-controls="${'access-'+entry.role.id}"><i class="bi bi-shield" aria-hidden="true"></i><span th:text="${entry.role.label}"></span><small th:if="${entry.fixed}" class="ua-fixed-label">Acceso completo</small></button></h3>
-            <div class="accordion-collapse collapse" th:id="${'access-'+entry.role.id}" data-bs-parent="#role-accesses"><div class="accordion-body"><p th:if="${entry.fixed}" class="ua-admin-note"><i class="bi bi-lock" aria-hidden="true"></i> Administrador conserva el acceso completo, incluida la gestión de cuentas y permisos.</p>
-                <form th:unless="${entry.fixed}" th:action="@{/administracion/usuarios/roles/{id}/permisos(id=${entry.role.id})}" method="post" data-user-access-form="permissions"><p class="ua-form-error" data-form-error hidden role="alert" tabindex="-1"></p>
-                    <div class="ua-permission-grid"><label class="ua-permission" th:each="permission : ${entry.permissions}" th:for="${'permission-'+entry.role.id+'-'+permission.name}"><input class="form-check-input" type="checkbox" name="permissions" th:value="${permission.name}" th:checked="${permission.enabled}" th:id="${'permission-'+entry.role.id+'-'+permission.name}"><span th:text="${permission.label}"></span></label></div>
-                    <div class="ua-permission-footer"><small>Para permitir una acción, activa también la consulta del módulo correspondiente. Las cuentas deberán iniciar sesión nuevamente.</small><button class="btn btn-primary btn-sm">Guardar accesos del rol</button></div>
-                </form>
-            </div></div>
-        </div></div>
     </section>
 </div></section></body></html>

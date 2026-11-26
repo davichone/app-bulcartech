@@ -3,7 +3,7 @@
       layout:decorate="~{layout}">
 <body>
 <section layout:fragment="content">
-    <div class="d-flex justify-content-between"><h3>Gastos</h3>
+    <div class="app-page-heading"><h3>Gastos</h3>
         <button th:if="${access.can('FINANCE_MANAGE')}" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#expenseModal">Nuevo gasto</button>
     </div>
     <div th:if="${success}" class="alert alert-success mt-3" th:text="${success}"></div>

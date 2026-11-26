@@ -35,12 +35,7 @@
         else if (values.confirmation !== values.password) errors.confirmation = 'Las contraseñas no coinciden.';
         return errors;
     }
-    const dependencies = {
-        SALES_WRITE: 'SALES_VIEW', SALES_SUPERVISE: 'SALES_VIEW', CLIENTS_MANAGE: 'CLIENTS_VIEW',
-        SUPPLIERS_MANAGE: 'SUPPLIERS_VIEW', PURCHASES_MANAGE: 'PURCHASES_VIEW',
-        PRODUCTION_RECORD: 'PRODUCTION_VIEW', EXTRACTION_RECORD: 'EXTRACTION_VIEW', FINANCE_MANAGE: 'FINANCE_VIEW'
-    };
-    if (typeof module !== 'undefined' && module.exports) module.exports = {passwordChecks, passwordError, accountErrors, dependencies};
+    if (typeof module !== 'undefined' && module.exports) module.exports = {passwordChecks, passwordError, accountErrors};
     if (typeof document === 'undefined') return;
 
     window.addEventListener('wheel', event => {
@@ -110,16 +105,6 @@
         const issue = passwordError(password, form.elements.namedItem('username')?.value);
         status.textContent = !password ? 'Evita claves comunes y el nombre de cuenta.' : !issue ? 'La contraseña cumple los requisitos.' : `${count} de 5 requisitos cumplidos.`;
     }
-    function permissionIssue(form) {
-        const boxes = [...form.querySelectorAll('input[name="permissions"]')];
-        const allowed = new Set(boxes.filter(input => input.checked).map(input => input.value));
-        for (const [action, view] of Object.entries(dependencies)) if (allowed.has(action) && !allowed.has(view)) {
-            const field = boxes.find(input => input.value === view);
-            return {message: `Activa también «${field.closest('label').textContent.trim()}» para permitir la acción seleccionada.`, field};
-        }
-        return null;
-    }
-
     const staffLookup = page.querySelector('[data-staff-lookup]');
     if (staffLookup) {
         const form = staffLookup.form;
@@ -177,42 +162,22 @@
 
     for (const form of page.querySelectorAll('[data-user-access-form]')) {
         form.noValidate = true;
-        if (form.dataset.userAccessForm !== 'permissions') {
-            for (const input of form.querySelectorAll('input:not([type="hidden"]),select')) {
-                if (input.getAttribute('aria-invalid') === 'true') touched.add(input);
-                input.addEventListener('blur', () => {
-                    touched.add(input);
-                    if (input.name === 'username' && /^[a-zA-Z0-9._-]{3,50}$/.test(input.value)) input.value = input.value.toLowerCase();
-                    validate(form); updateGuide(form);
-                });
-                input.addEventListener('input', () => { validate(form); updateGuide(form); });
-                input.addEventListener('change', () => { touched.add(input); validate(form); updateGuide(form); });
-            }
-            updateGuide(form);
-        } else form.addEventListener('change', event => {
-            const dependency = event.target.checked && dependencies[event.target.value];
-            if (dependency) {
-                const view = [...form.querySelectorAll('input[name="permissions"]')].find(input => input.value === dependency);
-                if (view) view.checked = true;
-            }
-            const issue = permissionIssue(form);
-            const summary = form.querySelector('[data-form-error]');
-            summary.hidden = !issue; summary.textContent = issue?.message || '';
-        });
+        for (const input of form.querySelectorAll('input:not([type="hidden"]),select')) {
+            if (input.getAttribute('aria-invalid') === 'true') touched.add(input);
+            input.addEventListener('blur', () => {
+                touched.add(input);
+                if (input.name === 'username' && /^[a-zA-Z0-9._-]{3,50}$/.test(input.value)) input.value = input.value.toLowerCase();
+                validate(form); updateGuide(form);
+            });
+            input.addEventListener('input', () => { validate(form); updateGuide(form); });
+            input.addEventListener('change', () => { touched.add(input); validate(form); updateGuide(form); });
+        }
+        updateGuide(form);
         form.addEventListener('submit', event => {
             if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
             form.dataset.attempted = 'true';
-            let firstInvalid;
-            if (form.dataset.userAccessForm === 'permissions') {
-                const issue = permissionIssue(form);
-                if (issue) {
-                    const summary = form.querySelector('[data-form-error]');
-                    summary.textContent = issue.message; summary.hidden = false; firstInvalid = issue.field;
-                }
-            } else {
-                const errors = validate(form, true);
-                firstInvalid = form.elements.namedItem(Object.keys(errors)[0]);
-            }
+            const errors = validate(form, true);
+            const firstInvalid = form.elements.namedItem(Object.keys(errors)[0]);
             if (firstInvalid) { event.preventDefault(); firstInvalid.focus(); return; }
             form.dataset.submitting = 'true';
             form.setAttribute('aria-busy', 'true');
