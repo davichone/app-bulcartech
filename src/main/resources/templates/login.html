@@ -26,6 +26,9 @@
         <div th:if="${param.expired}" class="alert alert-warning" role="alert">
             Tus permisos cambiaron. Inicia sesión nuevamente para continuar.
         </div>
+        <div th:if="${param.formExpired}" class="alert alert-warning" role="alert">
+            El formulario de inicio de sesión venció. Ingresa tus datos de nuevo.
+        </div>
         <div th:if="${param.logout}" class="alert alert-success" role="status">
             Has cerrado sesión correctamente.
         </div>

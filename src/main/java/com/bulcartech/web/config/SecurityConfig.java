@@ -4,7 +4,9 @@ import com.bulcartech.web.security.LoginRateLimitFilter;
 import com.bulcartech.web.security.LoginSuccessHandler;
 import com.bulcartech.web.security.AccessPolicy;
 import static com.bulcartech.web.security.Permission.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -17,7 +19,11 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 @Configuration
 @org.springframework.scheduling.annotation.EnableScheduling
@@ -94,7 +100,7 @@ public class SecurityConfig {
 
 
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/pagos/webhook"))
-                .exceptionHandling(errors -> errors.accessDeniedPage("/acceso-denegado"))
+                .exceptionHandling(errors -> errors.accessDeniedHandler(accessDeniedHandler()))
                 .sessionManagement(session -> session.maximumSessions(-1).sessionRegistry(sessions).expiredUrl("/login?expired"))
                 .logout(logout -> logout
                         .logoutUrl("/logout")
@@ -106,6 +112,20 @@ public class SecurityConfig {
                 );
 
         return http.build();
+    }
+
+    private static AccessDeniedHandler accessDeniedHandler() {
+        var forbidden = new AccessDeniedHandlerImpl();
+        forbidden.setErrorPage("/acceso-denegado");
+        var loginSubmission = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/login");
+        return (request, response, exception) -> {
+            if (exception instanceof CsrfException && loginSubmission.matches(request)) {
+                response.setStatus(HttpStatus.SEE_OTHER.value());
+                response.setHeader(HttpHeaders.LOCATION, request.getContextPath() + "/login?formExpired");
+                return;
+            }
+            forbidden.handle(request, response, exception);
+        };
     }
 
     @Bean

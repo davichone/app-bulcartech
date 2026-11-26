@@ -1,12 +1,17 @@
 package com.bulcartech.web.security;
 
 import com.bulcartech.web.config.SecurityConfig;
+import com.bulcartech.web.controllers.LoginController;
+import com.bulcartech.web.repositories.UserRepository;
+import com.bulcartech.web.services.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.*;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -19,6 +24,7 @@ import java.util.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -26,6 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ContextConfiguration(classes = FixedRoleAccessHttpTest.Configuration.class)
 @WebAppConfiguration
 class FixedRoleAccessHttpTest {
+    private static final String ADMIN_TEST_PASSWORD = "Demo!47BambuZinc";
+
     @Autowired WebApplicationContext context;
     private MockMvc mvc;
 
@@ -42,6 +50,28 @@ class FixedRoleAccessHttpTest {
         mvc.perform(get("/administracion/usuarios").with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
         mvc.perform(post("/administracion/usuarios/crear").with(user("admin").roles("ADMIN"))).andExpect(status().isForbidden());
         mvc.perform(post("/administracion/usuarios/crear").with(user("admin").roles("ADMIN")).with(csrf())).andExpect(status().isOk());
+    }
+
+    @Test void administratorCanOpenDashboardAfterLogin() throws Exception {
+        var login = mvc.perform(post("/login").with(csrf())
+                        .param("username", "admin").param("password", ADMIN_TEST_PASSWORD))
+                .andExpect(redirectedUrl("/dashboard"))
+                .andReturn();
+        var session = (MockHttpSession) login.getRequest().getSession(false);
+        mvc.perform(get("/dashboard").session(session)).andExpect(status().isOk());
+    }
+
+    @Test void expiredLoginFormReturnsToLoginInsteadOfReportingMissingPermissions() throws Exception {
+        var admin = user("admin").roles("ADMIN");
+        mvc.perform(post("/login").with(admin).with(csrf().useInvalidToken()))
+                .andExpect(status().isSeeOther())
+                .andExpect(redirectedUrl("/login?formExpired"));
+        mvc.perform(get("/login?formExpired").with(admin))
+                .andExpect(redirectedUrl("/dashboard"));
+        mvc.perform(post("/login").param("username", "admin").param("password", ADMIN_TEST_PASSWORD))
+                .andExpect(status().isSeeOther())
+                .andExpect(redirectedUrl("/login?formExpired"))
+                .andExpect(unauthenticated());
     }
 
     @Test void managerCanReadFinanceButCannotPostOrOpenEditForms() throws Exception {
@@ -67,15 +97,22 @@ class FixedRoleAccessHttpTest {
     @Import(SecurityConfig.class)
     static class Configuration {
         @Bean AccessPolicy policy() { return new AccessPolicy(); }
-        @Bean LoginSuccessHandler success() { return mock(LoginSuccessHandler.class); }
+        @Bean LoginSuccessHandler success(AccessPolicy policy) { return new LoginSuccessHandler(mock(UserRepository.class), policy); }
+        @Bean LoginController loginController(AccessPolicy policy) { return new LoginController(mock(UserService.class), policy); }
         @Bean LoginRateLimitFilter rateLimit() { return new LoginRateLimitFilter(mock(LoginAttemptService.class)); }
         @Bean Endpoints endpoints() { return new Endpoints(); }
-        @Bean UserDetailsService userDetailsService() { return name -> { throw new org.springframework.security.core.userdetails.UsernameNotFoundException(name); }; }
+        @Bean UserDetailsService userDetailsService(PasswordEncoder encoder) {
+            var admin = new AuthenticatedUser(1L, "admin", encoder.encode(ADMIN_TEST_PASSWORD), "ADMIN", true);
+            return name -> {
+                if (!admin.getUsername().equals(name)) throw new org.springframework.security.core.userdetails.UsernameNotFoundException(name);
+                return admin;
+            };
+        }
     }
 
     @RestController
     static class Endpoints {
-        @RequestMapping({"/administracion/usuarios", "/administracion/usuarios/**", "/ventas", "/ventas/**", "/inventario/stock", "/finanzas/**"})
+        @RequestMapping({"/dashboard", "/administracion/usuarios", "/administracion/usuarios/**", "/ventas", "/ventas/**", "/inventario/stock", "/finanzas/**"})
         String ok() { return "ok"; }
     }
 }
