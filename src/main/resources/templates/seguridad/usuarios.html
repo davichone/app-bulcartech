@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
-<head><title>Usuarios y accesos - Bulcar Tech</title><link rel="stylesheet" th:href="@{/css/user-access.css}"></head>
+<head>
+    <title>Usuarios y accesos - Bulcar Tech</title>
+    <link rel="stylesheet" th:href="@{/css/user-access.css}">
+    <script th:src="@{/js/user-access.js(v=2)}" defer></script>
+</head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1><p>Las personas correctas, con el acceso que necesitan.</p></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
     <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}"></div><div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
@@ -60,4 +64,4 @@
             </div></div>
         </div></div>
     </section>
-</div></section><th:block layout:fragment="script"><script th:src="@{/js/user-access.js}" defer></script></th:block></body></html>
+</div></section></body></html>

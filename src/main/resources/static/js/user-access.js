@@ -42,13 +42,19 @@
     };
     if (typeof module !== 'undefined' && module.exports) module.exports = {passwordChecks, passwordError, accountErrors, dependencies};
     if (typeof document === 'undefined') return;
+
+    window.addEventListener('wheel', event => {
+        if (event.ctrlKey && event.deltaY !== 0) event.preventDefault();
+    }, { capture: true, passive: false });
+    window.addEventListener('keydown', event => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+        if (['+', '=', '-'].includes(event.key) || ['NumpadAdd', 'NumpadSubtract'].includes(event.code)) {
+            event.preventDefault();
+        }
+    }, { capture: true });
+
     const page = document.querySelector('.users-access-page');
     if (!page) return;
-
-    document.addEventListener('wheel', event => {
-        if (event.ctrlKey && event.deltaY > 0) event.preventDefault();
-    }, { capture: true, passive: false });
-
     const rows = [...page.querySelectorAll('[data-account-row]')];
     const existing = new Set(rows.map(row => row.dataset.accountName.toLowerCase()));
     const touched = new WeakSet();
