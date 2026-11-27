@@ -3,7 +3,7 @@
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/user-access.css(v=4)}">
-    <script th:src="@{/js/user-access.js(v=6)}" defer></script>
+    <script th:src="@{/js/user-access.js(v=7)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
@@ -21,7 +21,7 @@
                     <label for="staff-dni">DNI del empleado</label>
                     <div class="input-group">
                         <input id="staff-dni" class="form-control" name="dni" th:value="${createDni}" required
-                               inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="8 dígitos"
+                               inputmode="numeric" pattern="[0-9]{8}" placeholder="8 dígitos"
                                autocomplete="off" aria-describedby="staff-lookup-message staff-dni-error"
                                th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('dni')}">
                         <button type="button" class="btn btn-outline-primary" th:attr="data-staff-lookup=@{/administracion/usuarios/personal/consultar}" hidden>Consultar</button>

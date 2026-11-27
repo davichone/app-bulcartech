@@ -1,6 +1,7 @@
 (() => {
     'use strict';
     const maxPasswordLength = 12;
+    const staffDniPattern = /^[0-9]{8}$/;
     const accountNamePattern = /^[a-zA-Z0-9._-]{3,24}$/;
     const lengthError = 'Usa como máximo 12 caracteres.';
     function passwordError(password, username = '') {
@@ -64,7 +65,7 @@
         if (form.dataset.userAccessForm === 'create') {
             errors = accountErrors({username: data.get('username') || '', roleId: data.get('roleId') || '',
                 password: data.get('password') || '', confirmation: data.get('confirmation') || ''}, existing);
-            if (!/^[0-9]{8}$/.test(data.get('dni') || '')) errors.dni = 'Ingrese un DNI de 8 dígitos.';
+            if (!staffDniPattern.test(data.get('dni') || '')) errors.dni = 'Ingrese un DNI de 8 dígitos.';
             if (!/^[\p{L}\p{M} .'’\-]{1,150}$/u.test((data.get('staffName') || '').trim())) {
                 errors.staffName = 'Ingrese el nombre completo del empleado.';
             }
@@ -96,8 +97,19 @@
         const message = form.querySelector('#staff-lookup-message');
         const hint = message.textContent;
         let request;
+        const filterDni = value => value.replace(/[^0-9]/g, '').slice(0, 8);
+        dni.value = filterDni(dni.value);
+        let previousDni = dni.value;
         staffLookup.hidden = false;
         dni.addEventListener('input', () => {
+            const filtered = filterDni(dni.value);
+            if (dni.value !== filtered) {
+                const cursor = filterDni(dni.value.slice(0, dni.selectionStart)).length;
+                dni.value = filtered;
+                dni.setSelectionRange(cursor, cursor);
+            }
+            if (filtered === previousDni) return;
+            previousDni = filtered;
             request?.abort();
             request = undefined;
             staffLookup.disabled = false;
@@ -106,7 +118,7 @@
         });
         staffLookup.addEventListener('click', async () => {
             const currentDni = dni.value;
-            if (!/^[0-9]{8}$/.test(currentDni)) {
+            if (!staffDniPattern.test(currentDni)) {
                 touched.add(dni);
                 validate(form);
                 dni.focus();
