@@ -13,7 +13,7 @@
         if (!/\p{Decimal_Number}/u.test(password)) return 'Incluye al menos un número.';
         if (!/[^\p{L}\p{Nd}\s]/u.test(password)) return 'Incluye al menos un símbolo, como ! o #.';
         const lower = password.toLowerCase();
-        if (username.length >= 3 && lower.includes(username.toLowerCase())) return 'La contraseña no debe contener el nombre de cuenta.';
+        if (username.length >= 3 && lower.includes(username.toLowerCase())) return 'La contraseña no debe contener tu usuario.';
         if (['password', 'contraseña', 'contrasena', 'qwerty', '123456', 'abcdef'].some(value => lower.includes(value)))
             return 'Evita contraseñas comunes o secuencias fáciles de adivinar.';
         return '';
@@ -25,9 +25,9 @@
     }
     function accountErrors(values, existing = new Set()) {
         const errors = {};
-        if (!values.username) errors.username = 'Ingresa un nombre de cuenta.';
+        if (!values.username) errors.username = 'Ingresa un usuario.';
         else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
-        else if (existing.has(values.username.toLowerCase())) errors.username = 'Ya existe una cuenta con este nombre.';
+        else if (existing.has(values.username.toLowerCase())) errors.username = 'Este usuario ya está en uso.';
         if (!/^[1-9]\d*$/.test(values.roleId || '')) errors.roleId = 'Selecciona un rol de la empresa.';
         const issue = passwordError(values.password, values.username);
         if (issue) errors.password = issue;

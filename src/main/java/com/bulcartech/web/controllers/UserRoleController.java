@@ -48,7 +48,7 @@ public class UserRoleController {
     public String create(@Valid @ModelAttribute com.bulcartech.web.dto.seguridad.CreateUserForm form,
                          BindingResult errors, Authentication actor, RedirectAttributes redirect) {
         if (!errors.hasFieldErrors("password") && !new com.bulcartech.web.security.PasswordPolicy().accepts(form.getPassword(),form.getUsername())) {
-            errors.rejectValue("password","password.policy","Use mayúscula, minúscula, número y símbolo; evite claves comunes y el nombre de cuenta.");
+            errors.rejectValue("password","password.policy","Use mayúscula, minúscula, número y símbolo. Evite claves comunes y el usuario.");
         }
         if (!errors.hasFieldErrors("confirmation") && !java.util.Objects.equals(form.getPassword(),form.getConfirmation()))
             errors.rejectValue("confirmation","password.confirmation","Las contraseñas no coinciden");
@@ -62,12 +62,12 @@ public class UserRoleController {
                 return "redirect:/administracion/usuarios";
             } catch (InventoryBusinessException exception) {
                 if ("La cuenta ya existe".equals(exception.getMessage())) {
-                    fieldErrors.put("username", exception.getMessage());
+                    fieldErrors.put("username", "Este usuario ya está en uso.");
                 } else {
                     redirect.addFlashAttribute("error", exception.getMessage());
                 }
             } catch (org.springframework.dao.DataIntegrityViolationException exception) {
-                redirect.addFlashAttribute("error", "No se pudo guardar la cuenta. Compruebe que el DNI y el nombre de cuenta estén disponibles.");
+                redirect.addFlashAttribute("error", "No se pudo guardar la cuenta. Compruebe que el DNI y el usuario estén disponibles.");
             }
         }
         if (!fieldErrors.isEmpty()) redirect.addFlashAttribute("createErrors", fieldErrors);

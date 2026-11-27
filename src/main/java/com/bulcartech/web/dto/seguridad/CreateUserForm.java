@@ -14,8 +14,8 @@ public class CreateUserForm {
     @Size(max = 150, message = "Use hasta 150 caracteres")
     private String staffName;
 
-    @NotBlank(message = "Ingrese un nombre de cuenta")
-    @Pattern(regexp = "[a-zA-Z0-9._-]{3,24}", message = "La cuenta debe tener de 3 a 24 letras, números, puntos, guiones o guiones bajos")
+    @NotBlank(message = "Ingrese un usuario")
+    @Pattern(regexp = "[a-zA-Z0-9._-]{3,24}", message = "El usuario debe tener de 3 a 24 letras, números, puntos, guiones o guiones bajos")
     private String username;
     @NotNull(message = "Seleccione un rol")
     @Positive(message = "Seleccione un rol válido")

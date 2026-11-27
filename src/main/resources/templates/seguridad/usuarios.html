@@ -3,7 +3,7 @@
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/user-access.css(v=4)}">
-    <script th:src="@{/js/user-access.js(v=7)}" defer></script>
+    <script th:src="@{/js/user-access.js(v=8)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
@@ -40,7 +40,7 @@
                        th:hidden="${createErrors == null or !createErrors.containsKey('staffName')}"
                        th:text="${createErrors != null ? createErrors['staffName'] : ''}"></p>
                 </div>
-                <div class="ua-field"><label for="new-username">Nombre de cuenta</label>
+                <div class="ua-field"><label for="new-username">Usuario</label>
                     <div class="ua-input-icon"><i class="bi bi-person" aria-hidden="true"></i><input id="new-username" class="form-control" name="username" th:value="${createUsername}" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9._\-]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez" aria-describedby="username-help new-username-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('username')}"></div>
                     <small id="username-help">De 3 a 24 caracteres. Usa letras, números, puntos, guiones o guiones bajos, sin espacios.</small><p id="new-username-error" class="ua-field-error" data-error-for="username" aria-live="polite" th:hidden="${createErrors == null or !createErrors.containsKey('username')}" th:text="${createErrors != null ? createErrors['username'] : ''}"></p>
                 </div>
