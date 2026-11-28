@@ -146,7 +146,32 @@
     const documentNumberInput = document.getElementById('numeroDocumento');
     const lookupButton = document.getElementById('buscarDocumento');
     const lookupMessage = document.getElementById('documentLookupMessage');
-    let lookupPending = false;
+    const lookupLengths = {DNI: 8, RUC: 11, CE: 9};
+    const filledFields = new Map();
+    let filledLocation = [];
+    let lookupRequest;
+    const documentKey = () => documentTypeSelect.value + ':' + documentNumberInput.value.trim();
+    let lastDocument = documentKey();
+
+    function resetLookup() {
+        const currentDocument = documentKey();
+        if (lastDocument === currentDocument) return;
+        lastDocument = currentDocument;
+        lookupRequest?.abort();
+        lookupRequest = undefined;
+        lookupMessage.textContent = '';
+        for (const [field, value] of filledFields) {
+            if (field.value === value) field.value = '';
+        }
+        filledFields.clear();
+        if (filledLocation.length && filledLocation.every(([field, value]) => field.value === value)) {
+            const department = filledLocation[0][0];
+            department.value = '';
+            department.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+        filledLocation = [];
+        updateLookupAvailability();
+    }
 
     function updateDocumentOptions(clearIncompatible = false) {
         if (!typeSelect || !documentTypeSelect) return;
@@ -168,9 +193,9 @@
     function updateLookupAvailability() {
         if (!documentTypeSelect || !lookupButton) return;
         lookupButton.classList.remove('d-none');
-        const lookupType = documentTypeSelect.value === 'DNI' || documentTypeSelect.value === 'RUC';
-        lookupButton.disabled = !lookupType || lookupPending;
-        lookupButton.title = lookupType ? 'Buscar datos en Factiliza' : 'La consulta está disponible para DNI y RUC';
+        const lookupType = lookupLengths[documentTypeSelect.value];
+        lookupButton.disabled = !lookupType || Boolean(lookupRequest);
+        lookupButton.title = lookupType ? 'Buscar datos en Factiliza' : 'Seleccione un tipo de documento';
     }
 
     function togglePersonType() {
@@ -179,6 +204,7 @@
         document.querySelectorAll('.company-field').forEach(e => e.style.display = company ? '' : 'none');
         document.querySelectorAll('.natural-field').forEach(e => e.style.display = company ? 'none' : '');
         updateDocumentOptions(true);
+        resetLookup();
     }
 
     if (typeSelect) {
@@ -186,62 +212,75 @@
         togglePersonType();
     }
     if (documentTypeSelect) {
-        documentTypeSelect.addEventListener('change', updateLookupAvailability);
+        documentTypeSelect.addEventListener('change', () => {
+            resetLookup();
+            updateLookupAvailability();
+        });
         updateDocumentOptions(false);
     }
+    documentNumberInput.addEventListener('input', resetLookup);
     if (lookupButton) {
         lookupButton.addEventListener('click', async () => {
             const tipo = documentTypeSelect.value;
             const numero = documentNumberInput.value.trim();
-            const expectedLength = tipo === 'DNI' ? 8 : 11;
-            if (!['DNI', 'RUC'].includes(tipo)) return;
+            const expectedLength = lookupLengths[tipo];
+            if (!expectedLength || lookupRequest) return;
             if (!new RegExp(`^\\d{${expectedLength}}$`).test(numero)) {
                 lookupMessage.textContent = `Ingrese un ${tipo} válido de ${expectedLength} dígitos.`;
                 lookupMessage.className = 'form-text text-danger';
                 return;
             }
-            lookupPending = true;
+            const request = new AbortController();
+            lookupRequest = request;
             updateLookupAvailability();
-            const isCurrent = () => documentTypeSelect.value === tipo && documentNumberInput.value.trim() === numero;
+            const isCurrent = () => lookupRequest === request
+                && documentTypeSelect.value === tipo && documentNumberInput.value.trim() === numero;
             lookupMessage.textContent = 'Consultando Factiliza…';
             lookupMessage.className = 'form-text text-muted';
             try {
                 const query = new URLSearchParams({tipo, numero});
                 const response = await fetch(`/clientes/consultar-documento?${query}`, {
-                    headers: {'Accept': 'application/json'}
+                    headers: {'Accept': 'application/json'}, signal: request.signal
                 });
                 const result = await response.json();
-                if (!isCurrent()) {
-                    lookupMessage.textContent = '';
-                    return;
-                }
+                if (!isCurrent()) return;
                 if (!response.ok) throw new Error(result.mensaje || 'No se pudo consultar el documento.');
-                const target = document.getElementById(tipo === 'DNI' ? 'nombreCompleto' : 'razonSocial');
+                const company = tipo === 'RUC';
+                const target = document.getElementById(company ? 'razonSocial' : 'nombreCompleto');
                 if (!target) throw new Error('No se encontró el campo de nombre.');
-                target.value = tipo === 'DNI' ? result.nombre.replace(/,\s*/g, ' ').trim() : result.nombre;
+                target.value = company ? result.nombre : result.nombre.replace(/,\s*/g, ' ').trim();
                 target.dispatchEvent(new Event('input', {bubbles: true}));
-                const fields = [tipo === 'DNI' ? 'nombre' : 'razón social'];
+                filledFields.set(target, target.value);
+                const fields = [company ? 'razón social' : 'nombre'];
                 const address = lookupButton.form.elements.namedItem('direccion');
                 const providerAddress = result.direccion?.trim();
                 if (address && !address.value.trim() && providerAddress && /[\p{L}\p{N}]/u.test(providerAddress)
                         && providerAddress.length <= address.maxLength) {
                     address.value = providerAddress;
+                    filledFields.set(address, address.value);
                     fields.push('dirección');
                 }
                 if (result.ubigeo || (result.departamento && result.provincia && result.distrito)) {
                     const detail = {data: result, isCurrent};
                     lookupButton.form.dispatchEvent(new CustomEvent('geo:fill', {detail}));
-                    if (await detail.result) fields.push('ubicación');
+                    if (await detail.result && isCurrent()) {
+                        filledLocation = [...lookupButton.form.querySelectorAll('[data-geo]')]
+                            .map(field => [field, field.value]);
+                        fields.push('ubicación');
+                    }
                 }
-                lookupMessage.textContent = isCurrent()
-                    ? `Datos completados: ${fields.join(', ')}.` : '';
+                if (!isCurrent()) return;
+                lookupMessage.textContent = `Datos completados: ${fields.join(', ')}.`;
                 lookupMessage.className = 'form-text text-success';
             } catch (error) {
+                if (!isCurrent()) return;
                 lookupMessage.textContent = error.message || 'Error al consultar el documento.';
                 lookupMessage.className = 'form-text text-danger';
             } finally {
-                lookupPending = false;
-                updateLookupAvailability();
+                if (lookupRequest === request) {
+                    lookupRequest = undefined;
+                    updateLookupAvailability();
+                }
             }
         });
     }

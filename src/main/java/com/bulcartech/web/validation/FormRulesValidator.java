@@ -47,6 +47,8 @@ public class FormRulesValidator implements ConstraintValidator<ValidForm, Object
             valid = error(context, "numeroDocumento", "El DNI debe contener exactamente 8 dígitos");
         if ("RUC".equals(type) && !number.matches("[0-9]{11}"))
             valid = error(context, "numeroDocumento", "El RUC debe contener exactamente 11 dígitos");
+        if ("CE".equals(type) && !number.matches("[0-9]{9}"))
+            valid = error(context, "numeroDocumento", "El carné de extranjería debe contener exactamente 9 dígitos");
         String name = company ? form.getRazonSocial() : form.getNombreCompleto();
         if (name == null || name.trim().length() < 2 || !name.matches("(?s).*\\p{L}.*"))
             valid = error(context, company ? "razonSocial" : "nombreCompleto", company

@@ -27,7 +27,12 @@ public class ConsultaDocumentoService {
                     throw new IllegalArgumentException("El RUC debe tener 11 dígitos.");
                 }
             }
-            default -> throw new IllegalArgumentException("Solo se pueden consultar documentos DNI o RUC.");
+            case "CE" -> {
+                if (!normalizedNumber.matches("[0-9]{9}")) {
+                    throw new IllegalArgumentException("El carné de extranjería debe tener 9 dígitos.");
+                }
+            }
+            default -> throw new IllegalArgumentException("Solo se pueden consultar documentos DNI, RUC o CE.");
         }
         var datos = factilizaClient.consultar(normalizedType, normalizedNumber);
         return new ResultadoConsulta(normalizedType, datos.nombre(), datos.direccion(),

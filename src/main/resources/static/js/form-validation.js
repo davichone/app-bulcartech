@@ -39,10 +39,7 @@
     function filterKind(input) {
         if (input.name === 'nombreCompleto') return 'name';
         if (input.name === 'telefono') return 'phone';
-        if (input.name === 'numeroDocumento') {
-            const person = input.form?.elements.namedItem('tipoPersona');
-            return person && input.form.elements.namedItem('tipoDocumento')?.value === 'CE' ? 'ce' : 'digits';
-        }
+        if (input.name === 'numeroDocumento') return 'digits';
         if (input.name === 'codigoCliente') return 'client-code';
         if (input.name === 'codigo') return 'code';
         if (input.name === 'serieDocumento') return 'series';
@@ -56,7 +53,7 @@
         if (kind === 'name') cleaned = original.replace(/[^\p{L}\p{M} .’'\-]/gu, '');
         if (kind === 'client-code') cleaned = original.replace(/[^A-Za-z0-9._/\-]/g, '');
         if (kind === 'code') cleaned = original.replace(/[^\p{L}\p{N}._/\-]/gu, '');
-        if (kind === 'series' || kind === 'ce') cleaned = original.replace(/[^A-Za-z0-9\-]/g, '');
+        if (kind === 'series') cleaned = original.replace(/[^A-Za-z0-9\-]/g, '');
         if (kind === 'phone') {
             cleaned = original.replace(/[^0-9+() \-]/g, '').replace(/(?!^)\+/g, '').replace(/([ -])\1+/g, '$1');
             let opens = 0, closes = 0, digits = 0;
@@ -151,7 +148,7 @@
         for (const option of documentType.options) {
             if (option.value) option.disabled = company ? option.value !== 'RUC' : option.value === 'RUC';
         }
-        const digits = {DNI: 8, RUC: 11}[documentType.value];
+        const digits = {DNI: 8, RUC: 11, CE: 9}[documentType.value];
         const previousKind = number.dataset.documentKind;
         if (previousKind !== undefined && previousKind !== documentType.value) { number.value = ''; number.setCustomValidity(''); }
         number.dataset.documentKind = documentType.value;

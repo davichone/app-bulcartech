@@ -62,6 +62,9 @@ public class PersonaService {
         if ("RUC".equals(tipoDocumento) && !numeroDocumento.matches("\\d{11}")) {
             throw new BusinessRuleException("El RUC debe tener 11 dígitos");
         }
+        if ("CE".equals(tipoDocumento) && !numeroDocumento.matches("[0-9]{9}")) {
+            throw new BusinessRuleException("El carné de extranjería debe tener 9 dígitos");
+        }
         String nombreMostrado = juridica ? clean(form.getRazonSocial()) : clean(form.getNombreCompleto());
         if (nombreMostrado == null) {
             throw new BusinessRuleException(juridica

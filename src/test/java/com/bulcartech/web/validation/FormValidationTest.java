@@ -85,6 +85,18 @@ class FormValidationTest {
         assertFalse(VALIDATOR.validate(form).isEmpty());
     }
 
+    @Test void ceRequiresNineDigitsIncludingLeadingZeros() {
+        var form = person();
+        form.setTipoDocumento("CE");
+        form.setNumeroDocumento("000123456");
+        assertTrue(VALIDATOR.validate(form).isEmpty());
+        for (String invalidCe : new String[]{"00123456", "0000123456", "A00123456"}) {
+            form.setNumeroDocumento(invalidCe);
+            assertTrue(VALIDATOR.validate(form).stream()
+                    .anyMatch(violation -> violation.getPropertyPath().toString().equals("numeroDocumento")));
+        }
+    }
+
     @Test void companyRequiresRucAndBusinessNameButNotAPersonalName() {
         var form = person();
         form.setTipoPersona("JURIDICA");
