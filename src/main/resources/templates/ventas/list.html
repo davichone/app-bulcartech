@@ -83,10 +83,7 @@
                                                                                     th:text="${ventas.totalElements+' venta(s) encontradas'}"></small><a
             th:if="${!historial}" class="btn btn-outline-primary btn-sm"
             th:href="@{/ventas(historial=true,almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}"><i
-            class="bi bi-clock-history me-1"></i>Mostrar historial</a><a th:if="${historial}"
-                                                                         class="btn btn-outline-secondary btn-sm"
-                                                                         th:href="@{/ventas(almacenId=${almacenId},tipoVenta=${tipoVenta},desde=${desde},hasta=${hasta})}">Volver
-        a recientes</a></div>
+            class="bi bi-clock-history me-1"></i>Mostrar historial</a></div>
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 sales-table">
