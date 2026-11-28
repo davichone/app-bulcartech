@@ -123,8 +123,6 @@
                                     <img id="productPhotoPreview" th:src="@{${preview}}" th:hidden="${form.id==null}" alt="Fotografía del producto" style="width:160px;height:120px;object-fit:contain;background:#f8fafc;border:1px solid #dee4ed;border-radius:8px">
                                     <input id="productPhoto" name="imagen" type="file" accept="image/jpeg,image/png" class="form-control" style="max-width:360px" aria-label="Seleccionar fotografía JPG o PNG">
                                 </div>
-                                <div class="form-text">Sube una fotografía del producto: JPG o PNG, máximo 5 MB. Se mostrará en Productos y Stock consolidado.</div>
-                                <div class="form-text" th:if="${form.id != null}">Selecciona una nueva imagen para reemplazar la actual. Si no seleccionas un archivo, se conserva la fotografía guardada.</div>
                                 <div id="productPhotoError" class="alert alert-danger mt-2 mb-0 py-2 small" role="alert" hidden></div>
                             </div>
                             <div class="col-md-4"><label class="form-label">Código</label><input class="form-control"

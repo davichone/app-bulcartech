@@ -95,7 +95,6 @@
         const dni = form.elements.namedItem('dni');
         const name = form.elements.namedItem('staffName');
         const message = form.querySelector('#staff-lookup-message');
-        const hint = message.textContent;
         let request;
         const filterDni = value => value.replace(/[^0-9]/g, '').slice(0, 8);
         dni.value = filterDni(dni.value);
@@ -114,7 +113,7 @@
             request = undefined;
             staffLookup.disabled = false;
             name.value = '';
-            message.textContent = hint;
+            message.textContent = '';
         });
         staffLookup.addEventListener('click', async () => {
             const currentDni = dni.value;
@@ -141,7 +140,7 @@
                 name.value = data.nombre;
                 const status = data.existeEmpleado ? 'Se vinculará la ficha de este empleado.'
                     : data.existePersona ? 'Se usará el nombre registrado para crear la ficha.'
-                    : 'Nombre completado. Revíselo antes de crear la cuenta.';
+                    : 'Nombre completado.';
                 message.textContent = status;
                 name.dispatchEvent(new Event('input', {bubbles: true}));
             } catch (error) {

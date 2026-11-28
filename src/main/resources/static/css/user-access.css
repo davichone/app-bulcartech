@@ -25,7 +25,8 @@
 .ua-field > label { display: block; margin: 0 0 9px; font-weight: 600; font-size: .82rem; color: #304359; }
 .users-access-page .form-control, .users-access-page .form-select { min-width: 0; min-height: 44px; border-radius: 9px; border-color: var(--brand-border); font-size: .85rem; color: #263d56; }
 .users-access-page input::placeholder { color: #617892; }
-.ua-field small { display: block; margin-top: 8px; font-size: .72rem; line-height: 1.55; color: var(--brand-muted); }
+#staff-lookup-message { display: block; font-size: .72rem; line-height: 1.55; color: var(--brand-muted); }
+#staff-lookup-message:not(:empty) { margin-top: 8px; }
 .ua-input-icon, .ua-password-wrap { position: relative; }
 .ua-input-icon > i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #8a99ac; pointer-events: none; }
 .ua-input-icon .form-control { padding-left: 39px; }
@@ -66,7 +67,6 @@
 .ua-reset > form { width: 17rem; max-width: 100%; padding: 16px; margin-top: 8px; background: var(--brand-panel); border: 1px solid #e1e7ef; border-radius: 10px; }
 .ua-reset .ua-field { margin-bottom: 12px; }
 .ua-reset .ua-field > label { font-size: .73rem; }
-.ua-reset > form > small { display: block; font-size: .69rem; line-height: 1.6; color: var(--brand-muted); }
 .ua-card-note { display: flex; align-items: flex-start; gap: 8px; padding: 16px 26px; border-top: 1px solid var(--brand-border); background: var(--brand-panel); font-size: .73rem; line-height: 1.6; color: var(--brand-muted); }
 .ua-empty { padding: 35px !important; text-align: center; color: var(--brand-muted) !important; }
 .ua-empty > i, .ua-empty strong, .ua-empty span { display: block; }

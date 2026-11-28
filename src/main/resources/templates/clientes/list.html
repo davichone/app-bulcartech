@@ -124,9 +124,6 @@
                                 <label class="form-label small fw-semibold text-muted">Código de cliente</label>
                                 <input class="form-control form-control-sm" th:field="*{codigoCliente}" maxlength="20"
                                        placeholder="Se generará automáticamente">
-                                <div class="form-text text-muted" style="font-size: .72rem;">Puede dejarlo vacío para
-                                    generarlo automáticamente.
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -237,7 +234,7 @@
                     if (await detail.result) fields.push('ubicación');
                 }
                 lookupMessage.textContent = isCurrent()
-                    ? `Datos completados: ${fields.join(', ')}. Revísalos antes de guardar.` : '';
+                    ? `Datos completados: ${fields.join(', ')}.` : '';
                 lookupMessage.className = 'form-text text-success';
             } catch (error) {
                 lookupMessage.textContent = error.message || 'Error al consultar el documento.';

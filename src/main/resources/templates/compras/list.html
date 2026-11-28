@@ -305,8 +305,6 @@
                         <option th:each="x:${cuentasFinancieras}" th:value="${x.id}"
                                 th:text="${x.nombre+' · S/ '+x.saldoActual}" th:disabled="${x.moneda!='PEN'}"></option>
                     </select>
-                        <div class="form-text">En compras a crédito solo será necesaria si ya se realizó algún pago.
-                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
