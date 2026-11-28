@@ -115,7 +115,7 @@
                         <div th:if="${#fields.hasErrors()}" class="alert alert-danger py-2 small rounded-3 mb-3"
                              th:each="error : ${#fields.allErrors()}" th:text="${error}"></div>
 
-                        <th:block th:replace="~{fragments/persona-form :: fields}"></th:block>
+                        <th:block th:replace="~{fragments/persona-form :: fields(false)}"></th:block>
 
                         <hr class="my-4 text-muted opacity-25">
 

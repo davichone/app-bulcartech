@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
-<div th:fragment="fields">
+<div th:fragment="fields(mostrarNombreComercial)">
     <input type="hidden" th:field="*{personaId}">
     <div class="form-check mb-3" th:if="${form.personaId == null}">
         <input class="form-check-input" type="checkbox" th:field="*{usarDatosPersonaExistente}">
@@ -42,12 +42,12 @@
             <input class="form-control" th:field="*{nombreCompleto}" maxlength="150">
             <div class="text-danger small" th:errors="*{nombreCompleto}"></div>
         </div>
-        <div class="col-md-7 company-field">
+        <div class="company-field" th:classappend="${mostrarNombreComercial} ? 'col-md-7' : 'col-12'">
             <label class="form-label">Razón social</label>
             <input class="form-control" th:field="*{razonSocial}" maxlength="200">
             <div class="text-danger small" th:errors="*{razonSocial}"></div>
         </div>
-        <div class="col-md-5 company-field">
+        <div class="col-md-5 company-field" th:if="${mostrarNombreComercial}">
             <label class="form-label">Nombre comercial</label>
             <input class="form-control" th:field="*{nombreComercial}" maxlength="150">
         </div>

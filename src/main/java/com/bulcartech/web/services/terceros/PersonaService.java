@@ -15,6 +15,10 @@ public class PersonaService {
     private final PersonaRepository personaRepository;
 
     public Persona resolveAndUpdate(PersonaForm form, Long expectedPersonaId) {
+        return resolveAndUpdate(form, expectedPersonaId, true);
+    }
+
+    Persona resolveAndUpdate(PersonaForm form, Long expectedPersonaId, boolean updateNombreComercial) {
         if (expectedPersonaId != null && form.getPersonaId() != null && !expectedPersonaId.equals(form.getPersonaId()))
             throw new BusinessRuleException("La persona del formulario no corresponde al registro que está editando");
         String tipoDocumento = normalize(form.getTipoDocumento());
@@ -69,7 +73,9 @@ public class PersonaService {
         persona.setNumeroDocumento(numeroDocumento);
         persona.setNombreMostrado(nombreMostrado);
         persona.setRazonSocial(juridica ? nombreMostrado : null);
-        persona.setNombreComercial(clean(form.getNombreComercial()));
+        if (updateNombreComercial) {
+            persona.setNombreComercial(clean(form.getNombreComercial()));
+        }
         persona.setDireccion(clean(form.getDireccion()));
         persona.setDistrito(clean(form.getDistrito()));
         persona.setProvincia(clean(form.getProvincia()));
