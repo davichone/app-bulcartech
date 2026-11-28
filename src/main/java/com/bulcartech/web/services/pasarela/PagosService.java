@@ -26,7 +26,8 @@ public class PagosService {
 
     public record Intento(Long id, String externalReference, String initPoint, boolean reutilizado) { }
 
-    private static final List<String> INTENTOS_ACTIVOS = List.of("creando", "pending", "in_process");
+    private static final List<String> INTENTOS_REUTILIZABLES = List.of("creando", "pending", "in_process", "rejected", "cancelled", "approved");
+    private static final List<String> PAGOS_REINTENTABLES = List.of("rejected", "cancelled");
 
     private final PagosRepository pagos;
     private final VentaRepository ventas;
@@ -53,7 +54,7 @@ public class PagosService {
         if (venta.getTotal() == null || venta.getTotal().signum() <= 0)
             throw new InventoryBusinessException("El total de la venta debe ser mayor que cero");
 
-        var previo = pagos.findFirstByVentaIdAndStatusMpInOrderByCreatedAtDesc(ventaId, INTENTOS_ACTIVOS);
+        var previo = pagos.findFirstByVentaIdAndStatusMpInOrderByCreatedAtDesc(ventaId, INTENTOS_REUTILIZABLES);
         if (previo.isPresent()) {
             Pagos existente = previo.get();
             boolean creacionCaducada = "creando".equals(existente.getStatusMp())
@@ -62,6 +63,8 @@ public class PagosService {
                 existente.setStatusMp("error");
                 pagos.save(existente);
             } else {
+                if ("approved".equals(existente.getStatusMp()))
+                    throw new InventoryBusinessException("El pago ya fue aprobado y está pendiente de aplicar a la venta");
                 if (!existente.getCuentaFinanciera().getId().equals(cuentaId))
                     throw new InventoryBusinessException("Ya existe un intento activo asociado a otra cuenta de destino");
                 if (existente.getInitPoint() != null)
@@ -107,7 +110,7 @@ public class PagosService {
     }
 
     @Transactional
-    public void procesarPagoVerificado(Payment payment) {
+    public boolean procesarPagoVerificado(Payment payment) {
         if (payment == null || payment.getId() == null || payment.getExternalReference() == null)
             throw new InventoryBusinessException("La notificación no contiene una referencia de pago válida");
 
@@ -119,20 +122,33 @@ public class PagosService {
             throw new InventoryBusinessException("El importe o la moneda del pago no coincide con la venta");
 
         String paymentId = payment.getId().toString();
-        if (pago.getPaymentId() != null && !pago.getPaymentId().equals(paymentId))
-            throw new InventoryBusinessException("El intento ya está asociado a otro pago de Mercado Pago");
+        if (pago.getPaymentId() != null && !pago.getPaymentId().equals(paymentId)) {
+            boolean reintento = !pago.isAplicado() && PAGOS_REINTENTABLES.contains(pago.getStatusMp());
+            if (!reintento)
+                throw new InventoryBusinessException("El intento ya está asociado a otro pago de Mercado Pago");
+        }
 
         pago.setPaymentId(paymentId);
         pago.setStatusMp(payment.getStatus() == null ? "unknown" : payment.getStatus());
         pago.setMedioDePago(payment.getPaymentMethodId());
 
-        if ("approved".equalsIgnoreCase(payment.getStatus()) && !pago.isAplicado()) {
-
-
-            if ("pendiente".equals(pago.getVenta().getEstado())) {
+        if ("approved".equalsIgnoreCase(payment.getStatus()) && !pago.isAplicado()
+                && "pendiente".equals(pago.getVenta().getEstado())) {
+            try {
                 pago.setAplicado(ventaService.confirmarPagoMercadoPago(pago.getVenta().getId(), pago));
+            } catch (InventoryBusinessException ex) {
+                throw new IllegalStateException("No se pudo aplicar el pago aprobado a la venta", ex);
             }
         }
         pagos.save(pago);
+        return pago.isAplicado();
+    }
+
+    @Transactional(readOnly = true)
+    public String referenciaDelUltimoCheckout(Long ventaId) {
+        return pagos.findFirstByVentaIdOrderByCreatedAtDesc(ventaId)
+                .filter(pago -> pago.getPreferenceId() != null)
+                .map(Pagos::getExternalReference)
+                .orElseThrow(() -> new InventoryBusinessException("La venta no tiene un enlace de Mercado Pago para verificar"));
     }
 }

@@ -179,6 +179,20 @@ public class VentaController {
         }
     }
 
+    @PostMapping("/{id}/mercadopago/verificar")
+    public String verificarPagoMercadoPago(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            if (mercadoPago.verificarPagoDeVenta(id)) {
+                redirect.addFlashAttribute("success", "Pago verificado en Mercado Pago y aplicado a la venta.");
+            } else {
+                redirect.addFlashAttribute("warning", "Mercado Pago todavía no registra un pago aprobado para este enlace.");
+            }
+        } catch (InventoryBusinessException | IllegalStateException ex) {
+            redirect.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ventas";
+    }
+
     private void prepare(Model model, int page) {
         prepare(model, page, null, null, null, null, false);
     }

@@ -128,9 +128,13 @@
                             </button>
                             <th:block th:if="${v.estado=='pendiente'}">
                                 <th:block th:with="pagoActual=${pagos[v.id]}, linkActivo=${pagoActual!=null and (pagoActual.statusMp=='pending' or pagoActual.statusMp=='in_process')}, ventaConIntento=${ventasConIntentoPago.contains(v.id)}, creacionEnCurso=${pagoActual!=null and pagoActual.statusMp=='creando'}">
-                                    <a th:if="${linkActivo and pagoActual.initPoint!=null}"
+                                    <a th:if="${v.formaPago=='contado' and pagoActual!=null and pagoActual.initPoint!=null and (linkActivo or pagoActual.statusMp=='rejected' or pagoActual.statusMp=='cancelled')}"
                                        class="btn btn-primary btn-sm" th:href="${pagoActual.initPoint}" target="_blank" rel="noopener">Abrir checkout</a>
-                                    <button th:if="${(!linkActivo) and (access.can('SALES_WRITE'))}" class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                                    <form th:if="${v.formaPago=='contado' and pagoActual!=null and pagoActual.preferenceId!=null and access.can('SALES_WRITE')}"
+                                          method="post" th:action="@{/ventas/{id}/mercadopago/verificar(id=${v.id})}">
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">Verificar pago</button>
+                                    </form>
+                                    <button th:if="${v.formaPago=='contado' and (pagoActual==null or pagoActual.statusMp=='creando' or pagoActual.statusMp=='error') and access.can('SALES_WRITE')}" class="btn btn-primary btn-sm" data-bs-toggle="modal"
                                             th:data-bs-target="${'#mp-link-'+v.id}"
                                             th:text="${creacionEnCurso?'Reintentar link':'Generar link'}">Generar link</button>
                                     <button th:if="${(!linkActivo and !creacionEnCurso and !ventaConIntento) and (access.can('SALES_WRITE'))}" class="btn btn-success btn-sm" data-bs-toggle="modal"
@@ -263,7 +267,7 @@
         </div>
     </div>
 
-    <div th:each="v:${ventas.content}" th:if="${(v.estado=='pendiente' and (pagos[v.id]==null or (pagos[v.id].statusMp!='pending' and pagos[v.id].statusMp!='in_process'))) and (access.can('SALES_WRITE'))}" class="modal fade" th:id="${'mp-link-'+v.id}">
+    <div th:each="v:${ventas.content}" th:if="${v.estado=='pendiente' and v.formaPago=='contado' and (pagos[v.id]==null or pagos[v.id].statusMp=='creando' or pagos[v.id].statusMp=='error') and access.can('SALES_WRITE')}" class="modal fade" th:id="${'mp-link-'+v.id}">
         <div class="modal-dialog"><div class="modal-content">
             <form th:action="@{/ventas/{id}/mercadopago/link(id=${v.id})}" method="post">
                 <div class="modal-header"><h5>Generar link Mercado Pago</h5>

@@ -1,7 +1,6 @@
 package com.bulcartech.web.services.pasarela;
 
 import com.bulcartech.web.entities.comercial.Venta;
-import com.bulcartech.web.repositories.PagosRepository;
 import com.bulcartech.web.repositories.VentaRepository;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import com.mercadopago.client.payment.PaymentClient;
@@ -9,6 +8,9 @@ import com.mercadopago.client.preference.PreferenceBackUrlsRequest;
 import com.mercadopago.client.preference.PreferenceClient;
 import com.mercadopago.client.preference.PreferenceItemRequest;
 import com.mercadopago.client.preference.PreferenceRequest;
+import com.mercadopago.exceptions.MPApiException;
+import com.mercadopago.exceptions.MPException;
+import com.mercadopago.net.MPSearchRequest;
 import com.mercadopago.resources.payment.Payment;
 import com.mercadopago.resources.preference.Preference;
 import lombok.RequiredArgsConstructor;
@@ -84,8 +86,44 @@ public class MercadoPagoService {
         } catch (Exception ex) {
             pagosService.marcarErrorDeCreacion(intento.id());
             if (ex instanceof InventoryBusinessException business) throw business;
-            throw new InventoryBusinessException("No se pudo crear el link de Mercado Pago: " + ex.getMessage());
+            if (ex instanceof MPApiException api) throw errorDeMercadoPago("crear el enlace", api);
+            throw new IllegalStateException("No se pudo crear el enlace de Mercado Pago. Inténtelo nuevamente.", ex);
         }
+    }
+
+    public boolean verificarPagoDeVenta(Long ventaId) {
+        requireConfigured();
+        String referencia = pagosService.referenciaDelUltimoCheckout(ventaId);
+        var busqueda = MPSearchRequest.builder().limit(50).offset(0)
+                .filters(Map.of("external_reference", referencia, "sort", "date_created", "criteria", "desc",
+                        "range", "date_created", "begin_date", "NOW-364DAYS", "end_date", "NOW"))
+                .build();
+        try {
+            var resultados = new PaymentClient().search(busqueda).getResults();
+            if (resultados == null) return false;
+            var aprobados = resultados.stream()
+                    .filter(pago -> referencia.equals(pago.getExternalReference()) && "approved".equals(pago.getStatus()))
+                    .toList();
+            if (aprobados.size() > 1)
+                throw new InventoryBusinessException("Hay más de un pago aprobado para este enlace. Revise los cobros en Mercado Pago.");
+            if (aprobados.isEmpty()) return false;
+            if (!pagosService.procesarPagoVerificado(aprobados.getFirst()))
+                throw new InventoryBusinessException("El pago está aprobado en Mercado Pago. La venta requiere revisión.");
+            return true;
+        } catch (MPApiException ex) {
+            throw errorDeMercadoPago("verificar el pago", ex);
+        } catch (MPException ex) {
+            throw new IllegalStateException("No se pudo consultar Mercado Pago. Inténtelo nuevamente.", ex);
+        }
+    }
+
+    private IllegalStateException errorDeMercadoPago(String operacion, MPApiException error) {
+        int estado = error.getStatusCode();
+        String detalle = switch (estado) {
+            case 401, 403 -> "Revise el Access Token y el ambiente de la aplicación.";
+            default -> "Mercado Pago respondió con HTTP " + estado + ".";
+        };
+        return new IllegalStateException("No se pudo " + operacion + ". " + detalle, error);
     }
 
     public void procesarNotificacion(String dataId) {

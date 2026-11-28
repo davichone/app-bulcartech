@@ -4,18 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex,nofollow">
-    <title>Pago aprobado · Bulcar Tech</title>
+    <title>Verificación de pago · Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/pagos.css}">
 </head>
 <body class="payment-page">
 <main class="payment-wrap">
     <div class="payment-brand"><img th:src="@{/img/logo_white.png}" alt="Bulcar Tech"></div>
     <section class="payment-card" aria-labelledby="payment-title">
-        <div class="payment-mark success" aria-hidden="true">✓</div>
+        <div class="payment-mark pending" aria-hidden="true">…</div>
         <p class="payment-eyebrow">Checkout Pro</p>
-        <h1 id="payment-title">Pago aprobado</h1>
-        <p class="payment-copy">Mercado Pago indicó que el pago fue aprobado.</p>
-        <p class="payment-note">La confirmación de la venta y la actualización del inventario se procesan automáticamente. Si acabas de pagar, espera unos segundos antes de revisar la venta.</p>
+        <h1 id="payment-title">Verificación de pago</h1>
+        <p class="payment-copy">Volviste de Mercado Pago. Bulcar Tech confirma la venta al verificar el cobro.</p>
+        <p class="payment-note">Si la venta sigue pendiente, consulta el estado en Ventas.</p>
         <a class="payment-action" th:href="@{/ventas}">Volver a ventas</a>
     </section>
     <p class="payment-footer">Bulcar Tech · Pagos seguros</p>
