@@ -6,8 +6,7 @@ import java.util.Optional;
 
 public enum BusinessRole {
     ADMIN("Administrador"), GERENTE("Gerente"), SECRETARIA("Secretaría"),
-    ALMACENERO("Almacenero"), ENCARGADO_PLANTA("Encargado de planta"),
-    PERSONAL_PLANTA("Personal de planta"), ASISTENTE_CANTERA("Asistente de cantera");
+    ALMACENERO("Almacenero"), PRODUCCION("Producción"), ASISTENTE_CANTERA("Asistente de cantera");
 
     private final String label;
     BusinessRole(String label) { this.label = label; }
@@ -25,8 +24,8 @@ public enum BusinessRole {
             case "ADMINISTRADOR" -> "ADMIN";
             case "GERENCIA" -> "GERENTE";
             case "SECRETARIO", "VENDEDOR" -> "SECRETARIA";
-            case "ENCARGADO_DE_PLANTA" -> "ENCARGADO_PLANTA";
-            case "PERSONAL_DE_PLANTA" -> "PERSONAL_PLANTA";
+            case "ENCARGADO_PLANTA", "ENCARGADO_DE_PLANTA",
+                    "PERSONAL_PLANTA", "PERSONAL_DE_PLANTA", "JEFE_PRODUCCION", "JEFE_DE_PRODUCCION" -> "PRODUCCION";
             case "ASISTENTE_DE_CANTERA" -> "ASISTENTE_CANTERA";
             default -> normalize(name);
         };

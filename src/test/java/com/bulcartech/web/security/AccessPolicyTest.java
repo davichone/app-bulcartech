@@ -21,6 +21,8 @@ class AccessPolicyTest {
     }
 
     @Test void operationalRolesStayWithinTheirResponsibilities() {
+        assertTrue(policy.can(actor("PRODUCCION"), Permission.PRODUCTION_RECORD));
+        assertFalse(policy.can(actor("PRODUCCION"), Permission.EXTRACTION_RECORD));
         assertTrue(policy.can(actor("ENCARGADO_PLANTA"), Permission.PRODUCTION_RECORD));
         assertTrue(policy.can(actor("PERSONAL_PLANTA"), Permission.PRODUCTION_RECORD));
         assertFalse(policy.can(actor("PERSONAL_PLANTA"), Permission.EXTRACTION_RECORD));

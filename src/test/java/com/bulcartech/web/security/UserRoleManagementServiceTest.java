@@ -27,7 +27,7 @@ class UserRoleManagementServiceTest {
     private final String secret="T7!qN8#vR2@x";
 
     @Test void nonAdministratorsCannotManageAnyAccountOrRolePermissions() {
-        for(String role:List.of("SECRETARIA","GERENTE","ALMACENERO","ENCARGADO_PLANTA","PERSONAL_PLANTA","ASISTENTE_CANTERA","DEVELOPER","USER")) {
+        for(String role:List.of("SECRETARIA","GERENTE","ALMACENERO","PRODUCCION","ASISTENTE_CANTERA","DEVELOPER","USER")) {
             var actor=AccessPolicyTest.actor(role);
             assertThrows(AccessDeniedException.class,()->service.assign(1L,2L,actor));
             assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,"00000001","Ana Prueba",actor));
@@ -65,7 +65,7 @@ class UserRoleManagementServiceTest {
     }
 
     @Test void creatingAccountHashesPasswordAndAssignsOnlyAnExistingBusinessRole() {
-        prepare("SECRETARIA","PERSONAL_PLANTA","target");
+        prepare("SECRETARIA","PRODUCCION","target");
         var employee=new Empleado();
         when(staff.resolve("00000001","Ana Prueba")).thenReturn(employee);
         service.create("Operador.012345678901234",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN"));
@@ -73,7 +73,7 @@ class UserRoleManagementServiceTest {
         verify(users).saveAndFlush(saved.capture());
         assertSame(employee,saved.getValue().getEmpleado());
         assertEquals("operador.012345678901234",saved.getValue().getUsername());
-        assertEquals("PERSONAL_PLANTA",saved.getValue().getRole().getNombre());
+        assertEquals("PRODUCCION",saved.getValue().getRole().getNombre());
         assertTrue(saved.getValue().getActivo());
         assertNotEquals(secret,saved.getValue().getPasswordHash());
         assertTrue(encoder.matches(secret,saved.getValue().getPasswordHash()));
@@ -95,10 +95,10 @@ class UserRoleManagementServiceTest {
     }
 
     @Test void assigningRoleExpiresOnlyAffectedSessions() {
-        var target=prepare("SECRETARIA","PERSONAL_PLANTA","target");
+        var target=prepare("SECRETARIA","PRODUCCION","target");
         registerSessions();
         service.assign(1L,2L,AccessPolicyTest.actor("ADMIN"));
-        assertEquals("PERSONAL_PLANTA",target.getRole().getNombre());
+        assertEquals("PRODUCCION",target.getRole().getNombre());
         assertTrue(sessions.getSessionInformation("target").isExpired());
         assertFalse(sessions.getSessionInformation("other").isExpired());
     }

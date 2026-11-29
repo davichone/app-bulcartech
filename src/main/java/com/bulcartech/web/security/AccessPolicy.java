@@ -23,8 +23,7 @@ public class AccessPolicy {
         matrix.put(BusinessRole.SECRETARIA, Set.copyOf(secretary));
         var warehouse = Set.of(STOCK_VIEW, KARDEX_VIEW, INVENTORY_MANAGE);
         matrix.put(BusinessRole.ALMACENERO, warehouse);
-        var plant = Set.of(STOCK_VIEW, KARDEX_VIEW, PRODUCTION_VIEW, PRODUCTION_RECORD);
-        matrix.put(BusinessRole.ENCARGADO_PLANTA, plant); matrix.put(BusinessRole.PERSONAL_PLANTA, plant);
+        matrix.put(BusinessRole.PRODUCCION, Set.of(STOCK_VIEW, KARDEX_VIEW, PRODUCTION_VIEW, PRODUCTION_RECORD));
         matrix.put(BusinessRole.ASISTENTE_CANTERA, Set.of(STOCK_VIEW, KARDEX_VIEW, EXTRACTION_VIEW, EXTRACTION_RECORD));
         MATRIX = Collections.unmodifiableMap(matrix);
     }

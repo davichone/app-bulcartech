@@ -117,7 +117,7 @@ class RoleHttpAccessTest {
     @CsvSource({
         "SECRETARIA,/finanzas/caja-bancos", "SECRETARIA,/inventario/ajustes", "SECRETARIA,/inventario/transferencias",
         "SECRETARIA,/administracion/usuarios", "SECRETARIA,/produccion/registros", "SECRETARIA,/extraccion/registros",
-        "ALMACENERO,/ventas", "ALMACENERO,/finanzas/gastos", "PERSONAL_PLANTA,/extraccion/registros",
+        "ALMACENERO,/ventas", "ALMACENERO,/finanzas/gastos", "PRODUCCION,/extraccion/registros",
         "ASISTENTE_CANTERA,/produccion/registros", "SECRETARIA,/finanzas/caja-bancos", "USER,/inventario/stock",
         "UNKNOWN,/inventario/stock", "ADMINISTRACION,/administracion/usuarios"
     })
@@ -130,7 +130,7 @@ class RoleHttpAccessTest {
     @CsvSource({
         "SECRETARIA,/inventario/ajustes/guardar", "SECRETARIA,/inventario/transferencias/guardar",
         "GERENTE,/produccion/registros/guardar", "GERENTE,/extraccion/registros/guardar",
-        "ALMACENERO,/ventas/guardar", "PERSONAL_PLANTA,/administracion/usuarios/1/rol",
+        "ALMACENERO,/ventas/guardar", "PRODUCCION,/administracion/usuarios/1/rol",
         "SECRETARIA,/ventas/1/anular-confirmada"
     })
     void rejectsForgedPostRequestsEvenWithAValidCsrfToken(String role, String path) throws Exception {
@@ -139,7 +139,7 @@ class RoleHttpAccessTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"SECRETARIA,/ventas", "ALMACENERO,/inventario/stock", "PERSONAL_PLANTA,/produccion/registros",
+    @CsvSource({"SECRETARIA,/ventas", "ALMACENERO,/inventario/stock", "PRODUCCION,/produccion/registros",
         "ASISTENTE_CANTERA,/extraccion/registros", "USER,/sin-permisos", "ADMIN,/dashboard"})
     void authenticatedLoginPageRedirectsToTheRolesHome(String role, String path) throws Exception {
         MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build()
@@ -149,6 +149,34 @@ class RoleHttpAccessTest {
     @Test void roleCatalogIsCreatedWithoutCreatingAnyUser() {
         for (BusinessRole role : BusinessRole.values()) assertTrue(roles.findFirstByNombreIgnoreCase(role.name()).isPresent());
         assertEquals(0, context.getBean(com.bulcartech.web.repositories.UserRepository.class).count());
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    void migratesPlantAccountsAndOffersOnlyTheSixCurrentRoles() {
+        long production = roles.findFirstByNombreIgnoreCase("PRODUCCION").orElseThrow().getId();
+        for (String name : new String[]{"ENCARGADO_PLANTA", "PERSONAL_PLANTA"}) {
+            long legacy = jdbc.queryForObject(
+                    "insert into seguridad.roles(nombre) values (?) returning id", Long.class, name);
+            jdbc.update("""
+                    insert into seguridad.usuarios(username, password_hash, activo, role_id, created_at, updated_at)
+                    values (?, 'test-hash', true, ?, current_timestamp, current_timestamp)
+                    """, name, legacy);
+        }
+
+        var initializer = context.getBean(com.bulcartech.web.config.RoleCatalogInitializer.class);
+        initializer.run(null);
+        initializer.run(null);
+
+        assertEquals(2, jdbc.queryForObject("""
+                select count(*) from seguridad.usuarios
+                where username in ('ENCARGADO_PLANTA', 'PERSONAL_PLANTA')
+                    and role_id = ? and password_hash = 'test-hash' and activo
+                """, Integer.class, production));
+        var manager = context.getBean(com.bulcartech.web.services.UserRoleManagementService.class);
+        var admin = org.springframework.security.authentication.UsernamePasswordAuthenticationToken.authenticated(
+                "admin", "", org.springframework.security.core.authority.AuthorityUtils.createAuthorityList("ROLE_ADMIN"));
+        assertEquals(6, manager.roles(admin).size());
     }
 
     @Test void administratorsCanOpenTheUserRoleScreen() throws Exception {

@@ -42,7 +42,7 @@ class FixedRoleAccessHttpTest {
     }
 
     @Test void onlyAdministratorCanOpenAccountsAndSubmitEveryManagementAction() throws Exception {
-        for(String role:List.of("GERENTE","SECRETARIA","ALMACENERO","PERSONAL_PLANTA","ENCARGADO_PLANTA","ASISTENTE_CANTERA")) {
+        for(String role:List.of("GERENTE","SECRETARIA","ALMACENERO","PRODUCCION","ASISTENTE_CANTERA")) {
             mvc.perform(get("/administracion/usuarios").with(user("personal").roles(role))).andExpect(status().isForbidden());
             for(String path:List.of("/crear","/1/rol","/1/estado","/1/contrasena","/roles/1/permisos"))
                 mvc.perform(post("/administracion/usuarios"+path).with(user("personal").roles(role)).with(csrf())).andExpect(status().isForbidden());

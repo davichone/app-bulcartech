@@ -73,6 +73,6 @@ class RoleCatalogInitializerTest {
         verify(jdbc).update(sql,(long)(100+BusinessRole.GERENTE.ordinal()),2L);
         verifyNoMoreInteractions(jdbc);
         verify(roles, never()).delete(any(Role.class));
-        assertEquals(7,BusinessRole.values().length);
+        assertEquals(6,BusinessRole.values().length);
     }
 }

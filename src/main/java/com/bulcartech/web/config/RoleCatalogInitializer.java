@@ -33,8 +33,10 @@ public class RoleCatalogInitializer implements ApplicationRunner {
                 case "DEVELOPER", "DESARROLLADOR" -> BusinessRole.ADMIN;
                 case "ADMINISTRACION", "ADMINISTRATIVO", "ADMINISTRATIVA" -> BusinessRole.GERENTE;
                 case "JEFE_ALMACEN", "JEFE_DE_ALMACEN" -> BusinessRole.ALMACENERO;
-                case "JEFE_PRODUCCION" -> BusinessRole.ENCARGADO_PLANTA;
-                default -> null;
+                default -> BusinessRole.resolve(role.getNombre())
+                        .filter(definition -> definition == BusinessRole.PRODUCCION)
+                        .filter(definition -> !definition.name().equalsIgnoreCase(role.getNombre()))
+                        .orElse(null);
             };
             if (replacement == null) continue;
             var target = roles.findFirstByNombreIgnoreCase(replacement.name()).orElseThrow();
