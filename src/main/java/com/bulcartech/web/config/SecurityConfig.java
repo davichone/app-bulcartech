@@ -35,6 +35,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             LoginSuccessHandler loginSuccessHandler,
+            com.bulcartech.web.security.LoginFailureHandler loginFailureHandler,
             LoginRateLimitFilter loginRateLimitFilter, AccessPolicy policy, SessionRegistry sessions) throws Exception {
 
         http
@@ -95,6 +96,7 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler(loginSuccessHandler)
+                        .failureHandler(loginFailureHandler)
                         .permitAll()
                 )
 

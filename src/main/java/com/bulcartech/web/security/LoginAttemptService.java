@@ -21,8 +21,8 @@ import java.util.HexFormat;
 @DependsOnDatabaseInitialization
 @DependsOn("entityManagerFactory")
 public class LoginAttemptService {
-    public static final int MAX_ATTEMPTS = 5;
-    public static final long BLOCK_DURATION_SECONDS = 15 * 60;
+    public static final int MAX_ATTEMPTS = 3;
+    public static final long BLOCK_DURATION_SECONDS = 5 * 60;
     private final JdbcTemplate jdbc;
     private final Clock clock;
 
@@ -51,10 +51,10 @@ public class LoginAttemptService {
         Timestamp time = Timestamp.from(now), deadline = Timestamp.from(now.plusSeconds(BLOCK_DURATION_SECONDS));
         return jdbc.update("""
             update seguridad.login_attempts set
-              attempts=case when expires_at<=? then 1 when attempts<5 then attempts+1 else attempts end,
+              attempts=case when expires_at<=? then 1 when attempts<3 then attempts+1 else attempts end,
               first_attempt_at=case when expires_at<=? then ? else first_attempt_at end,
-              blocked_until=case when expires_at<=? then null when attempts>=4 then coalesce(blocked_until,?) else null end,
-              expires_at=case when expires_at<=? then ? when attempts>=4 then coalesce(blocked_until,?) else expires_at end
+              blocked_until=case when expires_at<=? then null when attempts>=2 then coalesce(blocked_until,?) else null end,
+              expires_at=case when expires_at<=? then ? when attempts>=2 then coalesce(blocked_until,?) else expires_at end
             where client_key=?
             """, time, time, time, time, deadline, time, deadline, deadline, key);
     }

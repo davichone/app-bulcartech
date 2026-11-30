@@ -45,7 +45,8 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             if (username == null || username.isBlank() || username.length() > 50
                     || !new PasswordPolicy().acceptsLogin(password, username)) {
                 loginAttemptService.loginFailed(clientIP);
-                response.sendRedirect(request.getContextPath() + "/login?error");
+                String outcome = loginAttemptService.isBlocked(clientIP) ? "blocked=true" : "error=true";
+                response.sendRedirect(request.getContextPath() + "/login?" + outcome);
                 return;
             }
         }

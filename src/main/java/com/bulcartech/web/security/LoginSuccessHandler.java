@@ -35,6 +35,8 @@ public class LoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessH
         }
         new HttpSessionRequestCache().removeRequest(request, response);
         clearAuthenticationAttributes(request);
-        getRedirectStrategy().sendRedirect(request, response, accessPolicy.home(authentication));
+        String target = accessPolicy.home(authentication);
+        String separator = target.contains("?") ? "&" : "?";
+        getRedirectStrategy().sendRedirect(request, response, target + separator + "loginSuccess=true");
     }
 }
