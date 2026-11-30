@@ -195,6 +195,12 @@
         button.querySelector('span').textContent = visible ? 'Ocultar' : 'Mostrar';
         button.querySelector('i').className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
+    for (const form of page.querySelectorAll('[data-state-account]')) form.addEventListener('submit', event => {
+        if (form.elements.namedItem('active')?.value !== 'false') return;
+        const username = form.dataset.username || 'esta cuenta';
+        if (!window.confirm(`¿Desactivar la cuenta "${username}"? Su acceso al sistema se cerrará.`))
+            event.preventDefault();
+    });
     for (const form of page.querySelectorAll('[data-delete-account]')) form.addEventListener('submit', event => {
         const username = form.dataset.username || 'esta cuenta';
         if (!window.confirm(`¿Eliminar definitivamente la cuenta "${username}"? Esta acción no se puede deshacer.`))
