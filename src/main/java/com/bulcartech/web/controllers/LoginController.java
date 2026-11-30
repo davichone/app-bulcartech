@@ -4,6 +4,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.bulcartech.web.services.UserService;
 import org.springframework.ui.Model;
 import com.bulcartech.web.security.AccessPolicy;
@@ -21,7 +22,9 @@ public class LoginController {
     }
 
     @GetMapping({"/", "/login"})
-    public String mostrarLogin() {
+    public String mostrarLogin(@RequestParam(name = "error", required = false) String error,
+                               @RequestParam(name = "blocked", required = false) String blocked,
+                               Model model) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
@@ -32,6 +35,8 @@ public class LoginController {
             return "redirect:" + policy.home(auth);
         }
 
+        model.addAttribute("loginFailed", error != null);
+        model.addAttribute("loginBlocked", blocked != null);
         return "login";
     }
 
