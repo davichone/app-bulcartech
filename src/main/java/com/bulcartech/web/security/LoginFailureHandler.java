@@ -25,14 +25,14 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                        AuthenticationException exception) throws IOException, ServletException {
-        String outcome = "error=true";
+        String outcome = "failed";
         String address = addresses.resolve(request);
         try {
             attempts.loginFailed(address);
-            if (attempts.isBlocked(address)) outcome = "blocked=true";
+            if (attempts.isBlocked(address)) outcome = "blocked";
         } catch (RuntimeException failure) {
             log.error("No se pudo registrar el intento fallido de inicio de sesión", failure);
         }
-        response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login?" + outcome));
+        response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login?loginOutcome=" + outcome));
     }
 }

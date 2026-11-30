@@ -43,7 +43,7 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             String clientIP = addresses.resolve(request);
             try {
                 if (loginAttemptService.isBlocked(clientIP)) {
-                    response.sendRedirect(request.getContextPath() + "/login?blocked=true");
+                    response.sendRedirect(request.getContextPath() + "/login?loginOutcome=blocked");
                     return;
                 }
             } catch (RuntimeException failure) {
@@ -51,14 +51,14 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             }
             if (username == null || username.isBlank() || username.length() > 50
                     || !new PasswordPolicy().acceptsLogin(password, username)) {
-                String outcome = "error=true";
+                String outcome = "failed";
                 try {
                     loginAttemptService.loginFailed(clientIP);
-                    if (loginAttemptService.isBlocked(clientIP)) outcome = "blocked=true";
+                    if (loginAttemptService.isBlocked(clientIP)) outcome = "blocked";
                 } catch (RuntimeException failure) {
                     log.error("No se pudo registrar el intento de inicio de sesión", failure);
                 }
-                response.sendRedirect(request.getContextPath() + "/login?" + outcome);
+                response.sendRedirect(request.getContextPath() + "/login?loginOutcome=" + outcome);
                 return;
             }
         }

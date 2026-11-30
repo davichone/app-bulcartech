@@ -22,8 +22,7 @@ public class LoginController {
     }
 
     @GetMapping({"/", "/login"})
-    public String mostrarLogin(@RequestParam(name = "error", required = false) String error,
-                               @RequestParam(name = "blocked", required = false) String blocked,
+    public String mostrarLogin(@RequestParam(name = "loginOutcome", required = false) String loginOutcome,
                                Model model) {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -35,8 +34,8 @@ public class LoginController {
             return "redirect:" + policy.home(auth);
         }
 
-        model.addAttribute("loginFailed", error != null);
-        model.addAttribute("loginBlocked", blocked != null);
+        model.addAttribute("loginFailed", "failed".equals(loginOutcome));
+        model.addAttribute("loginBlocked", "blocked".equals(loginOutcome));
         return "login";
     }
 
