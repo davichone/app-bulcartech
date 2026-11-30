@@ -6,8 +6,8 @@
     <title>Bulcar Tech - Iniciar sesión</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/style.css(v=5)}">
-    <link rel="stylesheet" th:href="@{/css/login.css(v=3)}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v=6)}">
+    <link rel="stylesheet" th:href="@{/css/login.css(v=4)}">
 </head>
 <body class="login-page">
 <main class="login-shell">
@@ -39,31 +39,20 @@
     </section>
     <footer class="login-footer">Bulcar Tech © <span th:text="${#dates.format(#dates.createNow(), 'yyyy')}">2026</span></footer>
 </main>
-<div th:if="${loginBlocked or loginFailed}" class="modal fade login-result-modal" id="loginResultModal" tabindex="-1"
-     th:attr="data-autoclose=${loginFailed}"
-     aria-labelledby="loginResultTitle" aria-describedby="loginResultMessage" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="login-status-icon login-status-icon--error" aria-hidden="true">
-                <svg viewBox="0 0 52 52" focusable="false"><circle class="login-status-circle" cx="26" cy="26" r="23"/><path class="login-status-mark" d="M18 18l16 16M34 18L18 34"/></svg>
-            </div>
-            <div class="modal-header border-0 pb-0">
-                <h2 class="modal-title fs-5 text-danger" id="loginResultTitle">
-                    <span th:if="${loginBlocked}">Acceso bloqueado temporalmente</span>
-                    <span th:if="${loginFailed}">Inicio de sesión incorrecto</span>
-                </h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body" id="loginResultMessage">
-                <span th:if="${loginBlocked}">Se realizaron 3 intentos fallidos. El acceso desde esta conexión estará bloqueado durante 5 minutos.</span>
-                <span th:if="${loginFailed}">No pudimos validar tus datos. Verifica tu usuario y contraseña e inténtalo de nuevo.</span>
-            </div>
-            <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button></div>
-        </div>
-    </div>
-</div>
-<div th:if="${param.expired != null or param.formExpired != null or param.logout != null or param.passwordChanged != null}"
+<div th:if="${loginBlocked or loginFailed or param.expired != null or param.formExpired != null or param.logout != null or param.passwordChanged != null}"
      class="app-notifications" role="region" aria-label="Notificaciones">
+    <div th:if="${loginFailed}" class="app-notification app-notification--error login-toast" data-autoclose-ms="5000" role="alert">
+        <span class="login-toast-icon login-toast-icon--error" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="toast-circle" cx="26" cy="26" r="23"/><path class="toast-mark" d="M18 18l16 16M34 18L18 34"/></svg></span>
+        <span>Inicio de sesión incorrecto. Verifica tu usuario y contraseña.</span>
+        <button type="button" class="btn-close" data-dismiss-notification aria-label="Cerrar notificación"></button>
+        <span class="login-toast-progress" aria-hidden="true"><span></span></span>
+    </div>
+    <div th:if="${loginBlocked}" class="app-notification app-notification--error login-toast" data-autoclose-ms="5000" role="alert">
+        <span class="login-toast-icon login-toast-icon--error" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="toast-circle" cx="26" cy="26" r="23"/><path class="toast-mark" d="M18 18l16 16M34 18L18 34"/></svg></span>
+        <span>Acceso bloqueado: 3 intentos fallidos. Intenta de nuevo en 5 minutos.</span>
+        <button type="button" class="btn-close" data-dismiss-notification aria-label="Cerrar notificación"></button>
+        <span class="login-toast-progress" aria-hidden="true"><span></span></span>
+    </div>
     <th:block th:if="${param.expired}">
         <div th:replace="~{fragments/notifications :: notification('warning', 'Tus permisos cambiaron. Inicia sesión nuevamente para continuar.')}"></div>
     </th:block>
@@ -77,16 +66,10 @@
         <div th:replace="~{fragments/notifications :: notification('success', 'Contraseña actualizada. Inicia sesión con tu nueva contraseña.')}"></div>
     </th:block>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script th:if="${loginBlocked or loginFailed}">
-    const loginResultModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('loginResultModal'));
-    loginResultModal.show();
-    if (document.getElementById('loginResultModal').dataset.autoclose === 'true') {
-        window.setTimeout(() => loginResultModal.hide(), 5000);
-    }
     window.history.replaceState(null, '', window.location.pathname);
 </script>
-<script th:src="@{/js/notifications.js}" defer></script>
+<script th:src="@{/js/notifications.js(v=2)}" defer></script>
 <script th:src="@{/js/login.js(v=3)}" defer></script>
 </body>
 </html>

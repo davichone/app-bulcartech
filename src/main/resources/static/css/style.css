@@ -143,29 +143,26 @@ body { background-color: var(--brand-background); }
 .form-text, .text-muted, .text-secondary { color: var(--brand-muted) !important; }
 .card, .modal-content, .dropdown-menu { background-color: var(--brand-surface); }
 
-.login-status-icon {
-    width: 68px;
-    height: 68px;
-    margin: 24px auto 4px;
-    animation: login-status-pop .42s cubic-bezier(.2, .8, .2, 1) both;
-}
-.login-status-icon svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.login-status-circle, .login-status-mark {
-    fill: none;
-    stroke-width: 3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-}
-.login-status-circle { stroke-dasharray: 145; stroke-dashoffset: 145; animation: login-status-draw .55s ease-out .12s forwards; }
-.login-status-mark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: login-status-draw .32s ease-out .48s forwards; }
-.login-status-icon--success .login-status-circle, .login-status-icon--success .login-status-mark { stroke: #15966a; }
-.login-status-icon--error .login-status-circle, .login-status-icon--error .login-status-mark { stroke: #dc3545; }
-.login-status-icon--error .login-status-mark { stroke-dasharray: 46; }
-@keyframes login-status-pop { from { opacity: 0; transform: scale(.55); } to { opacity: 1; transform: scale(1); } }
-@keyframes login-status-draw { to { stroke-dashoffset: 0; } }
+.login-toast { position: relative; overflow: hidden; padding-bottom: 1.05rem; animation: login-toast-enter .32s cubic-bezier(.2, .8, .2, 1) both; }
+.login-toast-icon { display: grid; place-items: center; inline-size: 1.65rem; block-size: 1.65rem; border-radius: 50%; }
+.login-toast-icon svg { inline-size: 100%; block-size: 100%; }
+.login-toast-icon .toast-circle, .login-toast-icon .toast-mark { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.login-toast-icon .toast-circle { stroke-dasharray: 145; stroke-dashoffset: 145; animation: login-toast-draw .45s ease-out .08s forwards; }
+.login-toast-icon .toast-mark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: login-toast-draw .3s ease-out .4s forwards; }
+.login-toast-icon--success { color: #17684e; background: #e1f2ea; }
+.login-toast-icon--error { color: #9c2938; background: #fae8eb; }
+.login-toast > span:nth-child(2), .login-toast .btn-close { align-self: center; }
+.login-toast-progress { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 3px; overflow: hidden; background: var(--notice-tint); }
+.login-toast-progress > span { display: block; inline-size: 100%; block-size: 100%; background: var(--notice-accent); transform-origin: left center; animation: login-toast-countdown 5s linear forwards; }
+.app-notification--leaving { animation: login-toast-leave .2s ease-in forwards; }
+@keyframes login-toast-enter { from { opacity: 0; transform: translateX(1rem); } to { opacity: 1; transform: translateX(0); } }
+@keyframes login-toast-leave { to { opacity: 0; transform: translateX(1rem); } }
+@keyframes login-toast-draw { to { stroke-dashoffset: 0; } }
+@keyframes login-toast-countdown { to { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) {
-    .login-status-icon, .login-status-circle, .login-status-mark { animation-duration: .01ms; animation-delay: 0ms; }
-    .login-status-circle, .login-status-mark { stroke-dashoffset: 0; }
+    .login-toast, .app-notification--leaving, .login-toast-icon .toast-circle,
+    .login-toast-icon .toast-mark { animation-duration: .01ms; animation-delay: 0ms; }
+    .login-toast-icon .toast-circle, .login-toast-icon .toast-mark { stroke-dashoffset: 0; }
 }
 .app-content :is(.card-header, .card-footer, .modal-header, .modal-footer) {
     background-color: var(--brand-panel) !important;
