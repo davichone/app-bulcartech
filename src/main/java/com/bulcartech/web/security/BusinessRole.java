@@ -5,8 +5,12 @@ import java.util.Locale;
 import java.util.Optional;
 
 public enum BusinessRole {
-    ADMIN("Administrador"), GERENTE("Gerente"), SECRETARIA("Secretaría"),
-    ALMACENERO("Almacenero"), PRODUCCION("Producción"), ASISTENTE_CANTERA("Asistente de cantera");
+    ADMIN("Administrador — todos los módulos y usuarios"),
+    GERENTE("Gerente — consulta general"),
+    SECRETARIA("Secretaría comercial — ventas, clientes y pagos"),
+    ALMACENERO("Almacén — productos, movimientos y ajustes"),
+    PRODUCCION("Producción — registro de planta"),
+    ASISTENTE_CANTERA("Cantera — registro de extracción");
 
     private final String label;
     BusinessRole(String label) { this.label = label; }
