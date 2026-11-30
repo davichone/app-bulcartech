@@ -103,6 +103,19 @@ public class UserRoleController {
         return execute(() -> service.resetPassword(id,password,confirmation,actor),"Contraseña restablecida; sus sesiones se cerrarán",redirect);
     }
 
+    @PostMapping("/{id}/eliminar")
+    public String delete(@PathVariable Long id, Authentication actor, RedirectAttributes redirect) {
+        try {
+            service.delete(id, actor);
+            redirect.addFlashAttribute("success", "Cuenta eliminada.");
+        } catch (InventoryBusinessException exception) {
+            redirect.addFlashAttribute("error", exception.getMessage());
+        } catch (org.springframework.dao.DataIntegrityViolationException exception) {
+            redirect.addFlashAttribute("error", "No se puede eliminar porque la cuenta tiene registros asociados. Desactívela para conservar el historial.");
+        }
+        return "redirect:/administracion/usuarios";
+    }
+
     private String execute(Runnable action, String message, RedirectAttributes redirect) {
         try { action.run(); redirect.addFlashAttribute("success",message); }
         catch(InventoryBusinessException exception) { redirect.addFlashAttribute("error",exception.getMessage()); }

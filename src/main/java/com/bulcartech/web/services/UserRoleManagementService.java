@@ -120,6 +120,20 @@ public class UserRoleManagementService {
         user.setPasswordHash(encoder.encode(password)); saveAndExpire(user);
     }
 
+    @Transactional
+    public void delete(Long userId, Authentication actor) {
+        requireAdministrator(actor);
+        lockAdministrator(actor);
+        var user=target(userId);
+        if (user.getUsername().equalsIgnoreCase(actor.getName()))
+            throw new InventoryBusinessException("No puede eliminar su propia cuenta de administrador");
+        Long deletedId = user.getId();
+        String deletedUsername = user.getUsername();
+        users.delete(user);
+        users.flush();
+        afterCommit(() -> expireSessions(deletedId, deletedUsername));
+    }
+
     private void lockAdministrator(Authentication actor) {
         roles.lockAdministrator().orElseThrow();
         if (actor.getPrincipal() instanceof AuthenticatedUser principal) {
@@ -149,14 +163,18 @@ public class UserRoleManagementService {
 
     private void saveAndExpire(User user) {
         user.setUpdatedAt(LocalDateTime.now()); users.saveAndFlush(user);
-        afterCommit(() -> {
-            for(Object principal:sessions.getAllPrincipals()) {
-                boolean matches=principal instanceof AuthenticatedUser authenticated && Objects.equals(user.getId(),authenticated.getId());
-                if(!matches && principal instanceof org.springframework.security.core.userdetails.UserDetails details)
-                    matches=user.getUsername().equals(details.getUsername());
-                if(matches) sessions.getAllSessions(principal,false).forEach(session -> session.expireNow());
-            }
-        });
+        Long userId = user.getId();
+        String username = user.getUsername();
+        afterCommit(() -> expireSessions(userId, username));
+    }
+
+    private void expireSessions(Long userId, String username) {
+        for(Object principal:sessions.getAllPrincipals()) {
+            boolean matches=principal instanceof AuthenticatedUser authenticated && Objects.equals(userId,authenticated.getId());
+            if(!matches && principal instanceof org.springframework.security.core.userdetails.UserDetails details)
+                matches=username.equals(details.getUsername());
+            if(matches) sessions.getAllSessions(principal,false).forEach(session -> session.expireNow());
+        }
     }
 
     private void afterCommit(Runnable action) {

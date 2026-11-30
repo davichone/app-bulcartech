@@ -61,6 +61,10 @@
 .ua-role-editor .form-select { min-height: 35px; font-size: .76rem; }
 .ua-role-editor .btn, .ua-state-button { border-radius: 7px; font-size: .72rem; min-height: 33px; }
 .ua-state-button { min-width: 78px; }
+.ua-account-actions { display: flex; align-items: center; gap: 7px; min-width: 166px; }
+.ua-delete-button { min-height: 33px; border: 1px solid #d75959; border-radius: 7px; color: #b93434; background: #fff; font-size: .72rem; white-space: nowrap; }
+.ua-delete-button:hover:not(:disabled) { color: #fff; border-color: #b93434; background: #b93434; }
+.ua-delete-button:disabled { opacity: .55; cursor: not-allowed; }
 .ua-reset > summary { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #567295; font-size: .75rem; white-space: nowrap; list-style: none; padding: 7px 0; }
 .ua-reset > summary::-webkit-details-marker { display: none; }
 .ua-reset > summary:hover { color: #1e4f83; }
@@ -101,6 +105,7 @@
     .ua-table td[colspan], .ua-account-role { grid-column: 1 / -1; }
     .ua-account, .ua-role-editor { min-width: 0; }
     .ua-account-status { justify-self: end; }
+    .ua-account-actions { min-width: 0; flex-wrap: wrap; }
     .ua-cell-label { display: block; margin-bottom: .35rem; font-weight: 600; color: #52677f; }
     .ua-reset > summary { white-space: normal; }
 }
