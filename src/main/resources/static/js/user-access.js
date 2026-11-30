@@ -198,12 +198,19 @@
     const actionModalElement = page.querySelector('#account-action-modal');
     const actionModal = bootstrap.Modal.getOrCreateInstance(actionModalElement);
     const actionMessage = page.querySelector('#account-action-message');
+    const actionTitle = page.querySelector('#account-action-title');
+    const actionIcon = page.querySelector('#account-action-icon i');
+    const actionNote = page.querySelector('#account-action-note');
     const actionConfirmButton = page.querySelector('#confirm-account-action');
     let pendingAccountForm = null;
     function askAccountConfirmation(form, message, confirmLabel) {
         pendingAccountForm = form;
         actionMessage.textContent = message;
         actionConfirmButton.textContent = confirmLabel;
+        const deleting = form.matches('[data-delete-account]');
+        actionTitle.textContent = deleting ? 'Eliminar cuenta definitivamente' : 'Desactivar cuenta';
+        actionIcon.className = deleting ? 'bi bi-trash3-fill' : 'bi bi-person-x-fill';
+        actionNote.textContent = deleting ? 'Esta acción es permanente y no se puede deshacer.' : 'La sesión de esta cuenta se cerrará al aplicar el cambio.';
         actionModal.show();
     }
     for (const form of page.querySelectorAll('[data-state-account]')) form.addEventListener('submit', event => {

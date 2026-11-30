@@ -75,6 +75,17 @@
 .ua-empty { padding: 35px !important; text-align: center; color: var(--brand-muted) !important; }
 .ua-empty > i, .ua-empty strong, .ua-empty span { display: block; }
 .ua-empty strong { margin: 9px 0 5px; font-size: .9rem; color: #4c607a; }
+.ua-action-modal .modal-dialog { max-width: 430px; padding: 12px; }
+.ua-action-modal .modal-content { position: relative; overflow: hidden; border: 1px solid var(--brand-border); border-radius: 18px; background: var(--brand-surface); box-shadow: 0 24px 70px rgb(10 35 62 / 24%); }
+.ua-action-modal .ua-action-close { position: absolute; z-index: 1; top: 18px; right: 18px; }
+.ua-action-icon { display: grid; place-items: center; width: 58px; height: 58px; margin: 28px auto 8px; border: 1px solid #f3cdcd; border-radius: 50%; background: #fff3f2; color: #b93434; font-size: 1.35rem; }
+.ua-action-modal .modal-header { justify-content: center; padding: 8px 24px 0; border: 0 !important; background: var(--brand-surface) !important; }
+.ua-action-modal .modal-title { color: #183b60; font-size: 1.08rem; font-weight: 700; text-align: center; }
+.ua-action-modal .modal-body { padding: 12px 30px 20px; text-align: center; }
+.ua-action-modal .modal-body p { margin: 0; color: #334b65; font-size: .9rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ua-action-modal .modal-body small { display: block; margin-top: 10px; color: var(--brand-muted); font-size: .76rem; line-height: 1.5; }
+.ua-action-modal .modal-footer { justify-content: center; gap: 10px; padding: 15px 24px 24px; border: 0 !important; background: var(--brand-surface) !important; }
+.ua-action-modal .modal-footer .btn { min-width: 120px; min-height: 40px; border-radius: 9px; font-size: .82rem; font-weight: 600; }
 
 @container user-access (max-width: 58rem) {
     .ua-create-grid { gap: 20px; }

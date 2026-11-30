@@ -8,6 +8,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 
 
@@ -16,6 +18,7 @@ import java.io.IOException;
 
 @Component
 public class LoginRateLimitFilter extends OncePerRequestFilter {
+    private static final Logger log = LoggerFactory.getLogger(LoginRateLimitFilter.class);
 
     private final LoginAttemptService loginAttemptService;
     private final ClientAddressResolver addresses;
@@ -38,14 +41,23 @@ public class LoginRateLimitFilter extends OncePerRequestFilter {
             String username = request.getParameter("username");
             String password = request.getParameter("password");
             String clientIP = addresses.resolve(request);
-            if (loginAttemptService.isBlocked(clientIP)) {
-                response.sendRedirect(request.getContextPath() + "/login?blocked=true");
-                return;
+            try {
+                if (loginAttemptService.isBlocked(clientIP)) {
+                    response.sendRedirect(request.getContextPath() + "/login?blocked=true");
+                    return;
+                }
+            } catch (RuntimeException failure) {
+                log.error("No se pudo consultar el bloqueo de inicio de sesión", failure);
             }
             if (username == null || username.isBlank() || username.length() > 50
                     || !new PasswordPolicy().acceptsLogin(password, username)) {
-                loginAttemptService.loginFailed(clientIP);
-                String outcome = loginAttemptService.isBlocked(clientIP) ? "blocked=true" : "error=true";
+                String outcome = "error=true";
+                try {
+                    loginAttemptService.loginFailed(clientIP);
+                    if (loginAttemptService.isBlocked(clientIP)) outcome = "blocked=true";
+                } catch (RuntimeException failure) {
+                    log.error("No se pudo registrar el intento de inicio de sesión", failure);
+                }
                 response.sendRedirect(request.getContextPath() + "/login?" + outcome);
                 return;
             }

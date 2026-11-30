@@ -8,9 +8,12 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
 public class LoginFailureHandler implements AuthenticationFailureHandler {
+    private static final Logger log = LoggerFactory.getLogger(LoginFailureHandler.class);
     private final LoginAttemptService attempts;
     private final ClientAddressResolver addresses;
 
@@ -22,7 +25,14 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
     @Override
     public void onAuthenticationFailure(HttpServletRequest request, HttpServletResponse response,
                                        AuthenticationException exception) throws IOException, ServletException {
-        String outcome = attempts.isBlocked(addresses.resolve(request)) ? "blocked=true" : "error=true";
+        String outcome = "error=true";
+        String address = addresses.resolve(request);
+        try {
+            attempts.loginFailed(address);
+            if (attempts.isBlocked(address)) outcome = "blocked=true";
+        } catch (RuntimeException failure) {
+            log.error("No se pudo registrar el intento fallido de inicio de sesión", failure);
+        }
         response.sendRedirect(response.encodeRedirectURL(request.getContextPath() + "/login?" + outcome));
     }
 }
