@@ -3,7 +3,7 @@
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/user-access.css(v=6)}">
-    <script th:src="@{/js/user-access.js(v=11)}" defer></script>
+    <script th:src="@{/js/user-access.js(v=12)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
@@ -70,4 +70,19 @@
             <tr role="row" th:if="${#lists.isEmpty(usuarios)}"><td role="cell" colspan="5" class="ua-empty">No hay cuentas registradas.</td></tr><tr role="row" data-filter-empty hidden><td role="cell" colspan="5" class="ua-empty"><i class="bi bi-search" aria-hidden="true"></i><strong>No encontramos cuentas</strong><span>Prueba otro nombre o cambia el filtro de estado.</span></td></tr>
         </tbody></table></div><div class="ua-card-note"><i class="bi bi-shield-check" aria-hidden="true"></i> Los cambios de rol, estado o contraseña cierran las sesiones de la cuenta afectada.</div>
     </section>
+    <div class="modal fade" id="account-action-modal" tabindex="-1" aria-labelledby="account-action-title" aria-describedby="account-action-message" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h2 class="modal-title fs-5" id="account-action-title">Confirmar acción</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body pt-2"><p class="mb-0" id="account-action-message"></p></div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="confirm-account-action">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div></section></body></html>

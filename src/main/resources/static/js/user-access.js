@@ -195,16 +195,38 @@
         button.querySelector('span').textContent = visible ? 'Ocultar' : 'Mostrar';
         button.querySelector('i').className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
+    const actionModalElement = page.querySelector('#account-action-modal');
+    const actionModal = bootstrap.Modal.getOrCreateInstance(actionModalElement);
+    const actionMessage = page.querySelector('#account-action-message');
+    const actionConfirmButton = page.querySelector('#confirm-account-action');
+    let pendingAccountForm = null;
+    function askAccountConfirmation(form, message, confirmLabel) {
+        pendingAccountForm = form;
+        actionMessage.textContent = message;
+        actionConfirmButton.textContent = confirmLabel;
+        actionModal.show();
+    }
     for (const form of page.querySelectorAll('[data-state-account]')) form.addEventListener('submit', event => {
         if (form.elements.namedItem('active')?.value !== 'false') return;
+        event.preventDefault();
         const username = form.dataset.username || 'esta cuenta';
-        if (!window.confirm(`¿Desactivar la cuenta "${username}"? Su acceso al sistema se cerrará.`))
-            event.preventDefault();
+        askAccountConfirmation(form, `¿Desactivar la cuenta "${username}"? Su acceso al sistema se cerrará.`, 'Desactivar');
     });
     for (const form of page.querySelectorAll('[data-delete-account]')) form.addEventListener('submit', event => {
+        event.preventDefault();
         const username = form.dataset.username || 'esta cuenta';
-        if (!window.confirm(`¿Eliminar definitivamente la cuenta "${username}"? Esta acción no se puede deshacer.`))
-            event.preventDefault();
+        askAccountConfirmation(form, `¿Eliminar definitivamente la cuenta "${username}"? Esta acción no se puede deshacer.`, 'Eliminar');
+    });
+    actionConfirmButton.addEventListener('click', () => {
+        if (!pendingAccountForm) return;
+        const form = pendingAccountForm;
+        pendingAccountForm = null;
+        actionModal.hide();
+        form.submit();
+    });
+    actionModalElement.addEventListener('hidden.bs.modal', () => {
+        pendingAccountForm = null;
+        actionConfirmButton.textContent = 'Confirmar';
     });
     const search = page.querySelector('#account-search');
     const state = page.querySelector('#account-state');
