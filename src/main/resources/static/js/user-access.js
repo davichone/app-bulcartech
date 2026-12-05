@@ -195,6 +195,24 @@
         button.querySelector('span').textContent = visible ? 'Ocultar' : 'Mostrar';
         button.querySelector('i').className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
+    const passwordModalElement = page.querySelector('#password-reset-modal');
+    const passwordModal = bootstrap.Modal.getOrCreateInstance(passwordModalElement);
+    const passwordForm = page.querySelector('#password-reset-form');
+    const resetAccount = page.querySelector('[data-reset-account]');
+    for (const button of page.querySelectorAll('[data-reset-password]')) button.addEventListener('click', () => {
+        passwordForm.action = button.dataset.resetUrl;
+        passwordForm.dataset.username = button.dataset.username || '';
+        resetAccount.textContent = button.dataset.username || '';
+        passwordForm.reset();
+        delete passwordForm.dataset.attempted;
+        for (const name of ['password', 'confirmation']) showError(passwordForm, name, '');
+    });
+    passwordModalElement.addEventListener('shown.bs.modal', () => passwordForm.elements.namedItem('password').focus());
+    passwordModalElement.addEventListener('hidden.bs.modal', () => {
+        passwordForm.reset();
+        delete passwordForm.dataset.attempted;
+        for (const name of ['password', 'confirmation']) showError(passwordForm, name, '');
+    });
     const actionModalElement = page.querySelector('#account-action-modal');
     const actionModal = bootstrap.Modal.getOrCreateInstance(actionModalElement);
     const actionMessage = page.querySelector('#account-action-message');
