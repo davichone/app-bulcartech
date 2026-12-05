@@ -152,7 +152,7 @@ body { background-color: var(--brand-background); }
 .login-toast-icon--success { color: #17684e; background: #e1f2ea; }
 .login-toast-icon--error { color: #9c2938; background: #fae8eb; }
 .login-toast > span:nth-child(2), .login-toast .btn-close { align-self: center; }
-.login-toast-progress { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 3px; overflow: hidden; background: var(--notice-tint); }
+.login-toast-progress { position: absolute; inset-inline: 0; inset-block-end: 0; block-size: 3px; overflow: hidden; background: transparent; }
 .login-toast-progress > span { display: block; inline-size: 100%; block-size: 100%; background: var(--notice-accent); transform-origin: left center; animation: login-toast-countdown 5s linear forwards; }
 .app-notification--leaving { animation: login-toast-leave .2s ease-in forwards; }
 @keyframes login-toast-enter { from { opacity: 0; transform: translateX(1rem); } to { opacity: 1; transform: translateX(0); } }
