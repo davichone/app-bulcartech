@@ -143,7 +143,8 @@ body { background-color: var(--brand-background); }
 .form-text, .text-muted, .text-secondary { color: var(--brand-muted) !important; }
 .card, .modal-content, .dropdown-menu { background-color: var(--brand-surface); }
 
-.login-toast { position: relative; animation: login-toast-enter .32s cubic-bezier(.2, .8, .2, 1) both; }
+.login-toast { position: relative; }
+.app-notification { animation: login-toast-enter .32s cubic-bezier(.2, .8, .2, 1) both; }
 .login-toast-icon { display: grid; place-items: center; inline-size: 1.65rem; block-size: 1.65rem; border-radius: 50%; }
 .login-toast-icon svg { inline-size: 100%; block-size: 100%; }
 .login-toast-icon .toast-circle, .login-toast-icon .toast-mark { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -157,7 +158,7 @@ body { background-color: var(--brand-background); }
 @keyframes login-toast-leave { to { opacity: 0; transform: translateX(1rem); } }
 @keyframes login-toast-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) {
-    .login-toast, .app-notification--leaving, .login-toast-icon .toast-circle,
+    .app-notification, .app-notification--leaving, .login-toast-icon .toast-circle,
     .login-toast-icon .toast-mark { animation-duration: .01ms; animation-delay: 0ms; }
     .login-toast-icon .toast-circle, .login-toast-icon .toast-mark { stroke-dashoffset: 0; }
 }

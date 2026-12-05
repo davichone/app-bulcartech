@@ -1,5 +1,5 @@
 <div xmlns:th="http://www.thymeleaf.org" th:fragment="notification(tone, message)"
-     th:if="${!#strings.isEmpty(message)}" class="app-notification"
+     th:if="${!#strings.isEmpty(message)}" class="app-notification" data-autoclose-ms="5000"
      th:classappend="${'app-notification--' + tone}">
     <span class="app-notification-icon" aria-hidden="true" th:text="${tone == 'success' ? '✓' : '!'}"></span>
     <div th:attr="role=${tone == 'success' ? 'status' : 'alert'}" th:text="${message}"></div>
