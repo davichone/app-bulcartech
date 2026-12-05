@@ -96,6 +96,33 @@ public class UserRoleManagementService {
         users.saveAndFlush(user);
     }
 
+    @Transactional
+    public void update(Long userId, String username, Long roleId, String dni, String staffName,
+                       String sexo, String email, Authentication actor) {
+        requireAdministrator(actor);
+        var user = target(userId);
+        if (username == null || !username.matches("[a-zA-Z0-9._-]{3,24}"))
+            throw new InventoryBusinessException("Use un usuario de 3 a 24 caracteres válidos.");
+        String normalizedUsername = username.toLowerCase(Locale.ROOT);
+        if (!normalizedUsername.equalsIgnoreCase(user.getUsername())
+                && users.existsByUsernameIgnoreCase(normalizedUsername))
+            throw new InventoryBusinessException("Ese usuario ya está en uso.");
+        var role = operationalRole(roleId);
+        var next = BusinessRole.resolve(role.getNombre()).orElseThrow();
+        if (user.getUsername().equalsIgnoreCase(actor.getName()) && next != BusinessRole.ADMIN)
+            throw new InventoryBusinessException("No puede quitarse su propio acceso de administrador.");
+
+        String normalizedEmail = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        staff.updateForAccount(user.getEmpleado(), dni, staffName, sexo, normalizedEmail);
+        boolean accessChanged = !normalizedUsername.equals(user.getUsername())
+                || user.getRole() == null || !Objects.equals(user.getRole().getId(), roleId);
+        user.setUsername(normalizedUsername);
+        user.setEmail(normalizedEmail);
+        user.setRole(role);
+        if (accessChanged) saveAndExpire(user);
+        else { user.setUpdatedAt(LocalDateTime.now()); users.saveAndFlush(user); }
+    }
+
     public StaffIdentityService.Identity lookupStaff(String dni, Authentication actor) {
         requireAdministrator(actor);
         return staff.lookup(dni);

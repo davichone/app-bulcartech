@@ -62,8 +62,8 @@
 .ua-role-editor .btn, .ua-state-button { border-radius: 7px; font-size: .72rem; min-height: 33px; }
 .ua-state-button { min-width: 78px; }
 .ua-account-actions { display: flex; align-items: center; gap: 7px; min-width: 210px; }
-.ua-view-button { min-height: 33px; border: 1px solid #7d9dbc; border-radius: 7px; color: #214f80; background: #fff; font-size: .72rem; }
-.ua-view-button:hover { color: #fff; border-color: #214f80; background: #214f80; }
+.ua-view-button, .ua-edit-button { min-height: 33px; border: 1px solid #7d9dbc; border-radius: 7px; color: #214f80; background: #fff; font-size: .72rem; white-space: nowrap; }
+.ua-view-button:hover, .ua-edit-button:hover { color: #fff; border-color: #214f80; background: #214f80; }
 .ua-delete-button { min-height: 33px; border: 1px solid #d75959; border-radius: 7px; color: #b93434; background: #fff; font-size: .72rem; white-space: nowrap; }
 .ua-delete-button:hover:not(:disabled) { color: #fff; border-color: #b93434; background: #b93434; }
 .ua-delete-button:disabled { opacity: .55; cursor: not-allowed; }

@@ -1,6 +1,7 @@
 package com.bulcartech.web.controllers;
 
 import com.bulcartech.web.dto.seguridad.RoleAssignmentForm;
+import com.bulcartech.web.dto.seguridad.EditUserForm;
 import com.bulcartech.web.services.UserRoleManagementService;
 import com.bulcartech.web.services.inventario.InventoryBusinessException;
 import jakarta.validation.Valid;
@@ -40,6 +41,25 @@ public class UserRoleController {
                 service.assign(id, form.getRoleId(), actor);
                 redirect.addFlashAttribute("success", "Rol guardado. El usuario deberá iniciar sesión nuevamente si su rol cambió.");
             } catch (InventoryBusinessException exception) { redirect.addFlashAttribute("error", exception.getMessage()); }
+        }
+        return "redirect:/administracion/usuarios";
+    }
+
+    @PostMapping("/{id}/editar")
+    public String update(@PathVariable Long id, @Valid @ModelAttribute EditUserForm form,
+                         BindingResult errors, Authentication actor, RedirectAttributes redirect) {
+        if (errors.hasErrors()) {
+            redirect.addFlashAttribute("error", errors.getFieldErrors().getFirst().getDefaultMessage());
+        } else {
+            try {
+                service.update(id, form.getUsername(), form.getRoleId(), form.getDni(), form.getStaffName(),
+                        form.getSexo(), form.getEmail(), actor);
+                redirect.addFlashAttribute("success", "Información de la cuenta actualizada.");
+            } catch (InventoryBusinessException exception) {
+                redirect.addFlashAttribute("error", exception.getMessage());
+            } catch (org.springframework.dao.DataIntegrityViolationException exception) {
+                redirect.addFlashAttribute("error", "No se pudo guardar. Compruebe que el DNI y el usuario no estén registrados en otra cuenta.");
+            }
         }
         return "redirect:/administracion/usuarios";
     }

@@ -38,6 +38,19 @@
         if (mismatch) errors.confirmation = mismatch;
         return errors;
     }
+    function editErrors(values, currentUsername, existing = new Set()) {
+        const errors = {};
+        if (!staffDniPattern.test(values.dni)) errors.dni = 'Ingrese un DNI de 8 dígitos.';
+        if (!/^[\p{L}\p{M} .'’\-]{1,150}$/u.test(values.staffName.trim())) errors.staffName = 'Ingrese el nombre completo del empleado.';
+        if (!['MASCULINO', 'FEMENINO'].includes(values.sexo)) errors.sexo = 'Selecciona Masculino o Femenino.';
+        if (!values.email) errors.email = 'Ingresa el correo electrónico.';
+        else if (values.email.length > 150 || !/^[^\s@]+@gmail\.com$/iu.test(values.email)) errors.email = 'Ingresa un correo que termine en @gmail.com.';
+        if (!values.username) errors.username = 'Ingresa un usuario.';
+        else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
+        else if (values.username.toLowerCase() !== currentUsername.toLowerCase() && existing.has(values.username.toLowerCase())) errors.username = 'Este usuario ya está en uso.';
+        if (!/^[1-9]\d*$/.test(values.roleId || '')) errors.roleId = 'Selecciona un rol de la empresa.';
+        return errors;
+    }
     if (typeof module !== 'undefined' && module.exports) module.exports = {passwordError, accountErrors};
     if (typeof document === 'undefined') return;
 
@@ -75,6 +88,12 @@
             }
             const role = form.elements.namedItem('roleId');
             if (role.value && ![...role.options].some(option => option.value === role.value && !option.disabled)) errors.roleId = 'Selecciona un rol válido.';
+        } else if (form.dataset.userAccessForm === 'edit') {
+            const role = form.elements.namedItem('roleId');
+            errors = editErrors({dni: data.get('dni') || '', staffName: (data.get('staffName') || '').trim(),
+                sexo: data.get('sexo') || '', email: (data.get('email') || '').trim(),
+                username: data.get('username') || '', roleId: data.get('roleId') || ''}, form.dataset.username || '', existing);
+            if (role.value && ![...role.options].some(option => option.value === role.value && !option.disabled)) errors.roleId = 'Selecciona un rol válido.';
         } else {
             errors = {};
             const password = data.get('password') || '';
@@ -84,7 +103,9 @@
             if (mismatch) errors.confirmation = mismatch;
         }
         const names = form.dataset.userAccessForm === 'create'
-            ? ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
+            ? ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId', 'password', 'confirmation']
+            : form.dataset.userAccessForm === 'edit'
+                ? ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId'] : ['password', 'confirmation'];
         for (const name of names) {
             const input = form.elements.namedItem(name);
             if (all || touched.has(input) || form.dataset.attempted === 'true') showError(form, name, errors[name] || '');
@@ -226,6 +247,41 @@
         for (const [key, element] of Object.entries(accountDetailValues)) {
             element.textContent = displayDetail(values[key]);
         }
+    });
+    const editAccountModalElement = page.querySelector('#edit-account-modal');
+    const editAccountModal = bootstrap.Modal.getOrCreateInstance(editAccountModalElement);
+    const editAccountForm = page.querySelector('#edit-account-form');
+    for (const button of page.querySelectorAll('[data-edit-account]')) button.addEventListener('click', () => {
+        const row = button.closest('[data-account-row]');
+        const data = row.dataset;
+        editAccountForm.action = button.dataset.editUrl;
+        editAccountForm.dataset.username = data.accountName || '';
+        editAccountForm.elements.namedItem('dni').value = data.documentNumber || '';
+        editAccountForm.elements.namedItem('staffName').value = data.staffName || '';
+        editAccountForm.elements.namedItem('sexo').value = data.staffSex || '';
+        editAccountForm.elements.namedItem('email').value = data.email || '';
+        editAccountForm.elements.namedItem('username').value = data.accountName || '';
+        const role = row.querySelector('.ua-role-editor select');
+        const roleSelect = editAccountForm.elements.namedItem('roleId');
+        roleSelect.value = role?.value || '';
+        const isOwnAccount = data.accountName?.toLowerCase() === page.dataset.currentUsername?.toLowerCase();
+        for (const option of roleSelect.options) {
+            option.disabled = isOwnAccount && option.dataset.roleName !== 'ADMIN';
+        }
+        delete editAccountForm.dataset.attempted;
+        delete editAccountForm.dataset.submitting;
+        for (const name of ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId']) showError(editAccountForm, name, '');
+        const summary = editAccountForm.querySelector('[data-form-error]');
+        if (summary) summary.hidden = true;
+        editAccountModal.show();
+    });
+    editAccountModalElement.addEventListener('shown.bs.modal', () => editAccountForm.elements.namedItem('dni').focus());
+    editAccountModalElement.addEventListener('hidden.bs.modal', () => {
+        editAccountForm.reset();
+        delete editAccountForm.dataset.attempted;
+        delete editAccountForm.dataset.username;
+        for (const option of editAccountForm.elements.namedItem('roleId').options) option.disabled = false;
+        for (const name of ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId']) showError(editAccountForm, name, '');
     });
     const passwordModalElement = page.querySelector('#password-reset-modal');
     const passwordModal = bootstrap.Modal.getOrCreateInstance(passwordModalElement);

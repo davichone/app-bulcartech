@@ -59,6 +59,33 @@ public class StaffIdentityService {
         return employees.save(employee);
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void updateForAccount(Empleado employee, String dni, String name, String sexo, String email) {
+        validateDni(dni);
+        if (employee == null || employee.getPersona() == null)
+            throw new InventoryBusinessException("La cuenta no tiene una ficha de personal vinculada.");
+        String cleanName = name == null ? "" : name.strip();
+        if (cleanName.isEmpty() || cleanName.length() > 150 || !cleanName.matches("[\\p{L}\\p{M} .'’\\-]+"))
+            throw new InventoryBusinessException("Ingrese un nombre completo válido, con hasta 150 caracteres.");
+        String normalizedSex = normalizeSexo(sexo);
+        if (normalizedSex == null) throw new InventoryBusinessException("Seleccione Masculino o Femenino.");
+        String normalizedEmail = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        if (normalizedEmail == null || normalizedEmail.length() > 150
+                || !normalizedEmail.matches("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@gmail\\.com$"))
+            throw new InventoryBusinessException("Ingrese un correo Gmail que termine en @gmail.com.");
+
+        Persona person = employee.getPersona();
+        var documentOwner = people.findOneByTipoDocumentoIgnoreCaseAndNumeroDocumento("DNI", dni);
+        if (documentOwner.isPresent() && !documentOwner.get().getId().equals(person.getId()))
+            throw new InventoryBusinessException("Ese DNI ya está registrado en otra ficha.");
+        person.setTipoDocumento("DNI");
+        person.setNumeroDocumento(dni);
+        person.setNombreMostrado(cleanName);
+        person.setSexo(normalizedSex);
+        person.setEmail(normalizedEmail);
+        people.save(person);
+    }
+
     private Persona createPerson(String dni, String name) {
         String cleanName = name == null ? "" : name.strip();
         if (cleanName.isEmpty() || cleanName.length() > 150 || !cleanName.matches("[\\p{L}\\p{M} .'’\\-]+")) {
