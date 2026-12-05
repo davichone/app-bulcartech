@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -36,11 +37,14 @@ public class UserRoleManagementService {
         this.staff = staff;
     }
 
+    public record StaffProfile(String documentType, String documentNumber, String sex, String phone, String email,
+                               String address, String district, String province, String department, String position,
+                               LocalDate entryDate, LocalDate endDate, String contractType, boolean active) { }
     public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
-                          String staffName, String staffSex) {
+                          String staffName, String staffSex, StaffProfile staffProfile) {
         public UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
                        String staffName) {
-            this(id, username, roleName, roleId, active, editable, staffName, null);
+            this(id, username, roleName, roleId, active, editable, staffName, null, null);
         }
     }
     public record RoleOption(Long id, String name, String label) { }
@@ -50,11 +54,17 @@ public class UserRoleManagementService {
         requireAdministrator(actor);
         return users.findAllByOrderByUsernameAsc().stream().map(user -> {
             var role=user.getRole();
+            var employee = user.getEmpleado();
+            var person = employee == null ? null : employee.getPersona();
             return new UserRow(user.getId(), user.getUsername(), role==null ? "Sin rol asignado" :
                     BusinessRole.resolve(role.getNombre()).map(BusinessRole::getLabel).orElse("Rol retirado"),
                     role==null ? null : role.getId(), Boolean.TRUE.equals(user.getActivo()), true,
-                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getNombreMostrado(),
-                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getSexo());
+                    person == null ? null : person.getNombreMostrado(), person == null ? null : person.getSexo(),
+                    employee == null || person == null ? null : new StaffProfile(person.getTipoDocumento(),
+                            person.getNumeroDocumento(), person.getSexo(), person.getTelefono(), person.getEmail(),
+                            person.getDireccion(), person.getDistrito(), person.getProvincia(), person.getDepartamento(),
+                            employee.getCargo() == null ? null : employee.getCargo().getNombre(), employee.getFechaIngreso(),
+                            employee.getFechaCese(), employee.getTipoContrato(), Boolean.TRUE.equals(employee.getActivo())));
         }).toList();
     }
 

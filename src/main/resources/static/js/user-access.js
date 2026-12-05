@@ -201,6 +201,39 @@
         button.querySelector('span').textContent = visible ? 'Ocultar' : 'Mostrar';
         button.querySelector('i').className = visible ? 'bi bi-eye-slash' : 'bi bi-eye';
     });
+    const accountDetailsModal = page.querySelector('#account-details-modal');
+    const accountDetailValues = Object.fromEntries([...accountDetailsModal.querySelectorAll('[data-account-value]')]
+        .map(element => [element.dataset.accountValue, element]));
+    const displayDetail = value => value?.trim() || 'No registrado';
+    const displayDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
+        ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : displayDetail(value);
+    for (const button of page.querySelectorAll('[data-view-account]')) button.addEventListener('click', () => {
+        const row = button.closest('[data-account-row]');
+        const data = row.dataset;
+        const documentNumber = [data.documentType, data.documentNumber].filter(Boolean).join(' ');
+        const values = {
+            username: data.accountName,
+            role: data.roleLabel,
+            'account-state': data.active === 'true' ? 'Activa' : 'Inactiva',
+            'staff-name': data.staffName,
+            document: documentNumber,
+            sex: data.staffSex === 'MASCULINO' ? 'Masculino' : data.staffSex === 'FEMENINO' ? 'Femenino' : '',
+            phone: data.phone,
+            email: data.email,
+            address: data.address,
+            district: data.district,
+            province: data.province,
+            department: data.department,
+            'staff-role': data.staffRole,
+            'entry-date': displayDate(data.entryDate),
+            'end-date': displayDate(data.endDate),
+            contract: data.contract,
+            'staff-state': data.staffName ? (data.staffActive === 'true' ? 'Activo' : 'Inactivo') : 'Sin ficha laboral'
+        };
+        for (const [key, element] of Object.entries(accountDetailValues)) {
+            element.textContent = displayDetail(values[key]);
+        }
+    });
     const passwordModalElement = page.querySelector('#password-reset-modal');
     const passwordModal = bootstrap.Modal.getOrCreateInstance(passwordModalElement);
     const passwordForm = page.querySelector('#password-reset-form');
