@@ -22,7 +22,7 @@ public class StaffIdentityService {
     private final UserRepository users;
     private final ConsultaDocumentoService documents;
 
-    public record Identity(String nombre, String sexo, boolean existePersona, boolean existeEmpleado) {}
+    public record Identity(String nombre, String sexo, String email, boolean existePersona, boolean existeEmpleado) {}
 
     public Identity lookup(String dni) {
         validateDni(dni);
@@ -31,19 +31,20 @@ public class StaffIdentityService {
             var existing = person.get();
             var employee = employees.findByPersonaId(existing.getId());
             employee.ifPresent(this::requireAvailable);
-            return new Identity(existing.getNombreMostrado(), normalizeSexo(existing.getSexo()), true, employee.isPresent());
+            return new Identity(existing.getNombreMostrado(), normalizeSexo(existing.getSexo()), existing.getEmail(), true, employee.isPresent());
         }
         var details = documents.consultar("DNI", dni);
         String name = details.nombre().replace(',', ' ').replaceAll("\\s+", " ").strip();
-        return new Identity(name, normalizeSexo(details.sexo()), false, false);
+        return new Identity(name, normalizeSexo(details.sexo()), null, false, false);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public Empleado resolve(String dni, String name, String sexo) {
+    public Empleado resolve(String dni, String name, String sexo, String email) {
         validateDni(dni);
         Persona person = people.findOneByTipoDocumentoIgnoreCaseAndNumeroDocumento("DNI", dni)
                 .orElseGet(() -> createPerson(dni, name));
         person.setSexo(normalizeSexo(sexo));
+        person.setEmail(email == null ? null : email.strip());
         people.save(person);
         var existing = employees.findByPersonaId(person.getId());
         if (existing.isPresent()) {

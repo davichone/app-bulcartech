@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -37,14 +36,12 @@ public class UserRoleManagementService {
         this.staff = staff;
     }
 
-    public record StaffProfile(String documentType, String documentNumber, String sex, String phone, String email,
-                               String address, String district, String province, String department, String position,
-                               LocalDate entryDate, LocalDate endDate, String contractType, boolean active) { }
     public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
-                          String staffName, String staffSex, StaffProfile staffProfile) {
+                          String staffName, String staffSex, String staffEmail, String documentType,
+                          String documentNumber) {
         public UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
                        String staffName) {
-            this(id, username, roleName, roleId, active, editable, staffName, null, null);
+            this(id, username, roleName, roleId, active, editable, staffName, null, null, null, null);
         }
     }
     public record RoleOption(Long id, String name, String label) { }
@@ -60,11 +57,8 @@ public class UserRoleManagementService {
                     BusinessRole.resolve(role.getNombre()).map(BusinessRole::getLabel).orElse("Rol retirado"),
                     role==null ? null : role.getId(), Boolean.TRUE.equals(user.getActivo()), true,
                     person == null ? null : person.getNombreMostrado(), person == null ? null : person.getSexo(),
-                    employee == null || person == null ? null : new StaffProfile(person.getTipoDocumento(),
-                            person.getNumeroDocumento(), person.getSexo(), person.getTelefono(), person.getEmail(),
-                            person.getDireccion(), person.getDistrito(), person.getProvincia(), person.getDepartamento(),
-                            employee.getCargo() == null ? null : employee.getCargo().getNombre(), employee.getFechaIngreso(),
-                            employee.getFechaCese(), employee.getTipoContrato(), Boolean.TRUE.equals(employee.getActivo())));
+                    person == null ? null : person.getEmail(), person == null ? null : person.getTipoDocumento(),
+                    person == null ? null : person.getNumeroDocumento());
         }).toList();
     }
 
@@ -79,7 +73,7 @@ public class UserRoleManagementService {
 
     @Transactional
     public void create(String username, Long roleId, String password, String confirmation, String dni,
-                       String staffName, String sexo, Authentication actor) {
+                       String staffName, String sexo, String email, Authentication actor) {
         requireAdministrator(actor);
         if (username==null || !username.matches("[a-zA-Z0-9._-]{3,24}"))
             throw new InventoryBusinessException("Use una cuenta de 3 a 24 letras, números, puntos, guiones o guiones bajos");
@@ -90,8 +84,10 @@ public class UserRoleManagementService {
         if (!Objects.equals(password, confirmation)) throw new InventoryBusinessException("Las contraseñas no coinciden");
         if (sexo == null || !Set.of("MASCULINO", "FEMENINO").contains(sexo))
             throw new InventoryBusinessException("Seleccione Masculino o Femenino");
+        if (email == null || email.length() > 150 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
+            throw new InventoryBusinessException("Ingrese un correo electrónico válido");
         var user=new User();
-        user.setEmpleado(staff.resolve(dni, staffName, sexo));
+        user.setEmpleado(staff.resolve(dni, staffName, sexo, email));
         user.setUsername(normalized); user.setRole(role); user.setActivo(true);
         user.setPasswordHash(encoder.encode(password));
         user.setCreatedAt(LocalDateTime.now()); user.setUpdatedAt(user.getCreatedAt());

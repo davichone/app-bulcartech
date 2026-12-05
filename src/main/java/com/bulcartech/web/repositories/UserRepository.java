@@ -24,7 +24,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @EntityGraph(attributePaths = "role")
     Optional<User> findByUsername(String username);
 
-    @EntityGraph(attributePaths = {"role", "empleado.persona", "empleado.cargo"})
+    @EntityGraph(attributePaths = {"role", "empleado.persona"})
     List<User> findAllByOrderByUsernameAsc();
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

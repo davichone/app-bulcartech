@@ -26,6 +26,8 @@
     function accountErrors(values, existing = new Set()) {
         const errors = {};
         if (!['MASCULINO', 'FEMENINO'].includes(values.sexo)) errors.sexo = 'Selecciona Masculino o Femenino.';
+        if (!values.email) errors.email = 'Ingresa el correo electrónico.';
+        else if (values.email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(values.email)) errors.email = 'Ingresa un correo electrónico válido.';
         if (!values.username) errors.username = 'Ingresa un usuario.';
         else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
         else if (existing.has(values.username.toLowerCase())) errors.username = 'Este usuario ya está en uso.';
@@ -66,7 +68,7 @@
         if (form.dataset.userAccessForm === 'create') {
             errors = accountErrors({username: data.get('username') || '', roleId: data.get('roleId') || '',
                 password: data.get('password') || '', confirmation: data.get('confirmation') || '',
-                sexo: data.get('sexo') || ''}, existing);
+                sexo: data.get('sexo') || '', email: (data.get('email') || '').trim()}, existing);
             if (!staffDniPattern.test(data.get('dni') || '')) errors.dni = 'Ingrese un DNI de 8 dígitos.';
             if (!/^[\p{L}\p{M} .'’\-]{1,150}$/u.test((data.get('staffName') || '').trim())) {
                 errors.staffName = 'Ingrese el nombre completo del empleado.';
@@ -82,7 +84,7 @@
             if (mismatch) errors.confirmation = mismatch;
         }
         const names = form.dataset.userAccessForm === 'create'
-            ? ['dni', 'staffName', 'sexo', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
+            ? ['dni', 'staffName', 'sexo', 'email', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
         for (const name of names) {
             const input = form.elements.namedItem(name);
             if (all || touched.has(input) || form.dataset.attempted === 'true') showError(form, name, errors[name] || '');
@@ -97,6 +99,7 @@
         const dni = form.elements.namedItem('dni');
         const name = form.elements.namedItem('staffName');
         const sex = form.elements.namedItem('sexo');
+        const email = form.elements.namedItem('email');
         const message = form.querySelector('#staff-lookup-message');
         let request;
         const filterDni = value => value.replace(/[^0-9]/g, '').slice(0, 8);
@@ -117,6 +120,7 @@
             staffLookup.disabled = false;
             name.value = '';
             sex.value = '';
+            email.value = '';
             message.textContent = '';
         });
         staffLookup.addEventListener('click', async () => {
@@ -143,7 +147,9 @@
                 if (!response.ok) throw new Error(data.mensaje || 'No se pudo consultar el DNI.');
                 name.value = data.nombre;
                 sex.value = ['MASCULINO', 'FEMENINO'].includes(data.sexo) ? data.sexo : '';
+                email.value = data.email || '';
                 sex.dispatchEvent(new Event('change', {bubbles: true}));
+                email.dispatchEvent(new Event('input', {bubbles: true}));
                 const status = data.existeEmpleado ? 'Se vinculará la ficha de este empleado.'
                     : data.existePersona ? 'Se usará el nombre registrado para crear la ficha.'
                     : 'Nombre completado.';
@@ -205,8 +211,6 @@
     const accountDetailValues = Object.fromEntries([...accountDetailsModal.querySelectorAll('[data-account-value]')]
         .map(element => [element.dataset.accountValue, element]));
     const displayDetail = value => value?.trim() || 'No registrado';
-    const displayDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
-        ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : displayDetail(value);
     for (const button of page.querySelectorAll('[data-view-account]')) button.addEventListener('click', () => {
         const row = button.closest('[data-account-row]');
         const data = row.dataset;
@@ -214,21 +218,10 @@
         const values = {
             username: data.accountName,
             role: data.roleLabel,
-            'account-state': data.active === 'true' ? 'Activa' : 'Inactiva',
             'staff-name': data.staffName,
             document: documentNumber,
             sex: data.staffSex === 'MASCULINO' ? 'Masculino' : data.staffSex === 'FEMENINO' ? 'Femenino' : '',
-            phone: data.phone,
-            email: data.email,
-            address: data.address,
-            district: data.district,
-            province: data.province,
-            department: data.department,
-            'staff-role': data.staffRole,
-            'entry-date': displayDate(data.entryDate),
-            'end-date': displayDate(data.endDate),
-            contract: data.contract,
-            'staff-state': data.staffName ? (data.staffActive === 'true' ? 'Activo' : 'Inactivo') : 'Sin ficha laboral'
+            email: data.email
         };
         for (const [key, element] of Object.entries(accountDetailValues)) {
             element.textContent = displayDetail(values[key]);
