@@ -18,6 +18,8 @@ public class CreateUserForm {
     private String sexo;
     @NotBlank(message = "Ingrese el correo electrónico")
     @Email(message = "Ingrese un correo electrónico válido")
+    @Pattern(regexp = "(?i)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@gmail\\.com",
+            message = "Ingrese un correo Gmail que termine en @gmail.com")
     @Size(max = 150, message = "Use hasta 150 caracteres")
     private String email;
 

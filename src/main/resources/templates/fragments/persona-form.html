@@ -81,7 +81,7 @@
         </div>
         <div class="col-md-6">
             <label class="form-label">Correo electrónico</label>
-            <input type="email" class="form-control" th:field="*{email}" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" title="Ingrese un correo completo, por ejemplo usuario@dominio.com">
+            <input type="email" class="form-control" th:field="*{email}" maxlength="150" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="usuario@gmail.com" title="Ingrese un correo que termine en @gmail.com">
             <div class="text-danger small" th:errors="*{email}"></div>
         </div>
     </div>

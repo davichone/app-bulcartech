@@ -54,7 +54,7 @@
                 </div>
                 <div class="ua-field">
                     <label for="staff-email">Correo electrónico</label>
-                    <input id="staff-email" class="form-control" type="email" name="email" th:value="${createEmail}" required maxlength="150" autocomplete="email" aria-describedby="staff-email-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('email')}">
+                    <input id="staff-email" class="form-control" type="email" name="email" th:value="${createEmail}" required maxlength="150" autocomplete="email" placeholder="usuario@gmail.com" title="Use un correo que termine en @gmail.com" aria-describedby="staff-email-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('email')}">
                     <p id="staff-email-error" class="ua-field-error" data-error-for="email" aria-live="polite" th:hidden="${createErrors == null or !createErrors.containsKey('email')}" th:text="${createErrors != null ? createErrors['email'] : ''}"></p>
                 </div>                <div class="ua-field"><label for="new-username">Usuario</label>
                     <div class="ua-input-icon"><i class="bi bi-person" aria-hidden="true"></i><input id="new-username" class="form-control" name="username" th:value="${createUsername}" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9._\-]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez" aria-describedby="new-username-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('username')}"></div>

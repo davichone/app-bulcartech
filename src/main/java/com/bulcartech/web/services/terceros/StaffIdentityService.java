@@ -44,7 +44,7 @@ public class StaffIdentityService {
         Persona person = people.findOneByTipoDocumentoIgnoreCaseAndNumeroDocumento("DNI", dni)
                 .orElseGet(() -> createPerson(dni, name));
         person.setSexo(normalizeSexo(sexo));
-        person.setEmail(email == null ? null : email.strip());
+        person.setEmail(email == null ? null : email.strip().toLowerCase(Locale.ROOT));
         people.save(person);
         var existing = employees.findByPersonaId(person.getId());
         if (existing.isPresent()) {

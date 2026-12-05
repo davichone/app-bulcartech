@@ -84,10 +84,12 @@ public class UserRoleManagementService {
         if (!Objects.equals(password, confirmation)) throw new InventoryBusinessException("Las contraseñas no coinciden");
         if (sexo == null || !Set.of("MASCULINO", "FEMENINO").contains(sexo))
             throw new InventoryBusinessException("Seleccione Masculino o Femenino");
-        if (email == null || email.length() > 150 || !email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))
-            throw new InventoryBusinessException("Ingrese un correo electrónico válido");
+        String normalizedEmail = email == null ? null : email.strip().toLowerCase(Locale.ROOT);
+        if (normalizedEmail == null || normalizedEmail.length() > 150 || !normalizedEmail.matches("^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@gmail\\.com$"))
+            throw new InventoryBusinessException("Ingrese un correo Gmail que termine en @gmail.com");
         var user=new User();
-        user.setEmpleado(staff.resolve(dni, staffName, sexo, email));
+        user.setEmpleado(staff.resolve(dni, staffName, sexo, normalizedEmail));
+        user.setEmail(normalizedEmail);
         user.setUsername(normalized); user.setRole(role); user.setActivo(true);
         user.setPasswordHash(encoder.encode(password));
         user.setCreatedAt(LocalDateTime.now()); user.setUpdatedAt(user.getCreatedAt());

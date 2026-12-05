@@ -167,6 +167,8 @@
         const pattern = rules[baseName(input)]?.pattern;
         if (pattern && input.value && !new RegExp(`^(?:${pattern})$`, 'u').test(input.value))
             input.setCustomValidity(input.title || 'Revise el formato de este campo.');
+        if (input.type === 'email' && input.value.trim() && !/^[^\s@]+@gmail\.com$/iu.test(input.value.trim()))
+            input.setCustomValidity('Ingrese un correo que termine en @gmail.com.');
         if (input.type === 'number' && /[eE]/.test(input.value)) input.setCustomValidity('Ingrese un número decimal, sin notación científica.');
         if (input.name === 'telefono' && input.value.trim()) {
             const digits = input.value.replace(/[^0-9]/g, '').length;

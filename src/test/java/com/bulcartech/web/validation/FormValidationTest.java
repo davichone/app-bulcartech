@@ -15,13 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class FormValidationTest {
     private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
 
-    @Test void emailRequiresCompletePublicDomainButRemainsOptional() {
+    @Test void emailMustUseGmailWhenProvided() {
         var form = new PersonaForm();
-        for (String email : new String[]{"@", "ana", "ana@", "@empresa.com", "ana@empresa", "ana@@empresa.com", "ana..perez@empresa.com", "ana@-empresa.com", "ana@empresa..com", "ana perez@empresa.com", "a".repeat(65)+"@empresa.com"}) {
+        for (String email : new String[]{"@", "ana", "ana@", "@gmail.com", "ana@empresa.com", "ana@yahoo.com", "ana@@gmail.com", "ana..perez@gmail.com", "ana gmail@gmail.com", "a".repeat(65)+"@gmail.com"}) {
             form.setEmail(email);
             assertFalse(VALIDATOR.validateProperty(form,"email").isEmpty(), email);
         }
-        for (String email : new String[]{"", "ana@empresa.com", "ana.perez+ventas@sub.empresa.com.pe", "ANA@EMPRESA.PE"}) {
+        for (String email : new String[]{"", "ana@gmail.com", "ana.perez+ventas@gmail.com", "ANA@GMAIL.COM"}) {
             form.setEmail(email);
             assertTrue(VALIDATOR.validateProperty(form,"email").isEmpty(), email);
         }

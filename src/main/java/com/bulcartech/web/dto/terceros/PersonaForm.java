@@ -54,8 +54,8 @@ public class PersonaForm {
     private String telefono;
 
     @Email(message = "Ingrese un correo válido")
-    @Pattern(regexp = "(?:|(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]{2,59}))",
-            message = "Ingrese un correo completo, por ejemplo usuario@dominio.com")
+    @Pattern(regexp = "(?:|(?i)(?=[^@]{1,64}@)[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@gmail\\.com)",
+            message = "Ingrese un correo Gmail, por ejemplo usuario@gmail.com")
     @Size(max = 150)
     private String email;
 

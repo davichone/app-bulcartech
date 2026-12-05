@@ -27,7 +27,7 @@
         const errors = {};
         if (!['MASCULINO', 'FEMENINO'].includes(values.sexo)) errors.sexo = 'Selecciona Masculino o Femenino.';
         if (!values.email) errors.email = 'Ingresa el correo electrónico.';
-        else if (values.email.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(values.email)) errors.email = 'Ingresa un correo electrónico válido.';
+        else if (values.email.length > 150 || !/^[^\s@]+@gmail\.com$/iu.test(values.email)) errors.email = 'Ingresa un correo que termine en @gmail.com.';
         if (!values.username) errors.username = 'Ingresa un usuario.';
         else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
         else if (existing.has(values.username.toLowerCase())) errors.username = 'Este usuario ya está en uso.';

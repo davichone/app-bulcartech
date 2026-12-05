@@ -84,7 +84,8 @@ public class PersonaService {
         persona.setProvincia(clean(form.getProvincia()));
         persona.setDepartamento(clean(form.getDepartamento()));
         persona.setTelefono(clean(form.getTelefono()));
-        persona.setEmail(clean(form.getEmail()));
+        String email = clean(form.getEmail());
+        persona.setEmail(email == null ? null : email.toLowerCase(Locale.ROOT));
         persona.setActivo(Boolean.TRUE);
         return personaRepository.save(persona);
     }
