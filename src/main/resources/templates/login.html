@@ -43,7 +43,11 @@
      class="app-notifications" role="region" aria-label="Notificaciones">
     <div th:if="${loginFailed}" class="app-notification app-notification--error login-toast" data-autoclose-ms="5000" role="alert">
         <span class="login-toast-icon login-toast-icon--error" aria-hidden="true"><svg viewBox="0 0 52 52"><circle class="toast-circle" cx="26" cy="26" r="23"/><path class="toast-mark" d="M18 18l16 16M34 18L18 34"/></svg></span>
-        <span>Inicio de sesión incorrecto. Verifica tu usuario y contraseña.</span>
+        <span>Inicio de sesión incorrecto. Verifica tu usuario y contraseña.<br>
+            <small th:if="${remainingAttempts == 1}">Te queda 1 intento antes del bloqueo.</small>
+            <small th:if="${remainingAttempts != null and remainingAttempts > 1}"
+                   th:text="|Te quedan ${remainingAttempts} intentos antes del bloqueo.|"></small>
+        </span>
         <button type="button" class="btn-close" data-dismiss-notification aria-label="Cerrar notificación"></button>
     </div>
     <div th:if="${loginBlocked}" class="app-notification app-notification--error login-toast" data-autoclose-ms="5000" role="alert">
