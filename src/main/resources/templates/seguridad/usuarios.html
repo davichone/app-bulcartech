@@ -3,7 +3,7 @@
 <head>
     <title>Usuarios y accesos - Bulcar Tech</title>
     <link rel="stylesheet" th:href="@{/css/user-access.css(v=8)}">
-    <script th:src="@{/js/user-access.js(v=14)}" defer></script>
+    <script th:src="@{/js/user-access.js(v=15)}" defer></script>
 </head>
 <body><section layout:fragment="content" class="users-access-page"><div class="ua-shell">
     <header class="app-page-heading ua-header"><div><span class="ua-eyebrow"><i class="bi bi-shield-lock" aria-hidden="true"></i> Administración</span><h1>Usuarios y accesos</h1></div><a class="ua-anchor" href="#create-account"><i class="bi bi-person-plus" aria-hidden="true"></i> Nueva cuenta</a></header>
@@ -40,6 +40,18 @@
                        th:hidden="${createErrors == null or !createErrors.containsKey('staffName')}"
                        th:text="${createErrors != null ? createErrors['staffName'] : ''}"></p>
                 </div>
+                <div class="ua-field">
+                    <label for="staff-sex">Sexo</label>
+                    <select id="staff-sex" class="form-select" name="sexo" required aria-describedby="staff-sex-error"
+                            th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('sexo')}">
+                        <option value="">Selecciona una opción</option>
+                        <option value="MASCULINO" th:selected="${createSexo == 'MASCULINO'}">Masculino</option>
+                        <option value="FEMENINO" th:selected="${createSexo == 'FEMENINO'}">Femenino</option>
+                    </select>
+                    <p id="staff-sex-error" class="ua-field-error" data-error-for="sexo" aria-live="polite"
+                       th:hidden="${createErrors == null or !createErrors.containsKey('sexo')}"
+                       th:text="${createErrors != null ? createErrors['sexo'] : ''}"></p>
+                </div>
                 <div class="ua-field"><label for="new-username">Usuario</label>
                     <div class="ua-input-icon"><i class="bi bi-person" aria-hidden="true"></i><input id="new-username" class="form-control" name="username" th:value="${createUsername}" required minlength="3" maxlength="24" pattern="[a-zA-Z0-9._\-]{3,24}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ej. maria.lopez" aria-describedby="new-username-error" th:attr="aria-invalid=${createErrors != null and createErrors.containsKey('username')}"></div>
                     <p id="new-username-error" class="ua-field-error" data-error-for="username" aria-live="polite" th:hidden="${createErrors == null or !createErrors.containsKey('username')}" th:text="${createErrors != null ? createErrors['username'] : ''}"></p>
@@ -56,7 +68,7 @@
         <div class="ua-table-toolbar"><div class="ua-input-icon ua-search"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="account-search">Buscar cuentas</label><input class="form-control" id="account-search" type="search" placeholder="Buscar por cuenta o rol" autocomplete="off"></div><label class="visually-hidden" for="account-state">Filtrar por estado</label><select id="account-state" class="form-select"><option value="all">Todos los estados</option><option value="active">Activas</option><option value="inactive">Inactivas</option></select><span data-account-count class="ua-result-count" aria-live="polite" th:text="${#lists.size(usuarios)+' cuentas'}"></span></div>
         <div class="table-responsive ua-table-wrap"><table class="table align-middle ua-table" role="table" aria-labelledby="accounts-title"><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Cuenta</th><th scope="col" role="columnheader">Estado</th><th scope="col" role="columnheader">Rol en la empresa</th><th scope="col" role="columnheader">Acceso</th><th scope="col" role="columnheader">Contraseña</th></tr></thead><tbody role="rowgroup">
             <tr role="row" th:each="usuario : ${usuarios}" data-account-row th:data-account-name="${usuario.username}" th:data-role-label="${usuario.roleName}" th:data-active="${usuario.active}">
-                <td role="cell"><div class="ua-account"><span class="ua-avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.username,0,1))}"></span><span><strong th:text="${usuario.username}"></strong><small th:if="${usuario.staffName}" th:text="${usuario.staffName}"></small><small th:if="${usuario.username == access.username}">Tu cuenta</small></span></div></td>
+                <td role="cell"><div class="ua-account"><span class="ua-avatar" th:text="${#strings.toUpperCase(#strings.substring(usuario.username,0,1))}"></span><span><strong th:text="${usuario.username}"></strong><small th:if="${usuario.staffName}" th:text="${usuario.staffName}"></small><small th:if="${usuario.staffSex}" th:text="${usuario.staffSex == 'MASCULINO' ? 'Masculino' : 'Femenino'}"></small><small th:if="${usuario.username == access.username}">Tu cuenta</small></span></div></td>
                 <td role="cell" class="ua-account-status"><span class="ua-status" th:classappend="${usuario.active} ? 'ua-status-active' : 'ua-status-inactive'"><span></span><span th:text="${usuario.active} ? 'Activa' : 'Inactiva'"></span></span></td>
                 <td role="cell" class="ua-account-role"><span class="ua-cell-label" aria-hidden="true">Rol en la empresa</span><form th:action="@{/administracion/usuarios/{id}/rol(id=${usuario.id})}" method="post" class="ua-role-editor"><label class="visually-hidden" th:for="${'role-'+usuario.id}" th:text="${'Rol de '+usuario.username}"></label><select class="form-select form-select-sm" name="roleId" required th:id="${'role-'+usuario.id}"><option value="">Selecciona un rol</option><option th:each="rol : ${roles}" th:value="${rol.id}" th:text="${rol.label}" th:selected="${rol.id == usuario.roleId}" th:disabled="${usuario.username == access.username and rol.name != 'ADMIN'}"></option></select><button class="btn btn-outline-primary btn-sm">Guardar</button></form></td>
                 <td role="cell"><span class="ua-cell-label" aria-hidden="true">Acceso</span><div class="ua-account-actions"><form th:action="@{/administracion/usuarios/{id}/estado(id=${usuario.id})}" method="post" data-state-account th:data-username="${usuario.username}"><input type="hidden" name="active" th:value="${!usuario.active}"><button class="btn btn-sm ua-state-button" th:classappend="${usuario.active} ? 'btn-outline-danger' : 'btn-outline-success'" th:disabled="${usuario.active and usuario.username == access.username}" th:text="${usuario.active} ? 'Desactivar' : 'Activar'" th:title="${usuario.username == access.username} ? 'No puedes desactivar tu propia cuenta' : 'Cambiar estado de la cuenta'"></button></form><form th:action="@{/administracion/usuarios/{id}/eliminar(id=${usuario.id})}" method="post" data-delete-account th:data-username="${usuario.username}"><button class="btn btn-sm ua-delete-button" type="submit" th:disabled="${usuario.username == access.username}" th:title="${usuario.username == access.username} ? 'No puedes eliminar tu propia cuenta' : 'Eliminar definitivamente esta cuenta'"><i class="bi bi-trash" aria-hidden="true"></i> Eliminar</button></form></div></td>

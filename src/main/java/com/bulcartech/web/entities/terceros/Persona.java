@@ -30,6 +30,9 @@ public class Persona {
     @Column(name = "nombre_completo", nullable = false, length = 150)
     private String nombreMostrado;
 
+    @Column(name = "sexo", length = 10)
+    private String sexo;
+
     @Column(name = "razon_social", length = 200)
     private String razonSocial;
 

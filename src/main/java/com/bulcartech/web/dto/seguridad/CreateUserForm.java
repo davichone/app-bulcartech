@@ -13,6 +13,9 @@ public class CreateUserForm {
     private String dni;
     @Size(max = 150, message = "Use hasta 150 caracteres")
     private String staffName;
+    @NotBlank(message = "Seleccione el sexo")
+    @Pattern(regexp = "MASCULINO|FEMENINO", message = "Seleccione Masculino o Femenino")
+    private String sexo;
 
     @NotBlank(message = "Ingrese un usuario")
     @Pattern(regexp = "[a-zA-Z0-9._-]{3,24}", message = "El usuario debe tener de 3 a 24 letras, números, puntos, guiones o guiones bajos")

@@ -1,5 +1,6 @@
 package com.bulcartech.web.services.terceros;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -36,9 +37,10 @@ public class ConsultaDocumentoService {
         }
         var datos = factilizaClient.consultar(normalizedType, normalizedNumber);
         return new ResultadoConsulta(normalizedType, datos.nombre(), datos.direccion(),
-                datos.departamento(), datos.provincia(), datos.distrito(), datos.ubigeo());
+                datos.departamento(), datos.provincia(), datos.distrito(), datos.ubigeo(), datos.sexo());
     }
 
     public record ResultadoConsulta(String tipo, String nombre, String direccion,
-                                    String departamento, String provincia, String distrito, String ubigeo) {}
+                                    String departamento, String provincia, String distrito, String ubigeo,
+                                    @JsonIgnore String sexo) {}
 }

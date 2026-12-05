@@ -30,7 +30,7 @@ class UserRoleManagementServiceTest {
         for(String role:List.of("SECRETARIA","GERENTE","ALMACENERO","PRODUCCION","ASISTENTE_CANTERA","DEVELOPER","USER")) {
             var actor=AccessPolicyTest.actor(role);
             assertThrows(AccessDeniedException.class,()->service.assign(1L,2L,actor));
-            assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,"00000001","Ana Prueba",actor));
+            assertThrows(AccessDeniedException.class,()->service.create("cuenta",2L,secret,secret,"00000001","Ana Prueba","FEMENINO",actor));
             assertThrows(AccessDeniedException.class,()->service.setActive(1L,false,actor));
             assertThrows(AccessDeniedException.class,()->service.resetPassword(1L,secret,secret,actor));
         }
@@ -53,7 +53,7 @@ class UserRoleManagementServiceTest {
                 .map(UserRoleManagementService.RoleOption::name).toList());
         assertThrows(InventoryBusinessException.class, () -> service.assign(1L, 2L, actor));
         assertThrows(InventoryBusinessException.class,
-                () -> service.create("nueva", 2L, secret, secret, "00000001", "Ana Prueba", actor));
+                () -> service.create("nueva", 2L, secret, secret, "00000001", "Ana Prueba", "FEMENINO", actor));
         verify(users, never()).saveAndFlush(any());
     }
 
@@ -67,8 +67,8 @@ class UserRoleManagementServiceTest {
     @Test void creatingAccountHashesPasswordAndAssignsOnlyAnExistingBusinessRole() {
         prepare("SECRETARIA","PRODUCCION","target");
         var employee=new Empleado();
-        when(staff.resolve("00000001","Ana Prueba")).thenReturn(employee);
-        service.create("Operador.012345678901234",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN"));
+        when(staff.resolve("00000001","Ana Prueba","MASCULINO")).thenReturn(employee);
+        service.create("Operador.012345678901234",2L,secret,secret,"00000001","Ana Prueba","MASCULINO",AccessPolicyTest.actor("ADMIN"));
         var saved=ArgumentCaptor.forClass(User.class);
         verify(users).saveAndFlush(saved.capture());
         assertSame(employee,saved.getValue().getEmpleado());
@@ -81,16 +81,16 @@ class UserRoleManagementServiceTest {
 
     @Test void rejectsNewAccountNamesLongerThanTwentyFourCharacters() {
         assertThrows(InventoryBusinessException.class,
-                () -> service.create("a".repeat(25), 2L, secret, secret, "00000001", "Ana Prueba", AccessPolicyTest.actor("ADMIN")));
+                () -> service.create("a".repeat(25), 2L, secret, secret, "00000001", "Ana Prueba", "FEMENINO", AccessPolicyTest.actor("ADMIN")));
         verifyNoInteractions(users, roles, staff);
     }
 
     @Test void duplicatesWeakPasswordsAndConfirmationMismatchAreRejected() {
         prepare("SECRETARIA","SECRETARIA","target");
         when(users.existsByUsernameIgnoreCase("existente")).thenReturn(true);
-        assertThrows(InventoryBusinessException.class,()->service.create("Existente",2L,secret,secret,"00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,"123","123","00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
-        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,secret,"diferente","00000001","Ana Prueba",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("Existente",2L,secret,secret,"00000001","Ana Prueba","FEMENINO",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,"123","123","00000001","Ana Prueba","FEMENINO",AccessPolicyTest.actor("ADMIN")));
+        assertThrows(InventoryBusinessException.class,()->service.create("nueva",2L,secret,"diferente","00000001","Ana Prueba","FEMENINO",AccessPolicyTest.actor("ADMIN")));
         verify(users,never()).saveAndFlush(any());
     }
 

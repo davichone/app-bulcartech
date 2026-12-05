@@ -1,0 +1,2 @@
+ALTER TABLE terceros.personas
+    ADD COLUMN IF NOT EXISTS sexo VARCHAR(10);

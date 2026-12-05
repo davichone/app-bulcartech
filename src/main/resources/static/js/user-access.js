@@ -25,6 +25,7 @@
     }
     function accountErrors(values, existing = new Set()) {
         const errors = {};
+        if (!['MASCULINO', 'FEMENINO'].includes(values.sexo)) errors.sexo = 'Selecciona Masculino o Femenino.';
         if (!values.username) errors.username = 'Ingresa un usuario.';
         else if (!accountNamePattern.test(values.username)) errors.username = 'Usa de 3 a 24 letras, números, puntos, guiones o guiones bajos, sin espacios.';
         else if (existing.has(values.username.toLowerCase())) errors.username = 'Este usuario ya está en uso.';
@@ -64,7 +65,8 @@
         let errors;
         if (form.dataset.userAccessForm === 'create') {
             errors = accountErrors({username: data.get('username') || '', roleId: data.get('roleId') || '',
-                password: data.get('password') || '', confirmation: data.get('confirmation') || ''}, existing);
+                password: data.get('password') || '', confirmation: data.get('confirmation') || '',
+                sexo: data.get('sexo') || ''}, existing);
             if (!staffDniPattern.test(data.get('dni') || '')) errors.dni = 'Ingrese un DNI de 8 dígitos.';
             if (!/^[\p{L}\p{M} .'’\-]{1,150}$/u.test((data.get('staffName') || '').trim())) {
                 errors.staffName = 'Ingrese el nombre completo del empleado.';
@@ -80,7 +82,7 @@
             if (mismatch) errors.confirmation = mismatch;
         }
         const names = form.dataset.userAccessForm === 'create'
-            ? ['dni', 'staffName', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
+            ? ['dni', 'staffName', 'sexo', 'username', 'roleId', 'password', 'confirmation'] : ['password', 'confirmation'];
         for (const name of names) {
             const input = form.elements.namedItem(name);
             if (all || touched.has(input) || form.dataset.attempted === 'true') showError(form, name, errors[name] || '');
@@ -94,6 +96,7 @@
         const form = staffLookup.form;
         const dni = form.elements.namedItem('dni');
         const name = form.elements.namedItem('staffName');
+        const sex = form.elements.namedItem('sexo');
         const message = form.querySelector('#staff-lookup-message');
         let request;
         const filterDni = value => value.replace(/[^0-9]/g, '').slice(0, 8);
@@ -113,6 +116,7 @@
             request = undefined;
             staffLookup.disabled = false;
             name.value = '';
+            sex.value = '';
             message.textContent = '';
         });
         staffLookup.addEventListener('click', async () => {
@@ -138,6 +142,8 @@
                 if (request !== lookup || dni.value !== currentDni) return;
                 if (!response.ok) throw new Error(data.mensaje || 'No se pudo consultar el DNI.');
                 name.value = data.nombre;
+                sex.value = ['MASCULINO', 'FEMENINO'].includes(data.sexo) ? data.sexo : '';
+                sex.dispatchEvent(new Event('change', {bubbles: true}));
                 const status = data.existeEmpleado ? 'Se vinculará la ficha de este empleado.'
                     : data.existePersona ? 'Se usará el nombre registrado para crear la ficha.'
                     : 'Nombre completado.';

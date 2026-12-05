@@ -57,7 +57,7 @@ public class UserRoleController {
         if (!errors.hasErrors()) {
             try {
                 service.create(form.getUsername(), form.getRoleId(), form.getPassword(), form.getConfirmation(),
-                        form.getDni(), form.getStaffName(), actor);
+                        form.getDni(), form.getStaffName(), form.getSexo(), actor);
                 redirect.addFlashAttribute("success","Cuenta creada y activa. Entregue la contraseña de forma privada.");
                 return "redirect:/administracion/usuarios";
             } catch (InventoryBusinessException exception) {
@@ -75,6 +75,7 @@ public class UserRoleController {
         redirect.addFlashAttribute("createRoleId",form.getRoleId());
         redirect.addFlashAttribute("createDni", form.getDni());
         redirect.addFlashAttribute("createStaffName", form.getStaffName());
+        redirect.addFlashAttribute("createSexo", form.getSexo());
         return "redirect:/administracion/usuarios";
     }
 

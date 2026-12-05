@@ -37,7 +37,12 @@ public class UserRoleManagementService {
     }
 
     public record UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
-                          String staffName) { }
+                          String staffName, String staffSex) {
+        public UserRow(Long id, String username, String roleName, Long roleId, boolean active, boolean editable,
+                       String staffName) {
+            this(id, username, roleName, roleId, active, editable, staffName, null);
+        }
+    }
     public record RoleOption(Long id, String name, String label) { }
 
     @Transactional(readOnly = true)
@@ -48,7 +53,8 @@ public class UserRoleManagementService {
             return new UserRow(user.getId(), user.getUsername(), role==null ? "Sin rol asignado" :
                     BusinessRole.resolve(role.getNombre()).map(BusinessRole::getLabel).orElse("Rol retirado"),
                     role==null ? null : role.getId(), Boolean.TRUE.equals(user.getActivo()), true,
-                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getNombreMostrado());
+                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getNombreMostrado(),
+                    user.getEmpleado() == null ? null : user.getEmpleado().getPersona().getSexo());
         }).toList();
     }
 
@@ -63,7 +69,7 @@ public class UserRoleManagementService {
 
     @Transactional
     public void create(String username, Long roleId, String password, String confirmation, String dni,
-                       String staffName, Authentication actor) {
+                       String staffName, String sexo, Authentication actor) {
         requireAdministrator(actor);
         if (username==null || !username.matches("[a-zA-Z0-9._-]{3,24}"))
             throw new InventoryBusinessException("Use una cuenta de 3 a 24 letras, números, puntos, guiones o guiones bajos");
@@ -72,8 +78,10 @@ public class UserRoleManagementService {
         var role=operationalRole(roleId);
         passwords.validate(password, normalized);
         if (!Objects.equals(password, confirmation)) throw new InventoryBusinessException("Las contraseñas no coinciden");
+        if (sexo == null || !Set.of("MASCULINO", "FEMENINO").contains(sexo))
+            throw new InventoryBusinessException("Seleccione Masculino o Femenino");
         var user=new User();
-        user.setEmpleado(staff.resolve(dni, staffName));
+        user.setEmpleado(staff.resolve(dni, staffName, sexo));
         user.setUsername(normalized); user.setRole(role); user.setActivo(true);
         user.setPasswordHash(encoder.encode(password));
         user.setCreatedAt(LocalDateTime.now()); user.setUpdatedAt(user.getCreatedAt());

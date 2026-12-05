@@ -51,7 +51,7 @@ public class FactilizaClient {
             throw new IllegalStateException("Factiliza no encontró información para ese " + tipo + ".");
         }
         return new DatosDocumento(nombre, datos.direccion(), datos.departamento(), datos.provincia(),
-                datos.distrito(), datos.ubigeo());
+                datos.distrito(), datos.ubigeo(), datos.sexo());
     }
 
     private String requireApiKey() {
@@ -76,8 +76,9 @@ public class FactilizaClient {
             String departamento,
             String provincia,
             String distrito,
-            @JsonProperty("ubigeo_sunat") String ubigeo) {}
+            @JsonProperty("ubigeo_sunat") String ubigeo,
+            String sexo) {}
 
     public record DatosDocumento(String nombre, String direccion, String departamento, String provincia,
-                                 String distrito, String ubigeo) {}
+                                 String distrito, String ubigeo, String sexo) {}
 }
